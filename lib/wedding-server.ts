@@ -15,16 +15,19 @@ export const replySchema = z.object({
   guests: z.array(answerSchema).min(1).max(12),
   companion: answerSchema.extend({ name: z.string().trim().max(100) }),
   note: z.string().trim().max(800),
-  journey: z.object({ side: z.enum(["bride", "groom"]), name: z.string().trim().min(1).max(100), contact: z.string().trim().min(1).max(150) }).optional().nullable(),
+  journey: z.object({ side: z.enum(["bride", "groom"]), name: z.string().trim().min(1).max(100), contact: z.string().trim().max(150) }).optional().nullable(),
   revision: z.number().int().nonnegative(),
 });
 
 const name = z.string().trim().min(1).max(100);
+const optionalEmail = z.union([z.literal(""), z.string().trim().toLowerCase().email().max(254)]);
 export const groupSchema = z.object({
   groupName: name,
   names: z.array(name).min(1).max(12),
   plusOne: z.boolean(),
+  email: optionalEmail.default(""),
 });
+export const emailUpdateSchema = z.object({ action: z.literal("email"), id: z.string().uuid(), email: optionalEmail });
 
 const calendarDate = z.string().refine((value) => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -103,8 +106,8 @@ export async function readJson(request: Request) {
 
 export type Record = typeof invitations.$inferSelect;
 
-export function publicInvite({ groupName, guests, plusOne, companion, note, journey, revision, updatedAt }: Record) {
-  return { groupName, guests, plusOne, companion, note, journey, revision, updatedAt };
+export function publicInvite({ groupName, email, guests, plusOne, companion, note, journey, revision, updatedAt }: Record) {
+  return { groupName, email, guests, plusOne, companion, note, journey, revision, updatedAt };
 }
 
 export function adminInvite(row: Record) {
@@ -133,10 +136,12 @@ export async function allInvitations() {
 }
 
 export async function createInvitations(groups: z.infer<typeof groupSchema>[]) {
-  const records = groups.map(({ groupName, names, plusOne }) => ({
+  const records = groups.map(({ groupName, names, plusOne, email }) => ({
     id: crypto.randomUUID(),
     groupName,
-    groupKey: groupName.normalize("NFKC").toLowerCase(),
+    email,
+    // One invitation per email; without an email, one per group name.
+    groupKey: email ? `email:${email}` : groupName.normalize("NFKC").toLowerCase(),
     token: Array.from(crypto.getRandomValues(new Uint8Array(24)), (byte) => byte.toString(16).padStart(2, "0")).join(""),
     guests: names.map((guest) => ({ name: guest, status: "pending" as const, dietary: "" })),
     plusOne,
@@ -151,6 +156,17 @@ export async function createInvitations(groups: z.infer<typeof groupSchema>[]) {
   return results.filter((rows) => rows.length !== 0).length;
 }
 
+/** Sets an invitation's email. Returns null if another invitation already uses it. */
+export async function setInvitationEmail(row: Record, email: string) {
+  const groupKey = email ? `email:${email}` : row.groupName.normalize("NFKC").toLowerCase();
+  try {
+    const [updated] = await getDb().update(invitations).set({ email, groupKey }).where(eq(invitations.id, row.id)).returning();
+    return updated ?? null;
+  } catch {
+    return null;
+  }
+}
+
 export async function writeReply(row: Record, data: z.infer<typeof replySchema>, guestMode: boolean) {
   if (data.revision !== row.revision) return { error: "conflict" as const };
   if (data.guests.length !== row.guests.length) return { error: "invalid" as const };
@@ -158,6 +174,8 @@ export async function writeReply(row: Record, data: z.infer<typeof replySchema>,
     return { error: "attendance" as const };
   }
   const guestJourney = guestMode && Boolean(data.journey);
+  // Personal links already know who the guest is: fall back to the email the couple entered.
+  const journey = data.journey ? { ...data.journey, contact: data.journey.contact || row.email } : row.journey;
   const invitesCompanion = (row.plusOne || guestJourney) && data.guests.some((guest) => guest.status === "yes");
   if (invitesCompanion && guestMode && data.companion.status === "pending") {
     return { error: "companion" as const };
@@ -177,7 +195,7 @@ export async function writeReply(row: Record, data: z.infer<typeof replySchema>,
     dietary: data.companion.status === "yes" ? data.companion.dietary : "",
   } : emptyCompanion;
   const [updated] = await getDb().update(invitations)
-    .set({ guests, companion, plusOne: row.plusOne || (guestJourney && invitesCompanion), note: data.note, journey: data.journey ?? row.journey, revision: row.revision + 1, updatedAt: new Date().toISOString() })
+    .set({ guests, companion, plusOne: row.plusOne || (guestJourney && invitesCompanion), note: data.note, journey, revision: row.revision + 1, updatedAt: new Date().toISOString() })
     .where(and(eq(invitations.id, row.id), eq(invitations.revision, row.revision)))
     .returning();
   if (!updated) return { error: "conflict" as const };

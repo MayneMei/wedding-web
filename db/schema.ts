@@ -4,6 +4,8 @@ export const invitations = sqliteTable("invitations", {
   id: text("id").primaryKey(),
   groupName: text("group_name").notNull(),
   groupKey: text("group_key").notNull().unique(),
+  /** The guest's email, entered by the couple; used for the invite email and as the RSVP contact. */
+  email: text("email").notNull().default(""),
   token: text("token").notNull().unique(),
   guests: text("guests", { mode: "json" }).$type<StoredGuest[]>().notNull(),
   plusOne: integer("plus_one", { mode: "boolean" }).notNull(),

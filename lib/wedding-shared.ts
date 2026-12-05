@@ -10,6 +10,8 @@ export type Reply = {
 
 export type Invite = Omit<Reply, "guests"> & {
   groupName: string;
+  /** The guest's email as entered by the couple ("" if none). */
+  email?: string;
   guests: StoredGuest[];
   plusOne: boolean;
   updatedAt: string | null;

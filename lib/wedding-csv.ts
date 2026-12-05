@@ -1,6 +1,7 @@
 import type { AdminInvite } from "./wedding-shared";
 
-type GroupInput = { groupName: string; names: string[]; plusOne: boolean };
+type GroupInput = { groupName: string; names: string[]; plusOne: boolean; email: string };
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function parseRows(source: string) {
   const text = source.replace(/^\uFEFF/, "");
@@ -57,19 +58,23 @@ export function parseInvitationsCsv(source: string): GroupInput[] {
   const groupField = keys.indexOf("group");
   const guestField = keys.indexOf("guest");
   const companionField = keys.indexOf("plus_one");
+  const emailField = keys.indexOf("email");
   if (groupField < 0 || guestField < 0 || companionField < 0 || !rows.length) {
-    throw new Error("Use the columns group, guest, plus_one, with one guest per row.");
+    throw new Error("Use the columns group, guest, plus_one (and optionally email), with one guest per row.");
   }
   const groups = new Map<string, GroupInput>();
   for (const [index, row] of rows.entries()) {
     const groupName = row[groupField];
     const name = row[guestField];
     const flag = (row[companionField] ?? "").toLowerCase();
+    const email = emailField < 0 ? "" : (row[emailField] ?? "").trim().toLowerCase();
+    if (email && (!emailPattern.test(email) || email.length > 254)) throw new Error(`Check row ${index + 2}: "${email}" isn’t a valid email.`);
     if (!groupName || !name || groupName.length > 100 || name.length > 100 || !["", "yes", "no"].includes(flag)) {
       throw new Error(`Check row ${index + 2}. Enter a group and guest name, plus yes or no for plus_one.`);
     }
     const key = groupName.normalize("NFKC").toLowerCase();
-    const group = groups.get(key) ?? { groupName, names: [], plusOne: false };
+    const group = groups.get(key) ?? { groupName, names: [], plusOne: false, email: "" };
+    group.email ||= email;
     group.names.push(name);
     group.plusOne ||= flag === "yes";
     if (group.names.length > 12) throw new Error("A group can have up to 12 invited guests.");
@@ -81,14 +86,14 @@ export function parseInvitationsCsv(source: string): GroupInput[] {
 
 export function invitationsCsv(invitations: AdminInvite[]) {
   const statusLabel = { pending: "Pending", yes: "Attending", no: "Declined" };
-  const rows = [["Invite group", "Guest", "Status", "Dietary needs", "Headshot", "Note", "Wedding side", "Respondent", "Contact"]];
+  const rows = [["Invite group", "Guest", "Email", "Status", "Dietary needs", "Headshot", "Note", "Wedding side", "Respondent", "Contact"]];
   for (const group of invitations) {
     const photo = (slot: string) => group.photos?.includes(slot) ? "Yes" : "";
     group.guests.forEach((guest, index) => {
-      rows.push([group.groupName, guest.name, statusLabel[guest.status], guest.dietary, photo(String(index)), group.note, group.journey?.side ?? "", group.journey?.name ?? "", group.journey?.contact ?? ""]);
+      rows.push([group.groupName, guest.name, index === 0 ? group.email ?? "" : "", statusLabel[guest.status], guest.dietary, photo(String(index)), group.note, group.journey?.side ?? "", group.journey?.name ?? "", group.journey?.contact ?? ""]);
     });
     if (group.plusOne && group.companion.status === "yes") {
-      rows.push([group.groupName, group.companion.name, "Attending", group.companion.dietary, photo("companion"), group.note, group.journey?.side ?? "", group.journey?.name ?? "", group.journey?.contact ?? ""]);
+      rows.push([group.groupName, group.companion.name, "", "Attending", group.companion.dietary, photo("companion"), group.note, group.journey?.side ?? "", group.journey?.name ?? "", group.journey?.contact ?? ""]);
     }
   }
   const cell = (value: string) => {

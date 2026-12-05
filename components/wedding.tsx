@@ -45,8 +45,10 @@ export default function Wedding({ config, invitation, token, demo = false, inval
   const [step, setStep] = useState(0);
   const [popup, setPopup] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
-  const [name, setName] = useState(invitation?.journey?.name ?? "");
-  const [contact, setContact] = useState(invitation?.journey?.contact ?? "");
+  // A personal link already knows who the guest is, so they don't type their name or email.
+  const personal = Boolean(token && invitation);
+  const [name, setName] = useState(invitation?.journey?.name || (personal ? invitation?.guests[0]?.name ?? "" : ""));
+  const [contact, setContact] = useState(invitation?.journey?.contact || invitation?.email || "");
   const [guests, setGuests] = useState<Reply["guests"]>(() => (invitation?.guests ?? demoGuests).map(({status,dietary}) => ({status,dietary})));
   const [companion, setCompanion] = useState(invitation?.companion ?? emptyCompanion);
   const [note, setNote] = useState(invitation?.note ?? "");
@@ -172,7 +174,7 @@ export default function Wedding({ config, invitation, token, demo = false, inval
       if (step < stops.length - 1) { setStep(step + 1); setPopup(false); } else finishRun();
       return;
     }
-    if (step === 0 && (!name.trim() || !contact.trim())) {
+    if (step === 0 && !personal && (!name.trim() || !contact.trim())) {
       setError(t("Enter your name and email or phone number.", "请填写姓名、邮箱或手机号。"));
       return;
     }
@@ -263,10 +265,12 @@ export default function Wedding({ config, invitation, token, demo = false, inval
         <p className="journey-kicker">{t("Stop", "第")} {step+1} {t("of", "站，共")} {stops.length} {zh ? "站" : ""}{results[step] && <span className="game-kicker-score"> · <b>{"★".repeat(results[step]!.stars)}{"☆".repeat(3 - results[step]!.stars)}</b> · {fmt(results[step]!.score)} {t("pts", "分")}</span>}</p>
         <img className="journey-dialog-sticker" src={`/waypoint-${stop.key}.webp`} alt="" />
         <h2 id="stop-title" tabIndex={-1}>{t(stop.title,stop.zh)}</h2><p>{t(stop.story,stop.storyZh)}</p>
-        {!arcade && step === 0 && <>
-          <label>{t("Your name", "你的姓名")}<input autoFocus required maxLength={100} autoComplete="name" value={name} onChange={e=>setName(e.target.value)}/></label>
-          <label>{t("Email or phone", "邮箱或手机号")}<input required maxLength={150} value={contact} onChange={e=>setContact(e.target.value)}/></label>
-        </>}
+        {!arcade && step === 0 && (personal
+          ? <p className="journey-personal">{t(`Hi ${name}! This invitation was made just for you. Let’s RSVP along the way.`, `${name}，你好！这份邀请是专门为你准备的，我们边走边回复出席吧。`)}</p>
+          : <>
+            <label>{t("Your name", "你的姓名")}<input autoFocus required maxLength={100} autoComplete="name" value={name} onChange={e=>setName(e.target.value)}/></label>
+            <label>{t("Email or phone", "邮箱或手机号")}<input required maxLength={150} value={contact} onChange={e=>setContact(e.target.value)}/></label>
+          </>)}
         {!arcade && step === 1 && <>
           {names.map((guest,i)=><label key={i}>{i === 0 && !invitation && name ? name : guest.name} · {t("Will you attend?", "是否出席？")}<select required value={guests[i].status === "pending" ? "" : guests[i].status} onChange={e=>setGuests(guests.map((g,j)=>j===i?{...g,status:e.target.value as "yes"|"no"}:g))}><option value="">{t("Please choose", "请选择")}</option><option value="yes">{t("Joyfully attending","会出席")}</option><option value="no">{t("Unable to attend","无法出席")}</option></select></label>)}
           {attends && <><label>{t("Will you bring a plus-one?", "会带一位同行宾客（+1）吗？")}<select required value={companion.status==="pending"?"":companion.status} onChange={e=>setCompanion({...companion,status:e.target.value as "yes"|"no"})}><option value="">{t("Please choose","请选择")}</option><option value="yes">{t("Yes","会")}</option><option value="no">{t("No","不会")}</option></select></label>{companion.status==="yes"&&<label>{t("Plus-one name","同行宾客姓名")}<input required maxLength={100} value={companion.name} onChange={e=>setCompanion({...companion,name:e.target.value})}/></label>}</>}
@@ -283,7 +287,7 @@ export default function Wedding({ config, invitation, token, demo = false, inval
         </>}
         {!arcade && step === 3 && <label>{t("A note for Maggie & Mayne (optional)","想对 Maggie 和 Mayne 说的话（选填）")}<textarea maxLength={800} value={note} onChange={e=>setNote(e.target.value)}/></label>}
         {!arcade && step === 5 && <dl className="journey-review">
-          <div><dt>{t("Name & contact", "姓名与联系方式")}</dt><dd>{name} · {contact}</dd></div>
+          <div><dt>{t("Name & contact", "姓名与联系方式")}</dt><dd>{[name, contact].filter(Boolean).join(" · ")}</dd></div>
           <div><dt>{t("Attendance", "出席")}</dt><dd>{names.map((guest,i)=> <span key={i}>{guest.name} — {guests[i].status==="yes"?t("Attending","出席"):t("Unable to attend","无法出席")}</span>)}{attends && companion.status === "yes" && <span>{companion.name}</span>}</dd></div>
         </dl>}
         {error && <p role="alert">{error}</p>}

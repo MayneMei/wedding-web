@@ -47,7 +47,8 @@ export default function Wedding({ config, invitation, token, demo = false, inval
   const dialog = useRef<HTMLDialogElement>(null);
   // A personal link already knows who the guest is, so their name starts filled in.
   const personal = Boolean(token && invitation);
-  const [name, setName] = useState(invitation?.journey?.name || (personal ? invitation?.guests[0]?.name ?? "" : ""));
+  // Personal links always use the name the couple gave the invitation.
+  const [name, setName] = useState(personal ? invitation?.guests[0]?.name ?? "" : invitation?.journey?.name ?? "");
   const [contact, setContact] = useState(invitation?.journey?.contact ?? "");
   const [guests, setGuests] = useState<Reply["guests"]>(() => (invitation?.guests ?? demoGuests).map(({status,dietary}) => ({status,dietary})));
   const [companion, setCompanion] = useState(invitation?.companion ?? emptyCompanion);
@@ -177,7 +178,7 @@ export default function Wedding({ config, invitation, token, demo = false, inval
       return;
     }
     if (step === 0 && (!name.trim() || !contact.trim())) {
-      setError(t("Enter your name and email.", "请填写姓名和邮箱。"));
+      setError(personal ? t("Enter your email.", "请填写邮箱。") : t("Enter your name and email.", "请填写姓名和邮箱。"));
       return;
     }
     setError("");
@@ -269,7 +270,7 @@ export default function Wedding({ config, invitation, token, demo = false, inval
         <h2 id="stop-title" tabIndex={-1}>{t(stop.title,stop.zh)}</h2><p>{t(stop.story,stop.storyZh)}</p>
         {!arcade && step === 0 && <>
           {personal && invitation && <p className="journey-personal">{t(`Hi ${invitation.guests[0]?.name}! This invitation was made just for you. Let’s RSVP along the way.`, `${invitation.guests[0]?.name}，你好！这份邀请是专门为你准备的，我们边走边回复出席吧。`)}</p>}
-          <label>{t("Your name", "你的姓名")}<input autoFocus={!personal} required maxLength={100} autoComplete="name" value={name} onChange={e=>setName(e.target.value)}/></label>
+          {!personal && <label>{t("Your name", "你的姓名")}<input autoFocus required maxLength={100} autoComplete="name" value={name} onChange={e=>setName(e.target.value)}/></label>}
           <label>{t("Email", "邮箱")}<input autoFocus={personal} required type="email" maxLength={150} autoComplete="email" inputMode="email" value={contact} onChange={e=>setContact(e.target.value)}/></label>
         </>}
         {!arcade && step === 1 && <>

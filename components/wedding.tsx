@@ -225,7 +225,7 @@ export default function Wedding({ config, invitation, token, demo = false, inval
           </svg>
         </header>
         <div className="welcome-when">
-          <p className="welcome-day">{dateLabel(config.date, zh)}</p>
+          <p className={zh ? "welcome-day is-zh" : "welcome-day"}>{zh ? dateLabel(config.date, true).replace(/日(?=星期)/, "日 · ") : dateLabel(config.date, false)}</p>
           <p className="welcome-venue">{config.venue}</p>
         </div>
         {invalid && <p className="journey-cover-notice" role="alert">{t("This invitation link is unavailable. Ask Maggie or Mayne for a new link.", "这个邀请链接不可用，请联系 Maggie 或 Mayne。")}</p>}

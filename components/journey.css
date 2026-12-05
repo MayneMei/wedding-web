@@ -544,3 +544,11 @@
 .journey-dialog .journey-dietary p { margin: 0 0 4px !important; font-weight: 600; }
 .journey-dialog .journey-dietary label { margin: 8px 0; }
 .journey-dialog .journey-song { margin: 12px 0; padding: 10px 14px; border-radius: 12px; background: #fdf0c9; }
+/* The wedding script has no Chinese glyphs: set the Chinese date in a calligraphic serif, a size smaller. */
+.welcome-day.is-zh {
+  font-family: "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", "Noto Serif SC", "Noto Serif CJK SC", serif;
+  font-size: min(6vw, 3.4cqh);
+  letter-spacing: .06em;
+  font-weight: 600;
+  margin-top: .4cqh !important;
+}

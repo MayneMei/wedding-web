@@ -1,0 +1,9 @@
+{
+  "workerName": "maggie-mayne-wedding",
+  "databaseName": "wedding",
+  "databaseId": "REPLACE with the id printed by: npx wrangler d1 create wedding",
+  "ownerEmail": "REPLACE with the email you will use to sign in to /admin",
+  "accessTeamDomain": "REPLACE-yourteam.cloudflareaccess.com",
+  "accessAud": "REPLACE with the Access application's AUD tag",
+  "customDomain": "REPLACE e.g. maggieandmayne.com"
+}

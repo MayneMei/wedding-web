@@ -1,7 +1,7 @@
 import { env } from "cloudflare:workers";
 import { and, asc, desc, eq, gt, sql } from "drizzle-orm";
 import { z } from "zod";
-import { getChatGPTUser } from "@/app/chatgpt-auth";
+import { signedInEmail } from "./admin-auth";
 import { getDb } from "@/db";
 import { gameScores, guestPhotos, invitations, weddingSettings } from "@/db/schema";
 import { defaultSettings, emptyCompanion } from "./wedding-shared";
@@ -58,9 +58,9 @@ export async function saveSettings(value: z.infer<typeof settingsSchema>) {
 }
 
 export async function adminIdentity() {
-  const user = await getChatGPTUser();
-  if (!user?.email) return { signedIn: false, role: null };
-  const email = user.email.trim().toLowerCase();
+  const signedIn = await signedInEmail();
+  if (!signedIn) return { signedIn: false, role: null };
+  const email = signedIn.trim().toLowerCase();
   const owner = env.WEDDING_OWNER_EMAIL?.trim().toLowerCase();
   if (!owner) return { signedIn: true, role: null };
   if (email === owner) return { signedIn: true, role: "owner" as const };

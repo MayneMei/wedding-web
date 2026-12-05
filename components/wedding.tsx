@@ -297,7 +297,7 @@ export default function Wedding({ config, invitation, token, demo = false, inval
           <p className="headshot-note">{t("Optional. Only Maggie & Mayne can see it.", "选填。照片只有 Maggie 和 Mayne 能看到。")}</p>
         </>}
         {!arcade && step === 3 && <>
-          {attends && <label className="journey-song">{t("🎶 A song you want to hear at our afterparty (please dance!)", "🎶 afterparty 上你想听哪首歌？（记得来跳舞！）")}<input maxLength={200} placeholder={t("Song and artist", "歌名和歌手")} value={song} onChange={e=>setSong(e.target.value)}/></label>}
+          {attends && <label className="journey-song">{t("🎶 A song you want to hear at our afterparty (please dance!)", "🎶 afterparty 上你想听哪首歌？")}<input maxLength={200} placeholder={t("Song and artist", "歌名和歌手")} value={song} onChange={e=>setSong(e.target.value)}/></label>}
           <label>{t("A note for Maggie & Mayne (optional)","想对 Maggie 和 Mayne 说的话（选填）")}<textarea maxLength={800} value={note} onChange={e=>setNote(e.target.value)}/></label>
         </>}
         {!arcade && step === 4 && (!attends

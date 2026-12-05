@@ -36,7 +36,7 @@ async function prepare(file: File) {
 
 export function HeadshotUpload({ name, slot, token, demo, uploaded, zh, closed }: Props) {
   const t = (en: string, cn: string) => zh ? cn : en;
-  const endpoint = token ? `/api/photo/${token}?slot=${slot}` : "";
+  const endpoint = token ? `/api/photo/${encodeURIComponent(token)}?slot=${slot}` : "";
   const [preview, setPreview] = useState(uploaded && endpoint ? endpoint : "");
   const [state, setState] = useState<State>(uploaded ? "saved" : "idle");
   const input = useRef<HTMLInputElement>(null);

@@ -1,11 +1,11 @@
 import { invitationByToken, publicInvite, readJson, replySchema, response, settings, writeReply } from "@/lib/wedding-server";
-import { deadlineClosed, tokenPattern } from "@/lib/wedding-shared";
+import { deadlineClosed, readToken } from "@/lib/wedding-shared";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request, { params }: { params: Promise<{ token: string }> }) {
-  const { token } = await params;
-  if (!tokenPattern.test(token)) return response({ error: "missing" }, 404);
+  const token = readToken((await params).token);
+  if (!token) return response({ error: "missing" }, 404);
   const parsed = replySchema.safeParse(await readJson(request));
   if (!parsed.success) return response({ error: "invalid" }, 400);
   const [invite, config] = await Promise.all([invitationByToken(token), settings()]);

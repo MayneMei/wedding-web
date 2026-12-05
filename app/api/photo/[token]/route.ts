@@ -1,5 +1,5 @@
 import { deletePhoto, getPhoto, invitationByToken, photoResponse, photoSlotName, photoSlotSchema, readImage, response, savePhoto, settings } from "@/lib/wedding-server";
-import { deadlineClosed, tokenPattern } from "@/lib/wedding-shared";
+import { deadlineClosed, readToken } from "@/lib/wedding-shared";
 
 export const dynamic = "force-dynamic";
 
@@ -7,8 +7,8 @@ type Context = { params: Promise<{ token: string }> };
 
 // A guest's own headshot for the personalized wedding gift: view, upload (raw image body) or remove.
 async function target(request: Request, { params }: Context) {
-  const { token } = await params;
-  if (!tokenPattern.test(token)) return null;
+  const token = readToken((await params).token);
+  if (!token) return null;
   const slot = photoSlotSchema.safeParse(new URL(request.url).searchParams.get("slot"));
   if (!slot.success) return null;
   const invite = await invitationByToken(token);

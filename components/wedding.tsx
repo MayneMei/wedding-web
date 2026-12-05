@@ -87,7 +87,7 @@ export default function Wedding({ config, invitation, token, demo = false, inval
     submitted.current = runKey;
     const canPost = Boolean(token) && !demo && run.complete;
     const request = canPost
-      ? fetch("/api/score/" + token, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ score: run.score, stars: run.stars, cat: side }) })
+      ? fetch("/api/score/" + encodeURIComponent(token ?? ""), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ score: run.score, stars: run.stars, cat: side }) })
       : fetch("/api/leaderboard");
     request.then((r) => r.ok ? r.json() as Promise<{ board?: BoardEntry[]; rank?: number }> : Promise.reject(new Error("leaderboard")))
       .then((data: { board?: BoardEntry[]; rank?: number }) => { setBoard(data.board ?? []); setMyRank(data.rank ?? null); })
@@ -189,7 +189,7 @@ export default function Wedding({ config, invitation, token, demo = false, inval
     try {
       if (!demo) {
         const payload: Reply = { guests, companion: attends ? companion : emptyCompanion, note, revision, journey: { side, name, contact } };
-        const response = await fetch("/api/rsvp/" + token, {method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload)});
+        const response = await fetch("/api/rsvp/" + encodeURIComponent(token ?? ""), {method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload)});
         const data = await response.json() as {error?:string; invite?:Invite};
         if (!response.ok) throw new Error(data.error);
         if (data.invite) setRevision(data.invite.revision);

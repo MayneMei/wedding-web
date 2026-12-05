@@ -4,7 +4,7 @@ import { z } from "zod";
 import { signedInEmail } from "./admin-auth";
 import { getDb } from "@/db";
 import { gameScores, guestPhotos, invitations, weddingSettings } from "@/db/schema";
-import { defaultSettings, emptyCompanion } from "./wedding-shared";
+import { defaultSettings, emptyCompanion, makeToken } from "./wedding-shared";
 
 export const answerSchema = z.object({
   status: z.enum(["pending", "yes", "no"]),
@@ -141,7 +141,7 @@ export async function createInvitations(groups: z.infer<typeof groupSchema>[]) {
     email,
     // One invitation per email; without an email, one per group name.
     groupKey: email ? `email:${email}` : groupName.normalize("NFKC").toLowerCase(),
-    token: Array.from(crypto.getRandomValues(new Uint8Array(24)), (byte) => byte.toString(16).padStart(2, "0")).join(""),
+    token: makeToken(names[0] ?? groupName),
     guests: names.map((guest) => ({ name: guest, status: "pending" as const, dietary: "" })),
     plusOne,
     companion: emptyCompanion,

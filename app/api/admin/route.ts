@@ -1,6 +1,6 @@
 import { z } from "zod";
 import {
-  adminIdentity, adminInvite, allInvitations, createInvitations, groupSchema,
+  adminIdentity, adminInvite, allInvitations, createInvitations, deleteInvitation, groupSchema,
   invitationById, readJson, replySchema, response, saveSettings, settings,
   settingsSchema, writeReply,
 } from "@/lib/wedding-server";
@@ -11,6 +11,7 @@ const actionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("create"), groups: z.array(groupSchema).min(1).max(50) }),
   z.object({ action: z.literal("reply"), id: z.string().uuid(), reply: replySchema }),
   z.object({ action: z.literal("settings"), settings: z.unknown() }),
+  z.object({ action: z.literal("delete"), id: z.string().uuid() }),
 ]);
 
 export async function POST(request: Request) {
@@ -35,6 +36,10 @@ export async function POST(request: Request) {
 
   const invite = await invitationById(action.id);
   if (!invite) return response({ error: "missing" }, 404);
+  if (action.action === "delete") {
+    await deleteInvitation(invite.id);
+    return response({ deleted: invite.id });
+  }
   const result = await writeReply(invite, action.reply, false);
   if (result.error) return response({ error: result.error }, result.error === "conflict" ? 409 : 400);
   return response({ invite: adminInvite(result.updated) });

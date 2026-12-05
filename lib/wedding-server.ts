@@ -155,6 +155,16 @@ export async function createInvitations(groups: z.infer<typeof groupSchema>[]) {
   return results.filter((rows) => rows.length !== 0).length;
 }
 
+/** Deletes an invitation together with its headshots and leaderboard score. Its link stops working. */
+export async function deleteInvitation(id: string) {
+  const db = getDb();
+  await db.batch([
+    db.delete(guestPhotos).where(eq(guestPhotos.invitationId, id)),
+    db.delete(gameScores).where(eq(gameScores.invitationId, id)),
+    db.delete(invitations).where(eq(invitations.id, id)),
+  ]);
+}
+
 export async function writeReply(row: Record, data: z.infer<typeof replySchema>, guestMode: boolean) {
   if (data.revision !== row.revision) return { error: "conflict" as const };
   if (data.guests.length !== row.guests.length) return { error: "invalid" as const };

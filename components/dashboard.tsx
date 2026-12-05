@@ -113,6 +113,17 @@ export default function Dashboard({ initialInvitations, initialSettings, role }:
       dateLabel(savedSettings.date), savedSettings.venue);
   }
 
+  async function remove(group: AdminInvite) {
+    const ok = window.confirm(`Delete the invitation for ${group.groupName}?\n\nTheir RSVP, uploaded photos and game score will be deleted, and their link will stop working. This can’t be undone.`);
+    if (!ok) return;
+    await run(async () => {
+      await adminRequest<{ deleted: string }>({ action: "delete", id: group.id });
+      setInvitations((list) => list.filter((item) => item.id !== group.id));
+      if (edit === group.id) setEdit(undefined);
+      setNotice({ text: `Deleted the invitation for ${group.groupName}.` });
+    });
+  }
+
   async function copyEmail(group: AdminInvite) {
     const email = draft(group);
     try {
@@ -184,6 +195,7 @@ export default function Dashboard({ initialInvitations, initialSettings, role }:
               <button type="button" className="text-button" onClick={() => copyEmail(group)}>Copy email</button>
               <button type="button" className="text-button" disabled={busy} onClick={() => run(() => emailFile(group))}>Download email</button>
               <button type="button" className="text-button" onClick={() => setEdit(edit === group.id ? undefined : group.id)}>Edit RSVP</button>
+              <button type="button" className="text-button admin-danger" disabled={busy} onClick={() => remove(group)}>Delete</button>
             </div>
           </header>
           <p>{group.guests.map((guest) => `${guest.name} · ${states[guest.status]}`).join("  /  ")}</p>

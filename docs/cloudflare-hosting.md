@@ -100,3 +100,32 @@ npm run cf:deploy
 
 - 部署到 Cloudflare 后，网站只认 Cloudflare Access 签发、并且经过签名校验的登录凭证，不再信任 ChatGPT 的登录信息，所以别人无法冒充你们进入后台。
 - 网站只在你的域名上提供服务，`workers.dev` 免费地址会被关闭，保证 `/admin` 一直在 Access 的保护之下。
+
+---
+
+## 另一种方式：连接 GitHub，自动部署
+
+不想在电脑上跑命令，可以让 Cloudflare 直接从 GitHub 构建：以后每次有代码推到 `main`，网站就会自动更新。
+
+前提：第 1、3、4 步（域名、数据库、Access）已经做好。
+
+1. Cloudflare 后台 → **Workers & Pages → Create（创建）→ Import a repository（导入仓库）**，选 GitHub，按提示授权 Cloudflare 访问这个仓库，然后选 `wedding-web`。
+2. 在设置页填写：
+   - **Project name（项目名）**：和下面 `CF_WORKER_NAME` 一样
+   - **Build command（构建命令）**：`npm run build`
+   - **Deploy command（部署命令）**：`node scripts/cloudflare-deploy.mjs --skip-build`
+   - **Non-production branch builds（非生产分支构建）**：关闭
+3. 展开 **Advanced settings → Build variables（构建变量）**，逐个添加：
+
+| 名称 | 值 |
+| --- | --- |
+| `CF_WORKER_NAME` | 网站名字，例如 `mm-day-wedding` |
+| `CF_D1_NAME` | 数据库名，例如 `wedding` |
+| `CF_D1_ID` | 数据库的 `database_id` |
+| `WEDDING_OWNER_EMAIL` | 主管理员邮箱 |
+| `CF_ACCESS_TEAM_DOMAIN` | team domain，如 `xxx.cloudflareaccess.com` |
+| `CF_ACCESS_AUD` | Access 应用的 AUD Tag |
+| `CF_CUSTOM_DOMAIN` | 你的域名 |
+| `NODE_VERSION` | `22` |
+
+4. 点 **Deploy**。第一次构建大约几分钟；在项目的 **Deployments / Builds** 里能看到进度和日志。

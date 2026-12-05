@@ -4,7 +4,8 @@
 //   npm run cf:deploy            build, apply database migrations, deploy
 //   npm run cf:deploy -- --dry-run   build and check the bundle without touching Cloudflare
 //
-// Settings come from cloudflare.config.json (copy cloudflare.config.example.json). See docs/cloudflare-hosting.md.
+// Settings come from cloudflare.config.json (copy cloudflare.config.example.json), or from CF_* build variables
+// when Cloudflare Workers Builds deploys from GitHub. See docs/cloudflare-hosting.md.
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -14,11 +15,21 @@ const dryRun = process.argv.includes("--dry-run");
 const skipBuild = process.argv.includes("--skip-build");
 const configPath = resolve(root, "cloudflare.config.json");
 
-if (!existsSync(configPath)) {
-  console.error("Missing cloudflare.config.json. Copy cloudflare.config.example.json and fill it in (see docs/cloudflare-hosting.md).");
+// Settings come from cloudflare.config.json locally, or from build variables when Cloudflare builds from GitHub.
+const fromEnv = {
+  workerName: process.env.CF_WORKER_NAME,
+  databaseName: process.env.CF_D1_NAME,
+  databaseId: process.env.CF_D1_ID,
+  ownerEmail: process.env.WEDDING_OWNER_EMAIL,
+  accessTeamDomain: process.env.CF_ACCESS_TEAM_DOMAIN,
+  accessAud: process.env.CF_ACCESS_AUD,
+  customDomain: process.env.CF_CUSTOM_DOMAIN,
+};
+if (!existsSync(configPath) && !fromEnv.workerName) {
+  console.error("Missing cloudflare.config.json (or CF_* build variables). Copy cloudflare.config.example.json and fill it in (see docs/cloudflare-hosting.md).");
   process.exit(1);
 }
-const config = JSON.parse(readFileSync(configPath, "utf8"));
+const config = existsSync(configPath) ? JSON.parse(readFileSync(configPath, "utf8")) : fromEnv;
 // A custom domain is required: Cloudflare Access can only guard /admin on a domain in your Cloudflare account.
 const required = ["workerName", "databaseName", "databaseId", "ownerEmail", "accessTeamDomain", "accessAud", "customDomain"];
 const missing = required.filter((key) => typeof config[key] !== "string" || !config[key].trim() || config[key].includes("REPLACE"));

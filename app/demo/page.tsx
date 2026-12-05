@@ -6,8 +6,8 @@ export const dynamic = "force-dynamic";
 
 export default async function DemoPage() {
   return <Wedding demo config={guestSettings(await settings())} invitation={{
-    groupName: "Alex & Jamie",
-    guests: [{ name: "Alex", status: "pending", dietary: "" }, { name: "Jamie", status: "pending", dietary: "" }],
+    groupName: "Alex",
+    guests: [{ name: "Alex", status: "pending", dietary: "" }],
     plusOne: true,
     companion: emptyCompanion,
     note: "",

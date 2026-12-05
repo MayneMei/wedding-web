@@ -6,6 +6,7 @@ import { dateLabel, emptyCompanion, type GuestSettings, type Invite, type Reply 
 import { useWeddingLanguage } from "./wedding-guest-ui";
 import { replyError } from "./reply-form";
 import { HeadshotUpload } from "./headshot-upload";
+import { WelcomeHero } from "./welcome-hero";
 import "./journey.css";
 import "./game.css";
 import { StageGame } from "./stage-game";
@@ -209,42 +210,14 @@ export default function Wedding({ config, invitation, token, demo = false, inval
       <button className="journey-language" type="button" onClick={toggle} aria-label={t("Switch to Chinese", "切换到英文")}>{zh ? "EN" : "中文"}</button>
       <button className="journey-language game-sound" type="button" onClick={toggleSound} aria-pressed={!muted} aria-label={muted ? t("Turn sound on", "打开声音") : t("Turn sound off", "关闭声音")}>{muted ? "🔇" : "🔊"}</button>
     </div>
-    {page === 0 && <section className="journey-welcome">
-      <picture>
-        <source media="(min-aspect-ratio: 1/1)" srcSet="/home-art-wide.webp" width={2244} height={1402} />
-        <img className="welcome-art" src="/home-art-tall.webp" width={1122} height={1402} fetchPriority="high"
-          alt={t("Illustration of Maggie and Mayne holding bento boxes under fireworks, with their two cats", "Maggie 和 Mayne 在烟花下捧着便当的插画，旁边是两只猫")} />
-      </picture>
-      {/* Text sits where the original poster had its hand lettering, on a box that tracks the artwork. */}
-      <div className="welcome-stage">
-        <header className="welcome-note">
-          <p className="welcome-kicker">{t("Welcome to the wedding of", "欢迎参加我们的婚礼")}</p>
-          <h1 tabIndex={-1} className="welcome-names">Maggie <span>&amp;</span> Mayne</h1>
-          <svg className="welcome-swash" viewBox="0 0 300 24" aria-hidden="true">
-            <path d="M6 15 C 60 4, 120 22, 170 12 S 260 6, 294 13" />
-          </svg>
-        </header>
-        <div className="welcome-when">
-          <p className={zh ? "welcome-day is-zh" : "welcome-day"}>{zh ? dateLabel(config.date, true).replace(/日(?=星期)/, "日 · ") : dateLabel(config.date, false)}</p>
-          <p className="welcome-venue">{config.venue}</p>
-        </div>
-        {invalid && <p className="journey-cover-notice" role="alert">{t("This invitation link is unavailable. Ask Maggie or Mayne for a new link.", "这个邀请链接不可用，请联系 Maggie 或 Mayne。")}</p>}
-        <div className="game-title-actions">
-          <button className="game-start" type="button" aria-label={t("Start the game and open the invitation", "开始游戏，打开请柬")} onClick={startGame}>
-            {t("Start the journey", "开始旅程")} <span aria-hidden="true">→</span>
-          </button>
-        </div>
+    {page === 0 && <WelcomeHero zh={zh} config={config}>
+      {invalid && <p className="journey-cover-notice" role="alert">{t("This invitation link is unavailable. Ask Maggie or Mayne for a new link.", "这个邀请链接不可用，请联系 Maggie 或 Mayne。")}</p>}
+      <div className="game-title-actions">
+        <button className="game-start" type="button" aria-label={t("Start the game and open the invitation", "开始游戏，打开请柬")} onClick={startGame}>
+          {t("Start the journey", "开始旅程")} <span aria-hidden="true">→</span>
+        </button>
       </div>
-      <svg className="welcome-filters" aria-hidden="true" focusable="false">
-        <filter id="crayon" x="-10%" y="-25%" width="120%" height="150%">
-          <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="warp" />
-          <feDisplacementMap in="SourceGraphic" in2="warp" scale="2.2" xChannelSelector="R" yChannelSelector="G" result="rough" />
-          <feTurbulence type="fractalNoise" baseFrequency="1.7" numOctaves="1" seed="9" result="grain" />
-          <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -6 4.4" result="tooth" />
-          <feComposite in="rough" in2="tooth" operator="in" />
-        </filter>
-      </svg>
-    </section>}
+    </WelcomeHero>}
     {page === 1 && <section className="journey-choose">
       <h1 tabIndex={-1}>{t("Choose your character", "选择你的角色")}</h1>
       {!token && !invalid && <small>{t("Sample journey · Use sample details to try it.", "试玩模式 · 可以填示例信息体验。")}</small>}

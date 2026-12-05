@@ -552,3 +552,63 @@
   font-weight: 600;
   margin-top: .4cqh !important;
 }
+
+/* ============ Public home page: details below the illustration ============ */
+.home-root { scroll-behavior: smooth; }
+.home-cta { top: 90cqh; }
+.home-rsvp {
+  display: inline-block;
+  margin: 0 0 clamp(26px, 4vw, 40px) !important;
+  padding: 12px 22px;
+  border-radius: 16px;
+  background: #fdf0c9;
+  color: var(--ink);
+  font: 600 16px/1.5 var(--sans);
+}
+.home-rsvp small { font-size: .85em; font-weight: 500; color: var(--umber); }
+.home-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 1.1em 2em;
+  border-radius: 999px;
+  background: var(--pink);
+  color: var(--paper);
+  font: 600 clamp(15px, 1.9cqh, 18px)/1 var(--sans);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  box-shadow: 0 0 0 5px #fbf4efcc, 0 12px 28px #6e224038;
+}
+.home-more:hover { background: var(--berry-dark); }
+.home-details {
+  padding: clamp(56px, 9vw, 110px) 20px clamp(48px, 8vw, 90px);
+  background: radial-gradient(circle, #a8785d2e 1px, transparent 1.4px) 0 0 / 18px 18px, #fbf4ef;
+  text-align: center;
+}
+.journey-root .home-title { font: 400 clamp(46px, 7vw, 76px)/1 "Wedding Script", Georgia, serif; color: var(--pink); margin: 0 0 18px; }
+.home-grid {
+  width: min(1040px, 100%);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 16px;
+  text-align: left;
+}
+.home-card {
+  background: var(--paper);
+  border: 1px solid #ddd3c9;
+  border-radius: 20px;
+  padding: 22px 22px 20px;
+  box-shadow: 0 12px 30px #5e492214;
+}
+.home-icon { font-size: 26px; }
+.home-card h3 { margin: 8px 0 10px; font: 700 13px/1.2 var(--sans); letter-spacing: .18em; text-transform: uppercase; color: var(--terracotta); }
+.home-card p { margin: 0 0 8px; line-height: 1.55; color: var(--ink); }
+.home-card a { color: var(--pink); font-weight: 600; text-underline-offset: 3px; }
+.home-strong { font: 400 26px/1.2 "Wedding Script", Georgia, serif; color: var(--pink) !important; }
+:lang(zh-Hans) .home-strong { font-family: "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", "Noto Serif SC", serif; font-size: 20px; font-weight: 600; }
+.home-pre { white-space: pre-line; }
+.home-tip { margin-top: 10px !important; padding: 8px 12px; border-radius: 12px; background: #fdf0c9; font-size: 14px; }
+.home-sign { margin: clamp(36px, 5vw, 56px) 0 0 !important; color: var(--umber); }
+.home-sign span { display: inline-block; margin-top: 6px; font: 400 40px/1 "Wedding Script", Georgia, serif; color: var(--pink); }

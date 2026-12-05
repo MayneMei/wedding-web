@@ -27,7 +27,6 @@ export const groupSchema = z.object({
   plusOne: z.boolean(),
   email: optionalEmail.default(""),
 });
-export const emailUpdateSchema = z.object({ action: z.literal("email"), id: z.string().uuid(), email: optionalEmail });
 
 const calendarDate = z.string().refine((value) => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -154,17 +153,6 @@ export async function createInvitations(groups: z.infer<typeof groupSchema>[]) {
   if (!first) return 0;
   const results = await db.batch([first, ...rest]);
   return results.filter((rows) => rows.length !== 0).length;
-}
-
-/** Sets an invitation's email. Returns null if another invitation already uses it. */
-export async function setInvitationEmail(row: Record, email: string) {
-  const groupKey = email ? `email:${email}` : row.groupName.normalize("NFKC").toLowerCase();
-  try {
-    const [updated] = await getDb().update(invitations).set({ email, groupKey }).where(eq(invitations.id, row.id)).returning();
-    return updated ?? null;
-  } catch {
-    return null;
-  }
 }
 
 export async function writeReply(row: Record, data: z.infer<typeof replySchema>, guestMode: boolean) {

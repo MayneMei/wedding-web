@@ -57,7 +57,6 @@ export default function Dashboard({ initialInvitations, initialSettings, role }:
   const [busy, setBusy] = useState(false);
   const [csv, setCsv] = useState<File>();
   const [guestName, setGuestName] = useState("");
-  const [guestEmail, setGuestEmail] = useState("");
   const [plusOne, setPlusOne] = useState(false);
 
   const totals = { yes: 0, no: 0, pending: 0 };
@@ -112,22 +111,6 @@ export default function Dashboard({ initialInvitations, initialSettings, role }:
   function draft(group: AdminInvite) {
     return invitationEmail(window.location.origin, group.token, group.guests.map(({ name }) => name),
       dateLabel(savedSettings.date), savedSettings.venue);
-  }
-
-  // Opens the couple's own mail app with the guest's address, subject and personal link filled in.
-  function mailto(group: AdminInvite) {
-    const email = draft(group);
-    return `mailto:${encodeURIComponent(group.email ?? "")}?subject=${encodeURIComponent(email.subject)}&body=${encodeURIComponent(email.plain)}`;
-  }
-
-  async function changeEmail(group: AdminInvite) {
-    const next = window.prompt(`Email for ${group.groupName} (leave empty to remove):`, group.email ?? "");
-    if (next === null) return;
-    await run(async () => {
-      const result = await adminRequest<{ invite: AdminInvite }>({ action: "email", id: group.id, email: next.trim().toLowerCase() });
-      setInvitations((list) => list.map((item) => item.id === group.id ? { ...result.invite, photos: item.photos } : item));
-      setNotice({ text: `Saved the email for ${group.groupName}.` });
-    });
   }
 
   async function copyEmail(group: AdminInvite) {
@@ -197,16 +180,13 @@ export default function Dashboard({ initialInvitations, initialSettings, role }:
           <header>
             <h3>{group.groupName}</h3>
             <div className="admin-toolbar">
-              {group.email && <a className="text-button" href={mailto(group)}>Email invite</a>}
               <button type="button" className="text-button" onClick={() => copy(group)}>Copy invite link</button>
-              <button type="button" className="text-button" disabled={busy} onClick={() => changeEmail(group)}>{group.email ? "Change email" : "Add email"}</button>
               <button type="button" className="text-button" onClick={() => copyEmail(group)}>Copy email</button>
               <button type="button" className="text-button" disabled={busy} onClick={() => run(() => emailFile(group))}>Download email</button>
               <button type="button" className="text-button" onClick={() => setEdit(edit === group.id ? undefined : group.id)}>Edit RSVP</button>
             </div>
           </header>
           <p>{group.guests.map((guest) => `${guest.name} · ${states[guest.status]}`).join("  /  ")}</p>
-          {group.email && <p className="admin-email">{group.email}</p>}
           {group.plusOne && <p>Plus-one{group.companion.name ? ` · ${group.companion.name}` : ""} · {states[group.companion.status]}</p>}
           {group.journey && <p>{group.journey.side === "bride" ? "Bride’s side" : "Groom’s side"} · {group.journey.name} · {group.journey.contact}</p>}
           {Boolean(group.photos?.length) && <div className="admin-photos" aria-label="Headshots for gifts">
@@ -231,17 +211,14 @@ export default function Dashboard({ initialInvitations, initialSettings, role }:
           event.preventDefault();
           void run(async () => {
             const name = guestName.trim();
-            const email = guestEmail.trim().toLowerCase();
             if (!name) throw new Error("Enter the guest’s name.");
-            if (email && invitations.some((group) => group.email === email)) throw new Error(`${email} already has an invitation.`);
-            await addGroups([{ groupName: name, names: [name], plusOne, email }]);
-            setGuestName(""); setGuestEmail(""); setPlusOne(false);
+            await addGroups([{ groupName: name, names: [name], plusOne, email: "" }]);
+            setGuestName(""); setPlusOne(false);
           });
         }}>
           <h2>Add a guest</h2>
-          <small>Each guest gets their own invitation link. They can tell you on the RSVP whether they’re bringing a plus-one.</small>
+          <small>Each guest gets their own invitation link. When they open it, their name is already filled in; they add their email and tell you whether they’re bringing a plus-one.</small>
           <label className="input-label">Guest name<input value={guestName} maxLength={100} required onChange={(event) => setGuestName(event.target.value)} /></label>
-          <label className="input-label">Email (optional, for sending the invite)<input type="email" value={guestEmail} maxLength={254} autoComplete="off" onChange={(event) => setGuestEmail(event.target.value)} /></label>
           <label className="admin-check"><input type="checkbox" checked={plusOne} onChange={(event) => setPlusOne(event.target.checked)} /> Show a plus-one in the manual RSVP editor before the guest replies</label>
           <div><button className="button" disabled={busy}>Create invitation link</button></div>
         </form>
@@ -257,13 +234,13 @@ export default function Dashboard({ initialInvitations, initialSettings, role }:
           });
         }}>
           <h2>Import guest list</h2>
-          <small>One row per guest: <code>group</code> (use the guest’s name), <code>guest</code>, <code>plus_one</code> (yes/no) and <code>email</code>.</small>
+          <small>One row per guest: <code>group</code> (use the guest’s name), <code>guest</code> and <code>plus_one</code> (yes/no).</small>
           <label className="input-label">Guest list CSV
             <input id="rsvp-upload" type="file" accept=".csv,text/csv" required onChange={(event) => setCsv(event.target.files?.[0])} />
           </label>
           <div className="form-actions">
             <button className="button" disabled={busy}>Import CSV</button>
-            <button className="text-button" type="button" onClick={() => downloadFile("guest-list-template.csv", "group,guest,plus_one,email\r\nAlex Chen,Alex Chen,yes,alex@example.com\r\nMorgan Lee,Morgan Lee,no,morgan@example.com\r\n")}>Get CSV template</button>
+            <button className="text-button" type="button" onClick={() => downloadFile("guest-list-template.csv", "group,guest,plus_one\r\nAlex Chen,Alex Chen,no\r\nMorgan Lee,Morgan Lee,no\r\n")}>Get CSV template</button>
           </div>
         </form>
       </div>

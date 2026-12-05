@@ -53,6 +53,8 @@ export default function Wedding({ config, invitation, token, demo = false, inval
   const [guests, setGuests] = useState<Reply["guests"]>(() => (invitation?.guests ?? demoGuests).map(({status,dietary}) => ({status,dietary})));
   const [companion, setCompanion] = useState(invitation?.companion ?? emptyCompanion);
   const [note, setNote] = useState(invitation?.note ?? "");
+  const [song, setSong] = useState(invitation?.song ?? "");
+  const [travel, setTravel] = useState({ from: invitation?.travel?.from ?? "", arrival: invitation?.travel?.arrival ?? "" });
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [revision, setRevision] = useState(invitation?.revision ?? 0);
@@ -68,6 +70,8 @@ export default function Wedding({ config, invitation, token, demo = false, inval
   const [replay, setReplay] = useState(0);
   const names = invitation?.guests ?? demoGuests;
   // The first guest is whoever is filling this in: show the name they gave (from their link, or typed).
+  // The day before the wedding, for the "arrive a day early" tip.
+  const dayBefore = config.date ? dateLabel(new Date(Date.parse(`${config.date}T12:00:00Z`) - 86_400_000).toISOString().slice(0, 10), zh) : "";
   const guestName = (i: number) => i === 0 && name.trim() ? name.trim() : names[i]?.name ?? "";
   const canSubmit = Boolean(demo || token) && !closed && !invalid;
   const attends = guests.some(({status}) => status === "yes");
@@ -188,7 +192,7 @@ export default function Wedding({ config, invitation, token, demo = false, inval
     setPending(true); setError("");
     try {
       if (!demo) {
-        const payload: Reply = { guests, companion: attends ? companion : emptyCompanion, note, revision, journey: { side, name, contact } };
+        const payload: Reply = { guests, companion: attends ? companion : emptyCompanion, note, revision, journey: { side, name, contact }, travel: attends ? travel : null, song: attends ? song : "" };
         const response = await fetch("/api/rsvp/" + encodeURIComponent(token ?? ""), {method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload)});
         const data = await response.json() as {error?:string; invite?:Invite};
         if (!response.ok) throw new Error(data.error);
@@ -276,6 +280,11 @@ export default function Wedding({ config, invitation, token, demo = false, inval
         {!arcade && step === 1 && <>
           {names.map((guest,i)=><label key={i}>{guestName(i)} · {t("Will you attend?", "是否出席？")}<select required value={guests[i].status === "pending" ? "" : guests[i].status} onChange={e=>setGuests(guests.map((g,j)=>j===i?{...g,status:e.target.value as "yes"|"no"}:g))}><option value="">{t("Please choose", "请选择")}</option><option value="yes">{t("Joyfully attending","会出席")}</option><option value="no">{t("Unable to attend","无法出席")}</option></select></label>)}
           {attends && <><label>{t("Will you bring a plus-one?", "会带一位同行宾客（+1）吗？")}<select required value={companion.status==="pending"?"":companion.status} onChange={e=>setCompanion({...companion,status:e.target.value as "yes"|"no"})}><option value="">{t("Please choose","请选择")}</option><option value="yes">{t("Yes","会")}</option><option value="no">{t("No","不会")}</option></select></label>{companion.status==="yes"&&<label>{t("Plus-one name","同行宾客姓名")}<input required maxLength={100} value={companion.name} onChange={e=>setCompanion({...companion,name:e.target.value})}/></label>}</>}
+          {attends && <div className="journey-dietary">
+            <p>{t("🍜 Any dietary restrictions or allergies? (optional)", "🍜 有饮食限制或过敏吗？（选填）")}</p>
+            {guests.map((guest, i) => guest.status === "yes" && <label key={i}>{guestName(i)}<input maxLength={350} placeholder={t("e.g. vegetarian, nut allergy", "例如：素食、坚果过敏")} value={guest.dietary} onChange={e=>setGuests(guests.map((g,j)=>j===i?{...g,dietary:e.target.value}:g))}/></label>)}
+            {companion.status === "yes" && <label>{companion.name || t("Your plus-one", "同行宾客")}<input maxLength={350} placeholder={t("e.g. vegetarian, nut allergy", "例如：素食、坚果过敏")} value={companion.dietary} onChange={e=>setCompanion({...companion,dietary:e.target.value})}/></label>}
+          </div>}
         </>}
         {!arcade && step === 2 && <>
           <p className="headshot-intro">{t("📸 A little surprise: we’re making a one-of-a-kind gift for every guest at the wedding. Upload a clear, front-facing photo of yourself so we can make yours.", "📸 小惊喜：我们会在婚礼上为每位宾客准备一份专属礼物。上传一张你本人清晰的正脸照，我们就能为你定制。")}</p>
@@ -287,10 +296,22 @@ export default function Wedding({ config, invitation, token, demo = false, inval
           </div>}
           <p className="headshot-note">{t("Optional. Only Maggie & Mayne can see it.", "选填。照片只有 Maggie 和 Mayne 能看到。")}</p>
         </>}
-        {!arcade && step === 3 && <label>{t("A note for Maggie & Mayne (optional)","想对 Maggie 和 Mayne 说的话（选填）")}<textarea maxLength={800} value={note} onChange={e=>setNote(e.target.value)}/></label>}
+        {!arcade && step === 3 && <>
+          {attends && <label className="journey-song">{t("🎶 A song you want to hear at our afterparty (please dance!)", "🎶 afterparty 上你想听哪首歌？（记得来跳舞！）")}<input maxLength={200} placeholder={t("Song and artist", "歌名和歌手")} value={song} onChange={e=>setSong(e.target.value)}/></label>}
+          <label>{t("A note for Maggie & Mayne (optional)","想对 Maggie 和 Mayne 说的话（选填）")}<textarea maxLength={800} value={note} onChange={e=>setNote(e.target.value)}/></label>
+        </>}
+        {!arcade && step === 4 && (!attends
+          ? <p>{t("Since you can’t make it, no travel details needed. Just continue.", "既然无法出席，就不用填行程啦，直接继续吧。")}</p>
+          : <>
+            <p className="journey-tip">{t(`✈️ Coming from out of town? We recommend arriving at least a day early, by ${dayBefore}.`, `✈️ 从外地过来吗？建议至少提前一天到，也就是 ${dayBefore} 之前。`)}</p>
+            <label>{t("Where are you traveling from?", "你从哪里过来？")}<input maxLength={120} autoComplete="address-level2" placeholder={t("e.g. Ann Arbor, MI or Shanghai", "例如：安娜堡、上海")} value={travel.from} onChange={e=>setTravel({...travel,from:e.target.value})}/></label>
+            <label>{t("When do you plan to arrive?", "你打算哪天到？")}<input type="date" value={travel.arrival} max={config.date || undefined} onChange={e=>setTravel({...travel,arrival:e.target.value})}/></label>
+          </>)}
         {!arcade && step === 5 && <dl className="journey-review">
           <div><dt>{t("Name & contact", "姓名与联系方式")}</dt><dd>{[name, contact].filter(Boolean).join(" · ")}</dd></div>
           <div><dt>{t("Attendance", "出席")}</dt><dd>{names.map((guest,i)=> <span key={i}>{guestName(i)} — {guests[i].status==="yes"?t("Attending","出席"):t("Unable to attend","无法出席")}</span>)}{attends && companion.status === "yes" && <span>{companion.name}</span>}</dd></div>
+          {attends && song && <div><dt>{t("Afterparty song", "afterparty 歌曲")}</dt><dd>{song}</dd></div>}
+          {attends && (travel.from || travel.arrival) && <div><dt>{t("Travel", "行程")}</dt><dd>{[travel.from, travel.arrival && dateLabel(travel.arrival, zh)].filter(Boolean).join(" · ")}</dd></div>}
         </dl>}
         {error && <p role="alert">{error}</p>}
         <div className="journey-dialog-actions">

@@ -11,6 +11,10 @@ export const invitations = sqliteTable("invitations", {
   plusOne: integer("plus_one", { mode: "boolean" }).notNull(),
   companion: text("companion", { mode: "json" }).$type<Companion>().notNull(),
   journey: text("journey", { mode: "json" }).$type<Journey>(),
+  /** Where attending guests are coming from and when they plan to arrive. */
+  travel: text("travel", { mode: "json" }).$type<Travel>(),
+  /** A song request for the afterparty. */
+  song: text("song").notNull().default(""),
   note: text("note").notNull().default(""),
   revision: integer("revision").notNull().default(0),
   updatedAt: text("updated_at"),
@@ -58,3 +62,4 @@ export type WeddingSettings = {
 };
 
 export type Journey = { side: "bride" | "groom"; name: string; contact: string };
+export type Travel = { from: string; arrival: string };

@@ -16,6 +16,11 @@ export const replySchema = z.object({
   companion: answerSchema.extend({ name: z.string().trim().max(100) }),
   note: z.string().trim().max(800),
   journey: z.object({ side: z.enum(["bride", "groom"]), name: z.string().trim().min(1).max(100), contact: z.string().trim().max(150) }).optional().nullable(),
+  travel: z.object({
+    from: z.string().trim().max(120),
+    arrival: z.union([z.literal(""), z.string().regex(/^\d{4}-\d{2}-\d{2}$/)]),
+  }).optional().nullable(),
+  song: z.string().trim().max(200).optional(),
   revision: z.number().int().nonnegative(),
 });
 
@@ -105,8 +110,8 @@ export async function readJson(request: Request) {
 
 export type Record = typeof invitations.$inferSelect;
 
-export function publicInvite({ groupName, email, guests, plusOne, companion, note, journey, revision, updatedAt }: Record) {
-  return { groupName, email, guests, plusOne, companion, note, journey, revision, updatedAt };
+export function publicInvite({ groupName, email, guests, plusOne, companion, note, journey, travel, song, revision, updatedAt }: Record) {
+  return { groupName, email, guests, plusOne, companion, note, journey, travel, song, revision, updatedAt };
 }
 
 export function adminInvite(row: Record) {
@@ -174,6 +179,9 @@ export async function writeReply(row: Record, data: z.infer<typeof replySchema>,
   const guestJourney = guestMode && Boolean(data.journey);
   // Personal links already know who the guest is: fall back to the email the couple entered.
   const journey = data.journey ? { ...data.journey, contact: data.journey.contact || row.email } : row.journey;
+  const anyoneComing = data.guests.some((guest) => guest.status === "yes");
+  // Travel plans only matter for people who are coming; the dashboard editor leaves them untouched.
+  const travel = data.travel === undefined ? row.travel : anyoneComing && data.travel && (data.travel.from || data.travel.arrival) ? data.travel : null;
   const invitesCompanion = (row.plusOne || guestJourney) && data.guests.some((guest) => guest.status === "yes");
   if (invitesCompanion && guestMode && data.companion.status === "pending") {
     return { error: "companion" as const };
@@ -193,7 +201,7 @@ export async function writeReply(row: Record, data: z.infer<typeof replySchema>,
     dietary: data.companion.status === "yes" ? data.companion.dietary : "",
   } : emptyCompanion;
   const [updated] = await getDb().update(invitations)
-    .set({ guests, companion, plusOne: row.plusOne || (guestJourney && invitesCompanion), note: data.note, journey, revision: row.revision + 1, updatedAt: new Date().toISOString() })
+    .set({ guests, companion, plusOne: row.plusOne || (guestJourney && invitesCompanion), note: data.note, journey, travel, song: data.song === undefined ? row.song : anyoneComing ? data.song : "", revision: row.revision + 1, updatedAt: new Date().toISOString() })
     .where(and(eq(invitations.id, row.id), eq(invitations.revision, row.revision)))
     .returning();
   if (!updated) return { error: "conflict" as const };

@@ -5,6 +5,8 @@ export type Reply = {
   companion: Companion;
   note: string;
   journey?: import("@/db/schema").Journey | null;
+  travel?: import("@/db/schema").Travel | null;
+  song?: string;
   revision: number;
 };
 

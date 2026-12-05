@@ -201,6 +201,11 @@ export default function Dashboard({ initialInvitations, initialSettings, role }:
           <p>{group.guests.map((guest) => `${guest.name} · ${states[guest.status]}`).join("  /  ")}</p>
           {group.plusOne && <p>Plus-one{group.companion.name ? ` · ${group.companion.name}` : ""} · {states[group.companion.status]}</p>}
           {group.journey && <p>{group.journey.side === "bride" ? "Bride’s side" : "Groom’s side"} · {group.journey.name} · {group.journey.contact}</p>}
+          {[...group.guests, ...(group.companion.status === "yes" ? [group.companion] : [])].some((guest) => guest.status === "yes" && guest.dietary) &&
+            <p>Dietary · {[...group.guests, ...(group.companion.status === "yes" ? [group.companion] : [])]
+              .filter((guest) => guest.status === "yes" && guest.dietary).map((guest) => `${guest.name}: ${guest.dietary}`).join(" / ")}</p>}
+          {group.song && <p>🎶 Song request · {group.song}</p>}
+          {group.travel && <p>Travel · {[group.travel.from && `from ${group.travel.from}`, group.travel.arrival && `arriving ${dateLabel(group.travel.arrival, false, true)}`].filter(Boolean).join(", ")}</p>}
           {Boolean(group.photos?.length) && <div className="admin-photos" aria-label="Headshots for gifts">
             {group.photos!.map((slot) => {
               const who = slot === "companion" ? (group.companion.name || "Plus-one") : (group.guests[Number(slot)]?.name ?? "Guest");

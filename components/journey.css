@@ -539,3 +539,8 @@
 .headshot-actions { gap: 4px 12px; }
 .headshot-pick { padding: 8px 14px; font-size: 13px; min-height: 36px; }
 .journey-dialog .journey-personal { margin: 12px 0 0 !important; padding: 10px 14px; border-radius: 12px; background: #fdf0c9; clear: both; }
+.journey-dialog .journey-tip, .journey-dialog .journey-dietary { margin: 12px 0 0 !important; padding: 10px 14px; border-radius: 12px; background: #fdf0c9; clear: both; }
+.journey-dialog .journey-dietary { background: #f3ede4; }
+.journey-dialog .journey-dietary p { margin: 0 0 4px !important; font-weight: 600; }
+.journey-dialog .journey-dietary label { margin: 8px 0; }
+.journey-dialog .journey-song { margin: 12px 0; padding: 10px 14px; border-radius: 12px; background: #fdf0c9; }

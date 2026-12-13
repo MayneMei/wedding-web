@@ -328,12 +328,20 @@ export function createWorld(canvas: HTMLCanvasElement, setup: WorldSetup) {
   // ---------- Scenery: trees, flowers, clouds ----------
   const rand = seeded(20270423);
   const europe = setup.stops.find((s) => s.key === "europe");
-  const plaza = europe ? { x: toWorld(europe).x - 9.5, z: toWorld(europe).z - 2.5 } : null;
+  // Pigeons peck on the ground on either side of the trail between Japan and Europe (the leg into Europe).
+  const pigeonLeg = europe ? setup.stops.findIndex((s) => s.key === "europe") : -1;
+  const pigeonHomes: Vec[] = pigeonLeg >= 0 && route[pigeonLeg] ? [.42, .48, .53, .58, .63, .68].map((t, k) => {
+    const a = toWorld(pointOnRoute(pigeonLeg, t - .01)), c = toWorld(pointOnRoute(pigeonLeg, t + .01));
+    const len = Math.hypot(c.x - a.x, c.z - a.z) || 1;
+    const side = k % 2 ? 1 : -1, off = side * (1.6 + (k % 3) * .7);
+    const mid = toWorld(pointOnRoute(pigeonLeg, t));
+    return { x: mid.x - (c.z - a.z) / len * off, z: mid.z + (c.x - a.x) / len * off };
+  }) : [];
   const la = setup.stops.find((s) => s.key === "hollywood");
   const laPos = la ? toWorld(la) : null;
   const keepClear = [setup.start, setup.item, setup.bonus, setup.goal, ...setup.hearts, ...setup.powers.map((p) => p.pos), ...setup.hazards.map((h) => h.pos)];
   const avoid = [...dots, ...keepClear, ...setup.stops.map((s) => toWorld(s)), ...setup.stops.map((s) => { const p = toWorld(s); return { x: p.x, z: p.z - 4 }; }),
-    ...(plaza ? [plaza] : [])];
+    ...pigeonHomes];
   const greens = ["#9b9c6c", "#8a9061", "#b4b47c", "#a2a571"];
   const trunkMat = toon("#8a5a3c");
   const canopies: THREE.Object3D[] = [];
@@ -511,39 +519,17 @@ export function createWorld(canvas: HTMLCanvasElement, setup: WorldSetup) {
     };
   });
 
-  // A little cobblestone plaza near Europe where real city pigeons peck around and scatter when the cat comes by.
+  // Pigeons on the ground by the trail. They fly off when the cat comes by, then drift back down.
   type Flock = { pigeon: Pigeon; home: Vec; pos: THREE.Vector3; heading: number; mode: "ground" | "fly" | "back"; t: number; away: Vec; wander: number };
   const flock: Flock[] = [];
-  if (plaza) {
-    const stones = document.createElement("canvas");
-    stones.width = stones.height = 256;
-    const sctx = stones.getContext("2d")!;
-    sctx.fillStyle = "#e6dccb";
-    sctx.fillRect(0, 0, 256, 256);
-    for (let y = 0; y < 256; y += 22) for (let x = (y / 22) % 2 ? -14 : 0; x < 256; x += 28) {
-      sctx.fillStyle = ["#d4c7b2", "#cdbfa8", "#dcd0bd"][(x + y) % 3];
-      sctx.beginPath(); sctx.roundRect(x + 2, y + 2, 24, 18, 6); sctx.fill();
-    }
-    const stoneTex = new THREE.CanvasTexture(stones);
-    stoneTex.colorSpace = THREE.SRGBColorSpace;
-    const disc = new THREE.Mesh(new THREE.CircleGeometry(5.6, 40), new THREE.MeshLambertMaterial({ map: stoneTex }));
-    disc.rotation.x = -Math.PI / 2;
-    disc.position.set(plaza.x, .03, plaza.z);
-    disc.receiveShadow = true;
-    const rim = new THREE.Mesh(new THREE.RingGeometry(5.6, 6, 48), new THREE.MeshBasicMaterial({ color: "#b9a88a" }));
-    rim.rotation.x = -Math.PI / 2;
-    rim.position.set(plaza.x, .035, plaza.z);
-    scene.add(disc, rim);
-    for (let k = 0; k < 6; k++) {
-      const a = k / 6 * Math.PI * 2 + .4;
-      const r = 1.6 + (k % 3) * 1.2;
-      const home = { x: plaza.x + Math.cos(a) * r, z: plaza.z + Math.sin(a) * r * .8 };
-      const pigeon = makePigeon(kit, .6 + (k % 2) * .08);
-      pigeon.group.position.set(home.x, 0, home.z);
-      scene.add(pigeon.group);
-      flock.push({ pigeon, home, pos: new THREE.Vector3(home.x, 0, home.z), heading: a * 3, mode: "ground", t: 0, away: { x: 0, z: 1 }, wander: k * 1.3 });
-    }
-  }
+  pigeonHomes.forEach((home, k) => {
+    const pigeon = makePigeon(kit, .6 + (k % 2) * .08);
+    // No cast shadows: on the flat ground they made the birds look like they were hovering.
+    pigeon.group.traverse((o) => { o.castShadow = false; });
+    pigeon.group.position.set(home.x, 0, home.z);
+    scene.add(pigeon.group);
+    flock.push({ pigeon, home, pos: new THREE.Vector3(home.x, 0, home.z), heading: k * 2.1, mode: "ground", t: 0, away: { x: 0, z: 1 }, wander: k * 1.3 });
+  });
 
   // ---------- Weapons: claw swipe arcs and thrown bouquets ----------
   const swipe = new THREE.Group();
@@ -720,7 +706,7 @@ export function createWorld(canvas: HTMLCanvasElement, setup: WorldSetup) {
       }
     });
 
-    // Plaza pigeons scatter when the cat gets close, then drift back down.
+    // Pigeons scatter when the cat gets close, then drift back down once it has gone.
     let scattered = false;
     flock.forEach((b, k) => {
       b.t += f.dt;
@@ -732,7 +718,7 @@ export function createWorld(canvas: HTMLCanvasElement, setup: WorldSetup) {
           b.away = { x: (b.pos.x - f.cat.pos.x) / len, z: (b.pos.z - f.cat.pos.z) / len };
           b.heading = Math.atan2(b.away.x, b.away.z);
         } else {
-          // Shuffle around the plaza, pecking.
+          // Shuffle around a little, pecking.
           b.wander += f.dt * .45;
           const tx = b.home.x + Math.cos(b.wander + k) * .9, tz = b.home.z + Math.sin(b.wander * 1.3 + k) * .7;
           const dx = tx - b.pos.x, dz = tz - b.pos.z;

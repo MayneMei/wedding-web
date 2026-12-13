@@ -199,7 +199,7 @@ export function makeVacuum(kit: Kit, scale = 1, crowned = false): Vacuum {
   let crown: THREE.Group | undefined;
   if (crowned) {
     crown = new THREE.Group();
-    const gold = toon("#f9c95c", { emissive: "#6b4a00", emissiveIntensity: .3 });
+    const gold = toon("#d9b676", { emissive: "#6b4a00", emissiveIntensity: .3 });
     const band = outlined(new THREE.CylinderGeometry(.62, .62, .32, 20, 1, true), gold, 1.06);
     at(band, 0, .16, 0);
     crown.add(band);
@@ -207,7 +207,7 @@ export function makeVacuum(kit: Kit, scale = 1, crowned = false): Vacuum {
       const a = k / 5 * Math.PI * 2;
       const spike = new THREE.Mesh(new THREE.ConeGeometry(.16, .45, 6), gold);
       at(spike, Math.sin(a) * .58, .52, Math.cos(a) * .58);
-      const gem = new THREE.Mesh(new THREE.SphereGeometry(.09, 8, 6), toon(k % 2 ? "#9b3358" : "#ff6a3d"));
+      const gem = new THREE.Mesh(new THREE.SphereGeometry(.09, 8, 6), toon(k % 2 ? "#cd235a" : "#f3e0d2"));
       at(gem, Math.sin(a) * .63, .2, Math.cos(a) * .63);
       crown.add(spike, gem);
     }
@@ -238,7 +238,7 @@ export function makeYarn(kit: Kit): Yarn {
   const ball = new THREE.Group();
   at(ball, 0, 1.25, 0);
   ball.add(outlined(new THREE.SphereGeometry(1.2, 18, 14), toon("#d98aa6"), 1.07));
-  const strand = toon("#9b3358");
+  const strand = toon("#cd235a");
   for (let k = 0; k < 5; k++) {
     const wrap = new THREE.Mesh(new THREE.TorusGeometry(1.21, .055, 6, 40), strand);
     wrap.rotation.set(k * .7, k * 1.3, k * .45);

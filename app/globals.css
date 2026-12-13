@@ -32,18 +32,18 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 
 /* Wedding invitation */
 .wedding-site {
-  --paper: #f8f3e7;
-  --paper-light: #fffdf7;
+  --paper: #fefaf2;
+  --paper-light: #fefaf2;
   --ink: #304334;
   --muted: #546552;
   --wine: #3e5a44;
   --wine-dark: #2d4635;
-  --line: #cbd0b9;
-  --berry: #a43f60;
+  --line: #b1bc96;
+  --berry: #cd235a;
   --pixel-label: "Courier New", monospace;
   min-height: 100vh;
   background-color: var(--paper);
-  background-image: linear-gradient(#64745709 1px, transparent 1px), linear-gradient(90deg, #64745709 1px, transparent 1px);
+  background-image: none;
   background-size: 22px 22px;
   color: var(--ink);
 }
@@ -102,11 +102,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .game-destinations button { min-height: 36px; }
 .wedding-site .details { border-top: 1px solid var(--line); }
 .wedding-site .ornament { color: var(--berry); }
-.wedding-site .registry { border: 1px solid #c6cdb7; background: #e8ecdc; padding-inline: clamp(13px, 5vw, 55px); }
+.wedding-site .registry { border: 1px solid #c6cdb7; background: #f3e0d2; padding-inline: clamp(13px, 5vw, 55px); }
 .registry-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 11px 19px; margin-top: 19px; }
 .wedding-site .rsvp-section { border-top: 0; }
 .registry-standalone { padding: 30px 0 clamp(35px, 6vw, 78px); }
-.registry-letter { position: relative; max-width: 820px; margin: auto; border: 2px solid #647e5e; background: #eef0e2; box-shadow: 6px 6px 0 #647e5e5e; text-align: center; padding: clamp(29px, 6vw, 70px) clamp(18px, 6vw, 64px); }
+.registry-letter { position: relative; max-width: 820px; margin: auto; border: 2px solid #647e5e; background: #f3e0d2; box-shadow: 6px 6px 0 #647e5e5e; text-align: center; padding: clamp(29px, 6vw, 70px) clamp(18px, 6vw, 64px); }
 .registry-letter::before { content: ""; pointer-events: none; position: absolute; inset: 7px; border: 1px solid #bdc9ad; }
 .registry-ornament { display: block; color: #698362; font: 400 25px/.9 var(--serif); margin-bottom: 17px; }
 .registry-ornament span { color: var(--berry); font-size: 38px; vertical-align: -.06em; }

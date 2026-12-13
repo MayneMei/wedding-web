@@ -1,4 +1,4 @@
-// Level design for the wedding road trip game: route geometry, hazards, scoring and achievements.
+// The wedding walk: route geometry between the stops and the world coordinates of the 3D map.
 
 export type Point = { x: number; y: number };
 export type CatId = "bride" | "groom";
@@ -34,98 +34,12 @@ export type Vec = { x: number; z: number };
 export const DEPTH = .75;
 export const toWorld = (p: Point): Vec => ({ x: p.x, z: p.y * DEPTH });
 
-export type HazardMotion = "bob" | "sway" | "orbit" | "chase";
+// Kinds of things the 3D world can draw (the walk itself uses none of them).
 export type HazardKind = "yarn" | "crab" | "pigeon" | "robot" | "seal" | "boss";
-// amp: world units of travel (chase: how close you must be before it chases). speed: radians/s (chase: units/s).
-// hp: hits it takes to defeat (paw swipe, bouquet or dash). points: score for defeating it.
-export type HazardDef = {
-  kind: HazardKind; icon: string; t: number; motion: HazardMotion; amp: number; speed: number;
-  hp: number; points: number; en: string; zh: string; off?: number; phase?: number;
-};
 export type PowerKind = "speed" | "shield" | "bouquet";
-export type PowerDef = { kind: PowerKind; t: number; off: number };
-export type StageDef = { hearts: number; hazards: HazardDef[]; powers: PowerDef[]; bonus: { t: number; off: number } };
 
-// A calm walk: no critters, just hearts to collect, a 🐟 to speed up, a hidden star and the keepsake.
-export const stageDefs: StageDef[] = [
-  { hearts: 4, hazards: [], powers: [], bonus: { t: .5, off: -11 } },
-  { hearts: 6, hazards: [], powers: [{ kind: "speed", t: .3, off: 9 }], bonus: { t: .3, off: 12 } },
-  { hearts: 6, hazards: [], powers: [{ kind: "speed", t: .52, off: 9 }], bonus: { t: .6, off: -14 } },
-  { hearts: 7, hazards: [], powers: [{ kind: "speed", t: .28, off: -9 }], bonus: { t: .55, off: 13 } },
-  { hearts: 7, hazards: [], powers: [{ kind: "speed", t: .72, off: -9 }], bonus: { t: .4, off: -14 } },
-  { hearts: 8, hazards: [], powers: [{ kind: "speed", t: .46, off: 10 }], bonus: { t: .7, off: 12 } },
-];
-
-export const keepsakes = [
-  ["🍁", "maple leaf", "枫叶"], ["🍋", "lemon tea", "柠檬茶"], ["🍣", "sushi", "寿司"],
-  ["🥐", "croissant", "可颂"], ["🌴", "palm", "棕榈"], ["💌", "invitation", "请柬"],
-] as const;
-
+// Walking speed of each cat, in map units per second.
 export const cats = {
-  bride: { speed: 17, magnet: 3.2, stats: { speed: 5, magnet: 3, dash: 4 } },
-  groom: { speed: 14, magnet: 5, stats: { speed: 3, magnet: 5, dash: 4 } },
+  bride: { speed: 16 },
+  groom: { speed: 16 },
 } as const;
-
-export const POINTS = { heart: 100, keepsake: 300, bonus: 500, power: 50 } as const;
-export const MAX_COMBO = 5;
-
-export type StageResult = {
-  score: number;
-  stars: number;
-  hearts: number;
-  totalHearts: number;
-  bonus: boolean;
-  bestCombo: number;
-};
-
-export function totals(results: (StageResult | undefined)[]) {
-  const done = results.filter(Boolean) as StageResult[];
-  return {
-    score: done.reduce((sum, r) => sum + r.score, 0),
-    stars: done.reduce((sum, r) => sum + r.stars, 0),
-    hearts: done.reduce((sum, r) => sum + r.hearts, 0),
-    totalHearts: stageDefs.reduce((sum, s) => sum + s.hearts, 0),
-    bonus: done.filter((r) => r.bonus).length,
-    bestCombo: Math.max(0, ...done.map((r) => r.bestCombo)),
-    complete: done.length === stageDefs.length,
-  };
-}
-
-export const MAX_STARS = stageDefs.length * 3;
-
-export function rank(stars: number, zh: boolean) {
-  const ranks: [number, string, string][] = [
-    [18, "Guest of Honor", "婚礼最佳宾客"],
-    [15, "Legendary Cat", "传奇猫猫"],
-    [11, "Adventure Cat", "冒险家猫猫"],
-    [6, "Curious Cat", "好奇猫猫"],
-    [0, "Wandering Kitten", "流浪小猫"],
-  ];
-  const found = ranks.find(([min]) => stars >= min) ?? ranks[ranks.length - 1];
-  return zh ? found[2] : found[1];
-}
-
-export function achievements(results: (StageResult | undefined)[]) {
-  const all = totals(results);
-  return [
-    { id: "hearts", icon: "💗", en: "Heart Collector", zh: "收心达人", descEn: "Collect every heart", descZh: "收集全部爱心", got: all.complete && all.hearts === all.totalHearts },
-    { id: "bonus", icon: "⭐", en: "Treasure Hunter", zh: "寻宝猫", descEn: "Find all 6 hidden stars", descZh: "找到全部 6 颗隐藏星星", got: all.bonus === stageDefs.length },
-    { id: "combo", icon: "🔥", en: "Combo Cat", zh: "连击王", descEn: `Reach a ×${MAX_COMBO} combo`, descZh: `达成 ×${MAX_COMBO} 连击`, got: all.bestCombo >= MAX_COMBO },
-    { id: "perfect", icon: "👑", en: "Perfect Run", zh: "完美通关", descEn: `All ${MAX_STARS} stars`, descZh: `集齐 ${MAX_STARS} 颗星`, got: all.stars === MAX_STARS },
-  ];
-}
-
-const bestKey = "wedding-game-best";
-export function readBest(): { score: number; stars: number } {
-  try {
-    const saved = JSON.parse(localStorage.getItem(bestKey) ?? "null") as { score?: unknown; stars?: unknown } | null;
-    if (saved && typeof saved.score === "number" && typeof saved.stars === "number") return { score: saved.score, stars: saved.stars };
-  } catch { /* Storage is optional. */ }
-  return { score: 0, stars: 0 };
-}
-export function saveBest(score: number, stars: number) {
-  const best = readBest();
-  const next = { score: Math.max(best.score, score), stars: Math.max(best.stars, stars) };
-  try { localStorage.setItem(bestKey, JSON.stringify(next)); } catch { /* Storage is optional. */ }
-  return next;
-}

@@ -1,4 +1,4 @@
-// The wedding walk: route geometry between the stops and the world coordinates of the 3D map.
+// The wedding walk: the trail between the stops, in map percent.
 
 export type Point = { x: number; y: number };
 export type CatId = "bride" | "groom";
@@ -26,20 +26,3 @@ export function pointOnRoute(stage: number, t: number): Point {
   }
   return { x: x / 10, y: y / 10 };
 }
-
-export const clampY = (y: number) => Math.min(86, Math.max(19, y));
-
-// The 3D world lies flat on the x/z plane: 1 unit = 1 % of the map's width, and the map is 75 % as deep as it is wide.
-export type Vec = { x: number; z: number };
-export const DEPTH = .75;
-export const toWorld = (p: Point): Vec => ({ x: p.x, z: p.y * DEPTH });
-
-// Kinds of things the 3D world can draw (the walk itself uses none of them).
-export type HazardKind = "yarn" | "crab" | "pigeon" | "robot" | "seal" | "boss";
-export type PowerKind = "speed" | "shield" | "bouquet";
-
-// Walking speed of each cat, in map units per second.
-export const cats = {
-  bride: { speed: 16 },
-  groom: { speed: 16 },
-} as const;

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { dateLabel, emptyCompanion, type GuestSettings, type Invite, type Reply } from "@/lib/wedding-shared";
-import { useWeddingLanguage } from "./wedding-guest-ui";
+import { LanguageSwitch, useWeddingLanguage } from "./wedding-guest-ui";
 import { replyError } from "./reply-form";
 import { HeadshotUpload } from "./headshot-upload";
 import { WelcomeHero } from "./welcome-hero";
@@ -11,7 +11,6 @@ import "./journey.css";
 import "./game.css";
 import Link from "next/link";
 import { StageGame } from "./stage-game";
-import { isMuted, setMuted, sfx, startMusic, unlockAudio } from "./game-audio";
 
 const stops = [
   { key:"ann-arbor", title:"Ann Arbor", zh:"安娜堡", story:"Where we met and got together.", storyZh:"我们相遇、走到一起的地方。", x:11, y:67.5 },
@@ -53,7 +52,6 @@ export default function Wedding({ config, invitation, token, demo = false, inval
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [revision, setRevision] = useState(invitation?.revision ?? 0);
-  const [muted, setMute] = useState(false);
   const [replay, setReplay] = useState(0);
   const names = invitation?.guests ?? demoGuests;
   // The first guest is whoever is filling this in: show the name they gave (from their link, or typed).
@@ -63,25 +61,8 @@ export default function Wedding({ config, invitation, token, demo = false, inval
   const canSubmit = Boolean(demo || token) && !closed && !invalid;
   const attends = guests.some(({status}) => status === "yes");
   const stop = stops[step];
-  useEffect(() => {
-    // Saved preferences live in localStorage, which only exists after hydration.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setMute(isMuted());
-  }, []);
-
   function startGame() {
-    unlockAudio();
-    sfx.start();
-    if (!isMuted()) startMusic();
     go(1);
-  }
-
-  function toggleSound() {
-    unlockAudio();
-    const next = !muted;
-    setMuted(next);
-    setMute(next);
-    if (!next) startMusic();
   }
 
   function finishRun() {
@@ -131,7 +112,6 @@ export default function Wedding({ config, invitation, token, demo = false, inval
 
   async function continueTrip(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    sfx.select();
     if (step === 0 && (!name.trim() || !contact.trim())) {
       setError(personal ? t("Enter your email.", "请填写邮箱。") : t("Enter your name and email.", "请填写姓名和邮箱。"));
       return;
@@ -157,8 +137,7 @@ export default function Wedding({ config, invitation, token, demo = false, inval
   return <main className="journey-root">
     <div className="journey-top-tools">
       {page > 0 && <button className="journey-back" type="button" onClick={previous}>{t("Back", "返回")}</button>}
-      <button className="journey-language" type="button" onClick={toggle} aria-label={t("Switch to Chinese", "切换到英文")}>{zh ? "EN" : "中文"}</button>
-      <button className="journey-language game-sound" type="button" onClick={toggleSound} aria-pressed={!muted} aria-label={muted ? t("Turn sound on", "打开声音") : t("Turn sound off", "关闭声音")}>{muted ? "🔇" : "🔊"}</button>
+      <LanguageSwitch zh={zh} toggle={toggle} />
     </div>
     {page === 0 && <WelcomeHero zh={zh} config={config}>
       {invalid && <p className="journey-cover-notice" role="alert">{t("This invitation link is unavailable. Ask Maggie or Mayne for a new link.", "这个邀请链接不可用，请联系 Maggie 或 Mayne。")}</p>}
@@ -172,7 +151,6 @@ export default function Wedding({ config, invitation, token, demo = false, inval
       <h1 tabIndex={-1}>{t("Pick a cat to walk with", "选一只猫陪你走")}</h1>
       {!token && !invalid && <small>{t("Sample journey · Use sample details to try it.", "试玩模式 · 可以填示例信息体验。")}</small>}
       <div className="journey-characters">{(["bride","groom"] as const).map((choice) => <button key={choice} onClick={() => {
-        sfx.select();
         if (choice !== side) setStep(0);
         setSide(choice); setPopup(false); go(2);
       }}><CatArt black={choice === "bride"} face/><strong>{choice === "bride" ? t("Toothless", "无牙") : t("Coalball", "煤球")}</strong>
@@ -183,11 +161,10 @@ export default function Wedding({ config, invitation, token, demo = false, inval
       <header className="journey-map-heading">
         <h1 tabIndex={-1}>{t("Our road to April", "一路走到四月")}</h1>
       </header>
-      <StageGame key={step + "-" + replay} paused={popup} start={step ? stops[step-1] : {x:3,y:80}} stage={step} zh={zh}
+      <StageGame key={step + "-" + replay} paused={popup} stage={step} zh={zh}
         stops={stops.map((place) => ({ key: place.key, title: t(place.title, place.zh), x: place.x, y: place.y }))}
-        cat={side} catImg={side==="bride"?"/journey-toothless-walk.webp":"/journey-coltball-walk.webp"} onArrive={arrived} />
+        catImg={side==="bride"?"/journey-toothless-walk.webp":"/journey-coltball-walk.webp"} onArrive={arrived} />
       {popup && <dialog ref={dialog} onCancel={(event) => { event.preventDefault(); previous(); }} className="journey-dialog" aria-labelledby="stop-title"><form onSubmit={continueTrip}>
-        <p className="journey-kicker">{t("Stop", "第")} {step+1} {t("of", "站，共")} {stops.length} {zh ? "站" : ""}</p>
         <img className="journey-dialog-sticker" src={`/waypoint-${stop.key}.webp`} alt="" />
         <h2 id="stop-title" tabIndex={-1}>{t(stop.title,stop.zh)}</h2><p>{t(stop.story,stop.storyZh)}</p>
         {step === 0 && <>

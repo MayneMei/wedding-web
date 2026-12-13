@@ -24,6 +24,16 @@ export function useWeddingLanguage() {
   return { zh, toggle };
 }
 
+// One switch for the whole site: the lit side is the language you are reading.
+export function LanguageSwitch({ zh, toggle }: { zh: boolean; toggle: () => void }) {
+  return <button type="button" role="switch" aria-checked={zh} className="lang-switch" data-zh={zh} onClick={toggle}
+    aria-label={zh ? "中文 / English" : "English / 中文"}>
+    <span className="lang-switch-thumb" aria-hidden="true" />
+    <span lang="zh" className={zh ? "on" : ""}>中文</span>
+    <span lang="en" className={zh ? "" : "on"}>EN</span>
+  </button>;
+}
+
 export function GuestHeader({ zh, toggle, registryPage = false }: {
   zh: boolean;
   toggle: () => void;

@@ -1,7 +1,7 @@
 "use client";
 
 import { dateLabel, type GuestSettings } from "@/lib/wedding-shared";
-import { useWeddingLanguage } from "./wedding-guest-ui";
+import { LanguageSwitch, useWeddingLanguage } from "./wedding-guest-ui";
 import { WelcomeHero } from "./welcome-hero";
 import "./journey.css";
 
@@ -14,7 +14,7 @@ export default function HomePage({ config }: { config: GuestSettings }) {
 
   return <main className="journey-root home-root">
     <div className="journey-top-tools">
-      <button className="journey-language" type="button" onClick={toggle} aria-label={t("Switch to Chinese", "切换到英文")}>{zh ? "EN" : "中文"}</button>
+      <LanguageSwitch zh={zh} toggle={toggle} />
     </div>
     <WelcomeHero zh={zh} config={config}>
       <div className="game-title-actions home-cta">

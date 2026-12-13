@@ -1,4 +1,4 @@
-/* ============ Pixel-map walk ============ */
+/* ============ Map walk ============ */
 .journey-top-tools { gap: 8px; }
 
 /* ---------- Character select ---------- */
@@ -6,54 +6,37 @@
 .journey-characters button:hover { transform: translateY(-4px); box-shadow: 4px 9px #dab87565; }
 
 /* ---------- Map ---------- */
-.journey-map { background: #5f9e48; }
-.journey-map-heading { padding-top: 16px; padding-bottom: 0; background: none; }
-.journey-map .journey-map-heading h1 {
-  display: inline-block;
-  font-size: clamp(30px, 3.6vw, 46px);
-  margin: 0;
-  padding: 4px 22px 2px;
-  border-radius: 999px;
-  background: #fefaf2e6;
-  box-shadow: 0 6px 18px #2b3a1a33;
-}
-.pixel-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
-}
+.journey-map-heading { padding-top: 16px; padding-bottom: 0; }
+.journey-map .journey-map-heading h1 { font-size: clamp(30px, 3.6vw, 48px); margin: 0; }
+.game-canvas3d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
 .game-layer { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
 .game-layer .game-spark { position: absolute; transform: translate(-50%, -50%); }
 .game-spark { z-index: 4; font-size: 16px; color: #e0457b; text-shadow: 0 1px 0 #fff; animation: game-spark .7s ease-out forwards; }
 @keyframes game-spark { to { translate: var(--dx) var(--dy); opacity: 0; scale: .4; } }
 
-/* Wooden signposts under each stop. */
-.pixel-label {
+.game-label {
   position: absolute;
   left: 0;
   top: 0;
-  translate: -50% 8px;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  translate: -50% 16px;
   will-change: transform;
 }
-.pixel-label span {
-  display: block;
-  padding: 5px 9px 4px;
-  border: 2px solid #4a2f1a;
-  border-radius: 3px;
-  background: #c8915a;
-  box-shadow: inset 0 -3px 0 #9c6a3c, 0 3px 0 #4a2f1a66;
-  color: #fff6e0;
-  font: 700 clamp(11px, 1.1vw, 14px)/1.1 var(--sans);
-  letter-spacing: .02em;
-  white-space: nowrap;
-  text-shadow: 0 1px 0 #4a2f1a;
+.game-label .journey-stop-name { font: 700 clamp(12px, 1.2vw, 15px)/1.1 var(--sans); letter-spacing: .02em; color: var(--ink); }
+.game-label[data-state="current"] .journey-stop-name { border-color: var(--pink); color: #6e2240; background: #fff4ca; box-shadow: 0 0 0 3px #f9c95c88, 2px 3px 0 #916a1831; }
+.game-label[data-state="done"] .journey-stop-name { opacity: .85; }
+.game-nowebgl {
+  position: absolute;
+  inset: 40% 16px auto;
+  z-index: 5;
+  background: #fefaf2;
+  border: 2px solid var(--pink);
+  border-radius: 10px;
+  padding: 14px;
+  text-align: center;
 }
-.pixel-label[data-state="current"] span { background: #e9b24f; box-shadow: inset 0 -3px 0 #b9822a, 0 0 0 3px #fff4ca, 0 3px 0 #4a2f1a66; color: #4a2f1a; text-shadow: none; }
-.pixel-label[data-state="next"] span { opacity: .82; }
 
 /* The one control: walk to the next stop. */
 .walk-actions {
@@ -78,7 +61,7 @@
   color: #fefaf2;
   font: 700 17px/1.15 var(--sans);
   letter-spacing: .02em;
-  box-shadow: 0 5px 0 var(--berry-dark), 0 14px 30px #2b3a1a55;
+  box-shadow: 0 5px 0 var(--berry-dark), 0 14px 30px #3d3f2440;
   cursor: pointer;
   animation: walk-in .45s cubic-bezier(.2, 1.4, .5, 1) both, walk-nudge 2.2s 1.2s ease-in-out infinite;
 }

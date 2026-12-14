@@ -344,7 +344,7 @@ export function StageGame({ stage, paused, zh, catImg, stops, onArrive }: Props)
     if (stage === prev + 1 && s.phase === "settled") {
       s.frame = "1";
       setPhase("ready");
-      s.timers.push(window.setTimeout(() => walkToStage(stage), reducedMotion() ? 0 : 650));
+      s.timers.push(window.setTimeout(() => walkToStage(stage), reducedMotion() ? 0 : 380));
     } else if (stage === prev - 1 && s.phase === "settled") {
       // Going back: walk the same road in reverse to the previous stop.
       startWalk([...LEGS[prev]].reverse(), () => settleAt(stage));

@@ -388,7 +388,7 @@ export function StageGame({ stage, paused, zh, catImg, stops, onArrive }: Props)
     // A cat sitting on a landmark rises with it when the landmark stands up in 3D.
     toggle(el, "attached", pose.attach);
     if (pose.attach) {
-      const lm = LANDMARKS[s.stage], lw = lm.w / 100 * sz.W;
+      const lm = LANDMARKS[s.scene?.stop ?? s.stage], lw = lm.w / 100 * sz.W;
       el.style.setProperty("--ax", (px - lm.x / 100 * sz.W).toFixed(1) + "px");
       el.style.setProperty("--ay", (lm.y / 100 * sz.H + .42 * lw / lm.ratio - py).toFixed(1) + "px");
     }
@@ -548,7 +548,7 @@ export function StageGame({ stage, paused, zh, catImg, stops, onArrive }: Props)
       fy = catY + (ahead[1] / 100 * sz.H - catY) * .7;
       anchor = .52;
     } else {
-      const lm = LANDMARKS[s.stage];
+      const lm = LANDMARKS[s.scene?.stop ?? s.stage];
       fx = (catX + lm.x / 100 * sz.W) / 2;
       fy = (catY + lm.y / 100 * sz.H) / 2;
       anchor = s.paused ? .46 : .5;
@@ -697,26 +697,30 @@ export function StageGame({ stage, paused, zh, catImg, stops, onArrive }: Props)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded]);
 
-  // The card is open while paused; once it closes on a new stop, carry straight on walking.
+  // The card is open while paused. Once it closes on a new stop, the cat wraps up its scene here
+  // (out of the hall, off the boat…) and waits on the road; the guest taps the next stop to go on.
   useEffect(() => {
     const s = sim.current;
     s.paused = paused;
     const prev = s.stage;
     if (stage === prev) return;
     s.stage = stage;
-    setShownStage(stage);
     s.timers.forEach(clearTimeout);
     s.timers = [];
     s.walk = null;
+    // The landmark being left stays "current" until the cat has finished with it.
+    const finished = (then: () => void) => () => { if (sim.current.stage !== stage) return; setShownStage(stage); then(); };
     if (stage === prev + 1 && s.phase === "settled") {
       setPhase("walking");
-      s.timers.push(window.setTimeout(() => leave(prev, () => walkToStage(stage)), reducedMotion() ? 0 : 380));
+      s.timers.push(window.setTimeout(() => leave(prev, finished(() => setPhase("ready"))), reducedMotion() ? 0 : 380));
     } else if (stage === prev - 1 && s.phase === "settled") {
       // Going back: wrap up at this stop, then walk the same road in reverse.
-      leave(prev, () => startWalk([...LEGS[prev]].reverse(), () => settleAt(stage)));
+      leave(prev, finished(() => startWalk([...LEGS[prev]].reverse(), () => settleAt(stage))));
     } else if (stage < prev) {
+      setShownStage(stage);
       settleAt(stage);
     } else {
+      setShownStage(stage);
       s.scene = null;
       s.moving = false;
       resetPose();
@@ -798,8 +802,8 @@ export function StageGame({ stage, paused, zh, catImg, stops, onArrive }: Props)
       </div>
       <div className="pixel-haze" aria-hidden="true" />
     </div>
-    {active && phase === "ready" && st === 0 && <p className="pixel-hint" aria-hidden="true">{t("Tap the glowing stop to start walking", "点一下发光的地点，出发吧")}</p>}
+    {active && phase === "ready" && <p className="pixel-hint" aria-hidden="true">{st === 0 ? t("Tap the glowing stop to start walking", "点一下发光的地点，出发吧") : t("Tap " + stops[st].title + " to walk on", "点" + stops[st].title + "，继续出发")}</p>}
     {active && phase === "settled" && <p className="pixel-hint" aria-hidden="true">{t("Tap " + stops[st].title + " to open it again", "点" + stops[st].title + "再看一次")}</p>}
-    <span role="status" className="pixel-sr-only">{phase === "walking" ? t("Walking to " + stops[st].title, "正在前往" + stops[st].title) : phase === "reacting" || phase === "settled" ? t("Arrived at " + stops[st].title, "到达" + stops[st].title) : t("Next: " + stops[st].title, "下一站：" + stops[st].title)}</span>
+    <span role="status" className="pixel-sr-only">{phase === "walking" && st < stage ? t("Leaving " + stops[st].title, "离开" + stops[st].title) : phase === "walking" ? t("Walking to " + stops[st].title, "正在前往" + stops[st].title) : phase === "reacting" || phase === "settled" ? t("Arrived at " + stops[st].title, "到达" + stops[st].title) : t("Next: " + stops[st].title, "下一站：" + stops[st].title)}</span>
   </div>;
 }

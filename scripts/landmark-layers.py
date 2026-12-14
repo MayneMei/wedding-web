@@ -1,4 +1,4 @@
-"""Cut the landmark stickers into the layers the map animates.
+"""Cut the landmark stickers into the layers the map animates, and draw the cats in the stickers' style.
 
 The map never draws new things on top of a landmark: every moving or changing part is taken
 from the sticker's own art, so it keeps the same line, colour and grain. Run from the repo root:
@@ -131,6 +131,11 @@ def tea():
         line = inside & (np.abs(yy - surface) < 2.4) & ndimage.binary_dilation(tea_px, iterations=3)
         paint(out, ndimage.gaussian_filter(line.astype(np.float32), .5) * 1.15, (73, 91, 118), 4)
         frames.append(out)
+    # The straw above the rim bends (like a bendy straw) towards the cat's mouth: lift it off.
+    green = (h[..., 0] > 30) & (h[..., 0] < 50) & (h[..., 1] > 80) & (a[..., 3] > 200) & (yy < 64)
+    straw = (a[..., 3] > 8) & (xx > 248) & (xx < 304) & ((yy < 57) | ndimage.binary_dilation(green, iterations=9) & (yy < 64))
+    save(layer(a, ndimage.gaussian_filter(straw.astype(np.float32), .5), (250, 0, 304, 66)), "china-straw")
+    save(split_behind(a, straw), "china-base")
     box = (150, 80, 320, 170)  # x0, y0, x1, y1 of the patch
     for i, f in enumerate(frames):
         patch = f[box[1]:box[3], box[0]:box[2]].copy()
@@ -197,6 +202,9 @@ def ann_arbor():
     w = arch[..., None]
     base[..., :3] = base[..., :3] * (1 - w) + (hall + grain(a.shape, 4)) * w
     save(base, "ann-arbor-base")
+    # The doorway's surround, drawn again in front of the cat while it steps through the door.
+    porch = np.ones(alpha.shape, np.float32) - arch
+    save(layer(base, porch, (205, 360, 310, 474)), "ann-arbor-porch")
     # Lights on: every lit window gets brighter and softly glows (a patch over the building).
     h = hsv(a)
     lit = ((h[..., 0] > 15) & (h[..., 0] < 32) & (h[..., 1] > 140) & (h[..., 2] > 190) & (yy > 250)).astype(np.float32)
@@ -217,7 +225,7 @@ def split_behind(a, mask):
     _, (iy, ix) = ndimage.distance_transform_edt(mask, return_indices=True)
     inside = ndimage.binary_opening((alpha[iy, ix] > 128) & mask, iterations=2)
     base = a.copy()
-    base[..., 3] = alpha * (1 - ndimage.gaussian_filter((mask & ~inside).astype(np.float32), .5))
+    base[..., 3] = alpha * (1 - np.clip(ndimage.gaussian_filter(ndimage.binary_dilation(mask & ~inside, iterations=1).astype(np.float32), .5) * 1.4, 0, 1))
     return base
 
 
@@ -279,6 +287,8 @@ def bay():
     soft = ndimage.gaussian_filter(boat.astype(np.float32), .6)
     box = (370, 282, 492, 388)
     save(layer(a, soft, box), "bay-area-boat")
+    # The hull alone, drawn in front of a cat sitting in the boat.
+    save(layer(a, soft * (yy >= 349), box), "bay-area-hull")
     # Behind the boat: open water, in the water's own colour and grain. Where the mast tip crossed
     # the far shore, the shore is filled in from around it.
     hole = ndimage.binary_dilation(boat, iterations=6)
@@ -292,6 +302,43 @@ def bay():
     save(base, "bay-area-base")
 
 
+def epx(a):
+    """Scale2x (EPX): doubles pixel art, rounding off its diagonals."""
+    h, w, _ = a.shape
+    p = np.pad(a, ((1, 1), (1, 1), (0, 0)), mode="edge")
+    A, B, C, D, E = p[:-2, 1:-1], p[1:-1, 2:], p[1:-1, :-2], p[2:, 1:-1], a
+    eq = lambda x, y: np.all(x == y, axis=2)
+    o = np.zeros((h * 2, w * 2, a.shape[2]), a.dtype)
+    o[0::2, 0::2] = np.where((eq(C, A) & ~eq(C, D) & ~eq(A, B))[..., None], A, E)
+    o[0::2, 1::2] = np.where((eq(A, B) & ~eq(A, C) & ~eq(B, D))[..., None], B, E)
+    o[1::2, 0::2] = np.where((eq(D, C) & ~eq(D, B) & ~eq(C, A))[..., None], C, E)
+    o[1::2, 1::2] = np.where((eq(B, D) & ~eq(B, A) & ~eq(D, C))[..., None], D, E)
+    return o
+
+
+def cat_art():
+    """The cat as the stickers draw things: smooth shapes, a navy ink line round it and pencil grain.
+    The map crossfades to these frames while the cat is inside a landmark's little scene."""
+    ink = np.array((43, 56, 85), np.float32)
+    for cat in ("toothless", "coalball"):
+        for kind, n in (("walk", 4), ("reaction", 6)):
+            for i in range(n):
+                a = np.array(Image.open(SRC / "pixel-walk" / f"{cat}-{kind}-{i}.png").convert("RGBA"))
+                a[..., 3] = np.where(a[..., 3] > 100, 255, 0)
+                a = epx(epx(a)).astype(np.float32)  # 68 -> 272
+                al = a[..., 3] / 255
+                rgb = ndimage.gaussian_filter(a[..., :3] * al[..., None], (1.3, 1.3, 0)) / np.maximum(ndimage.gaussian_filter(al, 1.3), 1e-3)[..., None]
+                sil = np.clip((ndimage.gaussian_filter(al, 1.6) - .5) * 4 + .5, 0, 1)
+                outer = ndimage.distance_transform_edt(ndimage.gaussian_filter(al, 3.2) < .42)
+                line = np.clip(8 - outer, 0, 1)
+                g = grain(a.shape, 1)[..., 0]
+                rgb = rgb + g[..., None] * 5
+                col = rgb * sil[..., None] + (ink + g[..., None] * 4) * (1 - sil[..., None])
+                out = np.dstack([col, np.maximum(sil, line) * 255])
+                img = Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), "RGBA")
+                img.save(SRC / "pixel-walk" / f"{cat}-art-{kind}-{i}.webp", quality=90, method=6, exact=True)
+
+
 if __name__ == "__main__":
     croissant()
     maki()
@@ -299,4 +346,5 @@ if __name__ == "__main__":
     ann_arbor()
     hollywood()
     bay()
+    cat_art()
     print("wrote", sorted(p.name for p in OUT.iterdir()))

@@ -129,7 +129,7 @@
 .lm-base { object-fit:contain; }
 .lm-base,.lm-layer[data-out] { filter:drop-shadow(0 2px 1px #59472e55); }
 .pixel-walk[data-focus=true] .lm-art { transform:scaleY(1.31); }
-.pixel-walk[data-focus=true] .pixel-landmark[data-state=current] .lm-art { transform:scaleY(1.31) scale(1.06); }
+.pixel-walk[data-focus=true] .pixel-landmark[data-state=current] .lm-art,.pixel-walk[data-focus=true] .lm-front[data-state=current] .lm-art { transform:scaleY(1.31) scale(1.06); }
 .pixel-landmark[data-ready=true] { cursor:pointer; }
 .pixel-landmark[data-ready=true]:hover .lm-art { transform:translateY(-2px); transition-duration:.22s; transition-delay:0s; }
 
@@ -146,6 +146,11 @@
 @keyframes hall-glow { 50% { opacity:.78; } }
 .lm-layer[data-layer^=sip] { opacity:0; transition:opacity .32s ease; }
 .pixel-landmark[data-marks~=sip1] [data-layer=sip-0],.pixel-landmark[data-marks~=sip2] [data-layer=sip-1],.pixel-landmark[data-marks~=sip3] [data-layer=sip-2] { opacity:1; }
+/* The straw is a bendy one: it leans over to the cat's mouth, and gives a little tug with each sip. */
+.lm-layer[data-layer=straw] { transform-origin:31.5% 95.5%; transition:rotate .5s cubic-bezier(.3,1.45,.5,1); }
+.pixel-landmark[data-marks~=bend] [data-layer=straw] { rotate:-32deg; }
+.pixel-walk[data-cue=sip] .pixel-landmark[data-state=current] [data-layer=straw] { animation:straw-sip .6s ease-in-out infinite; }
+@keyframes straw-sip { 0%,100% {transform:none} 45% {transform:translateY(-2.5%) scaleY(1.02)} }
 .lm-layer[data-layer=bitten] { opacity:0; }
 .pixel-landmark[data-marks~=bitten] [data-layer=bitten] { opacity:1; }
 .pixel-landmark[data-marks~=bitten] .lm-base { opacity:0; }
@@ -172,10 +177,22 @@
 /* A cat sitting on a landmark rises with it when the landmark stands up (scaleY 1.31 × 1.06 about its base). */
 .pixel-walk[data-focus=true] .pixel-cat[data-attached] { translate:calc(-50% + var(--ax,0px) * .06) calc(-96% - var(--ay,0px) * .3886); }
 .pixel-cat-pose { position:absolute; inset:0; display:block; transform-origin:50% 95%; will-change:transform,opacity; }
-.pixel-cat[data-noshadow] .pixel-cat-shadow { opacity:0; }
-.pixel-cat-shadow { transition:opacity .25s ease; }
-/* Aboard the sailboat the hull hides the cat's legs: only what shows above the gunwale is drawn. */
-.pixel-cat[data-boat] .pixel-cat-pose { clip-path:inset(-20% -20% 23% -20%); }
+/* The cat's shadow is its own element on the map, multiplied into whatever is under it,
+   so on a croissant it darkens the crust and on the path the sand. */
+.pixel-cat-ground { position:absolute; left:0; top:0; aspect-ratio:3.4; translate:-50% -50%; border-radius:50%; pointer-events:none;
+  background:radial-gradient(closest-side, #1d2540c4 0%, #1d254080 50%, #1d254000 100%); mix-blend-mode:multiply; transition:translate 1.05s cubic-bezier(.34,1.3,.5,1); will-change:transform,opacity; }
+.pixel-cat-ground[data-hidden] { visibility:hidden; }
+.pixel-walk[data-focus=true] .pixel-cat-ground[data-attached] { translate:calc(-50% + var(--ax,0px) * .06) calc(-50% - var(--ay,0px) * .3886); }
+/* Inside a scene the cat turns into the stickers' drawing: smooth, ink-lined, pencil-grained. */
+.pixel-cat-body img.art { opacity:0; image-rendering:auto; transition:opacity .5s ease; }
+.pixel-cat-body img.px { transition:opacity .5s ease; }
+.pixel-cat[data-inart] img.art { opacity:1; }
+.pixel-cat[data-inart] img.px { opacity:0; }
+/* Parts of a landmark that pass in front of the cat: shown only while the cat is behind them. */
+.lm-front { position:absolute; display:block; transform:translate(-50%,-50%); z-index:301; pointer-events:none; }
+.lm-front .lm-layer { visibility:hidden; }
+.pixel-walk[data-cue=door-in] .lm-front[data-state=current] [data-layer=porch],
+.pixel-walk[data-aboard] .lm-front[data-state=current] [data-layer=hull] { visibility:visible; }
 .pixel-cat-body { position:absolute; inset:0; display:block; transform:scaleX(var(--face,1)); transform-origin:50% 95%; transition:transform .5s cubic-bezier(.34,1.3,.5,1); }
 .pixel-cat-body img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; object-position:center bottom; image-rendering:pixelated; visibility:hidden; user-select:none; }
 .pixel-cat[data-frame="0"] img[data-f="0"],.pixel-cat[data-frame="1"] img[data-f="1"],.pixel-cat[data-frame="2"] img[data-f="2"],
@@ -198,7 +215,6 @@
 @keyframes cat-idle { 0%,100% {transform:scaleX(var(--face,1)) scaleY(1)} 50% {transform:scaleX(var(--face,1)) scaleY(.975)} }
 .pixel-cat[data-walking=true] .pixel-cat-body { animation:cat-bob .36s ease-in-out infinite alternate; }
 @keyframes cat-bob { from {transform:scaleX(var(--face,1)) translateY(0)} to {transform:scaleX(var(--face,1)) translateY(-1.5%)} }
-.pixel-cat-shadow { position:absolute; bottom:1%; left:19%; width:62%; height:12%; border-radius:50%; background:#3d47354a; filter:blur(1px); }
 .pixel-cat[data-reaction=maple] .pixel-cat-body { animation:reaction-reach 1.7s ease-in-out both; }
 .pixel-cat[data-reaction=tea] .pixel-cat-body { animation:reaction-sip 1.7s ease-in-out both; }
 .pixel-cat[data-reaction=sushi] .pixel-cat-body,.pixel-cat[data-reaction=croissant] .pixel-cat-body { animation:reaction-sniff 1.7s ease-in-out both; }
@@ -209,13 +225,6 @@
 @keyframes reaction-sniff {0%,100%{transform:scaleX(var(--face))}25%,65%{transform:scaleX(var(--face)) translateY(2px) rotate(3deg)}45%,80%{transform:scaleX(var(--face))}}
 @keyframes reaction-sway {0%,100%{transform:scaleX(var(--face))}25%{transform:scaleX(var(--face)) rotate(-5deg)}75%{transform:scaleX(var(--face)) rotate(5deg)}}
 @keyframes reaction-jump {0%,100%{transform:scaleX(var(--face))}35%{transform:scaleX(var(--face)) translateY(-5px) rotate(-2deg)}65%{transform:scaleX(var(--face)) translateY(-3px) rotate(2deg)}}
-.pixel-arrival { position:absolute; bottom:0; left:10%; width:80%; height:20%; border:1px solid #fff5c9; border-radius:50%; animation:arrival-ring 1.4s ease-out forwards; }
-@keyframes arrival-ring { to {transform:scale(2.3);opacity:0} }
-.pixel-arrival i {position:absolute; left:50%; top:50%; width:4px;height:4px;background:#fff4c6;border-radius:1px;animation:reaction-spark 1.4s ease-out forwards;}
-.pixel-arrival i:nth-child(2){--dx:18px;--dy:-20px;background:#f4cb74;}
-.pixel-arrival i:nth-child(3){--dx:-15px;--dy:-24px;background:#d85d71;}
-.pixel-arrival i:nth-child(4){--dx:0px;--dy:-30px;background:#fff9dd;}
-@keyframes reaction-spark {0%{opacity:0;transform:translate(0,0)} 20%{opacity:1} 100%{opacity:0;transform:translate(var(--dx,-18px),var(--dy,-18px));}}
 .pixel-dust { position:absolute; left:-3px; top:-2px; width:6px;height:3px;border-radius:50%; background:#efe0ae; pointer-events:none; z-index:5; animation:pixel-dust .6s ease-out forwards; }
 @keyframes pixel-dust { from {opacity:.9} to {translate:-3px -7px; scale:1.8;opacity:0} }
 .pixel-pollen { position:absolute; z-index:2; width:3px;height:3px; border-radius:50%; background:#fff1c6; box-shadow:0 0 5px #fff6bc; pointer-events:none; animation:pixel-pollen 8s var(--delay) ease-in-out infinite; }
@@ -224,7 +233,7 @@
 @keyframes hint-in { from {opacity:0; translate:-50% -8px} }
 .pixel-sr-only { position:absolute; width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap; }
 @media(prefers-reduced-motion:reduce) {
-  .pixel-cat-body,.pixel-cat-pose,.lm-layer,.pixel-crumb,.pixel-arrival,.pixel-ground-glow,.pixel-destination-glint,.pixel-pollen,.pixel-dust,.pixel-hint {animation:none!important;}
+  .pixel-cat-body,.pixel-cat-pose,.lm-layer,.pixel-crumb,.pixel-ground-glow,.pixel-destination-glint,.pixel-pollen,.pixel-dust,.pixel-hint {animation:none!important;}
   .pixel-tilt,.lm-art,.lm-layer,.pixel-cat-body,.pixel-map-viewport { transition:none!important; }
   .pixel-walk[data-focus=true] .pixel-tilt { transform:none; }
   .pixel-walk[data-focus=true] .pixel-cat-body { transform:scaleX(var(--face,1)); }

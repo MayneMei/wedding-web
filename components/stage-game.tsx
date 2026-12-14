@@ -67,7 +67,7 @@ type Scene = { arrive: Beat[]; leave?: Beat[]; crumbs?: string[] };
  * scripts/landmark-layers.py (boxes are that script's pixel boxes, as fractions of the sticker).
  * `base` replaces the sticker on the map when a part had to be lifted off it.
  */
-type Layer = { name: string; box?: Box; out?: boolean };
+type Layer = { name: string; box?: Box; out?: boolean; front?: boolean }; // front: drawn over the cat
 const px = (w: number, h: number, x0: number, y0: number, x1: number, y1: number): Box => [x0 / w, y0 / h, x1 / w, y1 / h];
 const ART: Record<string, { base?: boolean; layers: Layer[] }> = {
   "ann-arbor": { base: true, layers: [
@@ -76,22 +76,29 @@ const ART: Record<string, { base?: boolean; layers: Layer[] }> = {
     { name: "flag", box: px(465, 474, 255, 2, 398, 94), out: true },
     { name: "leaf-l", box: px(465, 474, 40, 95, 182, 232), out: true },
     { name: "leaf-r", box: px(465, 474, 335, 120, 452, 232), out: true },
+    { name: "porch", box: px(465, 474, 205, 360, 310, 474), front: true },
   ] },
-  china: { layers: [0, 1, 2].map((i) => ({ name: "sip-" + i, box: px(470, 430, 150, 80, 320, 170) })) },
+  china: { base: true, layers: [
+    ...[0, 1, 2].map((i) => ({ name: "sip-" + i, box: px(470, 430, 150, 80, 320, 170) })),
+    { name: "straw", box: px(470, 430, 250, 0, 304, 66), out: true },
+  ] },
   japan: { layers: [{ name: "bitten", out: true }] },
   europe: { layers: [{ name: "bitten", out: true }] },
   hollywood: { base: true, layers: [
     { name: "rays", box: px(611, 640, 335, 120, 450, 226), out: true },
     { name: "crown", box: px(611, 640, 378, 194, 608, 338), out: true },
   ] },
-  "bay-area": { base: true, layers: [{ name: "boat", box: px(640, 443, 370, 282, 492, 388), out: true }] },
+  "bay-area": { base: true, layers: [
+    { name: "boat", box: px(640, 443, 370, 282, 492, 388), out: true },
+    { name: "hull", box: px(640, 443, 370, 282, 492, 388), front: true },
+  ] },
 };
 const layerSrc = (key: string, name: string) => `/pixel-walk/lm/${key}-${name}.webp`;
 // The sailboat's waterline, where it floats in the picture, and the point of its layer it turns about.
 const BOAT_HOME: Point = [431 / 640, 372 / 443];
 
 // Where the cat's feet go so that its mouth meets a spot on a landmark (sprite mouth: right of and above the feet).
-const MOUTH = [.41, -.43] as const; // in cat widths, facing right
+const MOUTH = [.42, -.385] as const; // in cat widths, facing right (measured on the sprites)
 function feetFor(stop: number, fx: number, fy: number, scale: number, face: 1 | -1, rot = 0): Point {
   const [mx, my] = onSticker(stop, fx, fy), w = CAT_WIDTH * scale, r = rot * Math.PI / 180;
   const dx = face * MOUTH[0] * w, dy = MOUTH[1] * w;
@@ -99,12 +106,20 @@ function feetFor(stop: number, fx: number, fy: number, scale: number, face: 1 | 
 }
 
 const DOOR = onSticker(0, .554, .945);
-const PALM = [onSticker(4, .86, .83), onSticker(4, .86, .66), onSticker(4, .83, .52), onSticker(4, .8, .36)] as const;
+// The right palm: paws on the trunk's right-hand side all the way up (its outline, measured on the sticker),
+// then a seat on top of the crown.
+const PALM = [onSticker(4, .93, .84), onSticker(4, .918, .665), onSticker(4, .9, .575), onSticker(4, .835, .335)] as const;
 const step = (p: Point, dx: number, dy: number): Point => [p[0] + dx, p[1] + dy];
-// China: up onto the plate, onto the rim of the glass, along it to the straw.
-const SIP = feetFor(1, .612, .04, .5, -1, 8);
-// Japan: onto the plate's rim, rearing up to the maki's top corner.
-const MAKI = feetFor(2, .83, .655, .7, -1, 14);
+// China: up onto the plate, onto the rim of the glass, along it; the straw bends over to the cat's mouth.
+// (Pixels of the 470×430 sticker: the straw leaves the glass at its rim and bends there by STRAW_BEND.)
+const STRAW_PIVOT = [267, 63], STRAW_TIP = [280, 8], STRAW_BEND = -32;
+const SIP = (() => {
+  const r = STRAW_BEND * Math.PI / 180, dx = STRAW_TIP[0] - STRAW_PIVOT[0], dy = STRAW_TIP[1] - STRAW_PIVOT[1];
+  const tip = [STRAW_PIVOT[0] + dx * Math.cos(r) - dy * Math.sin(r), STRAW_PIVOT[1] + dx * Math.sin(r) + dy * Math.cos(r)];
+  return feetFor(1, (tip[0] + 2) / 470, (tip[1] + 2) / 430, .5, -1);
+})();
+// Japan: up onto the plate's right-hand ledge, rearing up on hind legs to the maki's top corner.
+const MAKI = feetFor(2, .83, .655, .5, -1, 30);
 // Europe: up onto the croissant, leaning down over its shoulder.
 const CROISSANT = feetFor(3, .655, .675, .48, 1, 28);
 // Bay Area: the beach, where the boat comes in, and out under the bridge.
@@ -116,13 +131,15 @@ const SCENES: Scene[] = [
       { dur: .95, to: [34, 90.8], frame: "walk", scale: .86, front: true },
       { dur: .9, to: step(DOOR, 1.6, .9), frame: "walk", scale: .62 },
       { dur: .55, frame: "1", face: -1, mark: "open" },
-      { dur: .85, to: step(DOOR, 0, -.5), frame: "walk", scale: .38, alpha: 0 },
+      { dur: .45, to: step(DOOR, 0, .5), frame: "walk", scale: .56 },
+      { dur: 1, to: step(DOOR, 0, -.7), frame: "walk", scale: .4, alpha: 0, cue: "door-in" },
       { dur: .45, unmark: "open" },
-      { dur: 1.2, mark: "lit" },
+      { dur: 1.2, mark: "lit", cue: "" },
     ],
     leave: [
-      { dur: .45, mark: "open" },
-      { dur: .6, to: step(DOOR, 1.6, .9), frame: "walk", scale: .62, alpha: 1, face: 1 },
+      { dur: .45, mark: "open", cue: "door-in" },
+      { dur: .8, to: step(DOOR, 0, .5), frame: "walk", scale: .56, alpha: 1, face: 1 },
+      { dur: .45, to: step(DOOR, 1.6, .9), frame: "walk", scale: .62, cue: "" },
       { dur: .9, to: [34, 90.8], frame: "walk", scale: .86, unmark: "open" },
       { dur: .8, to: landing(0), frame: "walk", scale: 1, front: false },
     ],
@@ -133,15 +150,17 @@ const SCENES: Scene[] = [
       { dur: .5, to: onSticker(1, .2, .76), hop: 1.8, scale: .56, frame: "1", face: 1 },
       { dur: .3 },
       { dur: .6, to: onSticker(1, .34, .155), hop: 2.6, scale: .5, attach: true },
-      { dur: 1.05, to: [SIP[0] + .9, SIP[1] + .1], frame: "walk" },
-      { dur: .35, to: SIP, frame: "1", face: -1, rot: 8 },
-      { dur: .55, cue: "sip", mark: "sip1" },
-      { dur: .55, mark: "sip2" },
+      { dur: 1.1, to: [SIP[0] + 1.2, SIP[1]], frame: "walk" },
+      { dur: .3, to: SIP, frame: "1", face: -1 },
+      { dur: .5, mark: "bend" },
+      { dur: .6, cue: "sip", mark: "sip1" },
+      { dur: .6, mark: "sip2" },
       { dur: .7, mark: "sip3" },
-      { dur: .9, cue: "", rot: 0 },
+      { dur: .5, cue: "" },
+      { dur: .6, unmark: "bend" },
     ],
     leave: [
-      { dur: .3, rot: 0, face: 1, frame: "1" },
+      { dur: .3, face: 1, frame: "1" },
       { dur: .9, to: onSticker(1, .34, .155), frame: "walk", face: -1 },
       { dur: .55, to: onSticker(1, .2, .76), hop: 1.2, scale: .56, frame: "1", attach: false },
       { dur: .45, to: onSticker(1, .07, .95), hop: 1, scale: .62 },
@@ -151,16 +170,16 @@ const SCENES: Scene[] = [
   { // Japan: climb onto the plate and bite the corner off the maki roll.
     crumbs: ["#f8f3e6", "#26352c", "#ea7a4c", "#fffaf0"],
     arrive: [
-      { dur: .55, to: step(MAKI, 1.6, 1.4), frame: "walk", scale: .78, front: true },
-      { dur: .45, to: MAKI, hop: 1.4, scale: .7, frame: "1", face: -1, attach: true },
-      { dur: .45, rot: 14, cue: "reach" },
+      { dur: .6, to: step(MAKI, 2.6, 1.8), frame: "walk", scale: .66, front: true },
+      { dur: .5, to: MAKI, hop: 1.6, scale: .5, frame: "1", face: -1, attach: true },
+      { dur: .5, rot: 30, cue: "reach" },
       { dur: .3, cue: "chomp", mark: "bitten", crumbs: onSticker(2, .84, .66) },
       { dur: .55, rot: 0 },
       { dur: 1, cue: "chew" },
       { dur: .4, cue: "" },
     ],
     leave: [
-      { dur: .45, to: step(MAKI, 1.6, 1.4), hop: 1.2, scale: .78, frame: "1", face: 1, attach: false },
+      { dur: .45, to: step(MAKI, 2.6, 1.8), hop: 1.2, scale: .66, frame: "1", face: 1, attach: false },
       { dur: .55, to: landing(2), frame: "walk", scale: 1, front: false },
     ],
   },
@@ -287,6 +306,7 @@ export function StageGame({ stage, paused, zh, catImg, stops, onArrive }: Props)
   const catEl = useRef<HTMLButtonElement>(null);
   const poseEl = useRef<HTMLSpanElement>(null);
   const rootEl = useRef<HTMLDivElement>(null);
+  const groundEl = useRef<HTMLElement>(null);
   const callback = useRef(onArrive);
   useEffect(() => { callback.current = onArrive; }, [onArrive]);
 
@@ -305,6 +325,9 @@ export function StageGame({ stage, paused, zh, catImg, stops, onArrive }: Props)
     // The Bay Area's sailboat: where its waterline is in its picture, how big it is, and its bob on the water.
     prop: { pos: BOAT_HOME as Point, scale: 1, from: { pos: BOAT_HOME as Point, scale: 1 }, bob: 0 },
     marks: [[], [], [], [], [], []] as string[][],
+    // Where the cat's shadow falls (under a hop it stays on the surface below) and how high the cat is above it.
+    ground: (stage === 0 ? LEGS[0][0] : landing(stage - 1)) as Point,
+    lift: 0,
     close: false,
     moving: false,
     cam: { x: 0, y: 0, ready: false },
@@ -335,7 +358,12 @@ export function StageGame({ stage, paused, zh, catImg, stops, onArrive }: Props)
       ...keys.flatMap((key) => [...(ART[key]?.base ? [layerSrc(key, "base")] : []), ...(ART[key]?.layers ?? []).map((l) => layerSrc(key, l.name))]),
       ...[0, 1, 2, 3].map((i) => `/pixel-walk/${cat}-walk-${i}.png`), ...reactions.map((_, i) => `/pixel-walk/${cat}-reaction-${i}.png`)];
     const fallback = window.setTimeout(() => live && setLoaded(true), 3500);
-    preload(urls).then(() => { if (live) setLoaded(true); });
+    preload(urls).then(() => {
+      if (!live) return;
+      setLoaded(true);
+      // The sticker-style cat is first needed at the first stop's scene: fetch it once the map is up.
+      preload([...[0, 1, 2, 3].map((i) => `/pixel-walk/${cat}-art-walk-${i}.webp`), ...reactions.map((_, i) => `/pixel-walk/${cat}-art-reaction-${i}.webp`)]);
+    });
     return () => { live = false; clearTimeout(fallback); };
   }, [cat, stopKeys]);
 
@@ -353,14 +381,28 @@ export function StageGame({ stage, paused, zh, catImg, stops, onArrive }: Props)
     if (reacting) el.dataset.reaction = reactions[Number(s.frame.slice(1))]; else delete el.dataset.reaction;
     toggle(el, "idle", !s.moving && !reacting && !s.scene);
     toggle(el, "boat", pose.boat);
+    // Inside a landmark's scene the cat is drawn the way the stickers are.
+    toggle(el, "inart", pose.front);
+    if (rootEl.current) toggle(rootEl.current, "aboard", pose.boat);
     toggle(el, "away", pose.alpha < .5); // inside a building: not there to be tapped
-    toggle(el, "noshadow", Math.abs(pose.rot) > 1 || pose.boat || pose.attach);
     // A cat sitting on a landmark rises with it when the landmark stands up in 3D.
     toggle(el, "attached", pose.attach);
     if (pose.attach) {
       const lm = LANDMARKS[s.stage], lw = lm.w / 100 * sz.W;
       el.style.setProperty("--ax", (px - lm.x / 100 * sz.W).toFixed(1) + "px");
       el.style.setProperty("--ay", (lm.y / 100 * sz.H + .42 * lw / lm.ratio - py).toFixed(1) + "px");
+    }
+    // Its shadow lies on whatever it stands on: path, croissant, plate or glass rim.
+    const g = groundEl.current;
+    if (g) {
+      if (s.scene === null || !s.pose.front) { s.ground = s.pos; s.lift = 0; }
+      const lift = s.lift, k = Math.max(0, 1 - lift / 7);
+      g.style.transform = `translate3d(${(s.ground[0] / 100 * sz.W).toFixed(2)}px, ${(s.ground[1] / 100 * sz.H).toFixed(2)}px, 0) scale(${(pose.scale * (.55 + .45 * k)).toFixed(4)})`;
+      g.style.opacity = (k * pose.alpha).toFixed(3);
+      g.style.zIndex = String(Number(el.style.zIndex) - 1);
+      toggle(g, "hidden", pose.boat || Math.abs(pose.rot) > 30);
+      toggle(g, "attached", pose.attach);
+      if (pose.attach) { g.style.setProperty("--ax", el.style.getPropertyValue("--ax")); g.style.setProperty("--ay", el.style.getPropertyValue("--ay")); }
     }
     if (poseEl.current) {
       poseEl.current.style.transform = `rotate(${pose.rot.toFixed(2)}deg) scale(${pose.scale.toFixed(4)})`;
@@ -417,12 +459,13 @@ export function StageGame({ stage, paused, zh, catImg, stops, onArrive }: Props)
   // The sailboat floats on its own: it rides the swell, and scene beats sail it about the bay.
   const placeProp = (now: number) => {
     const s = sim.current, sz = s.size;
-    const el = world.current?.querySelector<HTMLElement>('[data-layer="boat"]');
-    if (!el || !sz) return;
+    const els = world.current?.querySelectorAll<HTMLElement>('[data-layer="boat"], [data-layer="hull"]');
+    if (!els?.length || !sz) return;
     const lm = LANDMARKS[5], lw = lm.w / 100 * sz.W, lh = lw / lm.ratio, p = s.prop;
     p.bob = reducedMotion() ? 0 : Math.sin(now / 1000 * 2.4);
     const dx = (p.pos[0] - BOAT_HOME[0]) * lw, dy = (p.pos[1] - BOAT_HOME[1]) * lh + p.bob * lh * .006 * p.scale;
-    el.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) rotate(${(p.bob * 1.6).toFixed(2)}deg) scale(${p.scale.toFixed(4)})`;
+    const transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) rotate(${(p.bob * 1.6).toFixed(2)}deg) scale(${p.scale.toFixed(4)})`;
+    els.forEach((el) => { el.style.transform = transform; });
   };
   // Where the cat sits in the boat: feet just below the gunwale, so the hull hides them.
   const ridePoint = (): Point => {
@@ -460,7 +503,10 @@ export function StageGame({ stage, paused, zh, catImg, stops, onArrive }: Props)
     const walking = beat.frame === "walk";
     const e = walking ? k : easeInOut(k);
     const f = sc.from, to = beat.to ?? f.pos;
-    const next: Point = [f.pos[0] + (to[0] - f.pos[0]) * e, f.pos[1] + (to[1] - f.pos[1]) * e - (beat.hop ?? 0) * 4 * e * (1 - e)];
+    const lift = (beat.hop ?? 0) * 4 * e * (1 - e);
+    s.ground = [f.pos[0] + (to[0] - f.pos[0]) * e, f.pos[1] + (to[1] - f.pos[1]) * e];
+    s.lift = lift * MAP_RATIO;
+    const next: Point = [s.ground[0], s.ground[1] - lift];
     const dx = next[0] - s.pos[0], dist = Math.hypot(dx, (next[1] - s.pos[1]) * MAP_RATIO);
     s.pos = next;
     const mix = (a: number, b: number | undefined) => b === undefined ? a : a + (b - a) * e;
@@ -717,23 +763,36 @@ export function StageGame({ stage, paused, zh, catImg, stops, onArrive }: Props)
               {/* The sticker, with the parts of it that move laid exactly over where they were drawn. */}
               <span className="lm-art">
                 <img className="lm-base" src={art.base ? layerSrc(stop.key, "base") : "/waypoint-" + stop.key + ".webp"} data-card={"/waypoint-" + stop.key + ".webp"} alt="" draggable={false} />
-                {art.layers.map(({ name, box, out }) => <img key={name} className="lm-layer" data-layer={name} data-out={out || undefined} src={layerSrc(stop.key, name)} alt="" draggable={false}
+                {art.layers.filter((l) => !l.front).map(({ name, box, out }) => <img key={name} className="lm-layer" data-layer={name} data-out={out || undefined} src={layerSrc(stop.key, name)} alt="" draggable={false}
                   style={box ? { left: box[0] * 100 + "%", top: box[1] * 100 + "%", width: (box[2] - box[0]) * 100 + "%", height: (box[3] - box[1]) * 100 + "%" } : undefined} />)}
               </span>
               {current && active && <span className="pixel-destination-glint" aria-hidden="true" />}
             </button>;
           })}
+          {/* Bits of landmarks that pass in front of the cat (a doorway, a hull), over the cat but in the same place. */}
+          {stops.map((stop, index) => {
+            const lm = LANDMARKS[index], front = (ART[stop.key]?.layers ?? []).filter((l) => l.front);
+            if (!front.length) return null;
+            return <span key={stop.key} className="lm-front" data-state={index === st ? "current" : undefined} aria-hidden="true"
+              style={{ left: lm.x + "%", top: lm.y + "%", width: lm.w + "%", aspectRatio: String(lm.ratio), "--rise": Math.abs(index - st) } as CSSProperties}>
+              <span className="lm-art">
+                {front.map(({ name, box }) => box && <img key={name} className="lm-layer" data-layer={name} src={layerSrc(stop.key, name)} alt="" draggable={false}
+                  style={{ left: box[0] * 100 + "%", top: box[1] * 100 + "%", width: (box[2] - box[0]) * 100 + "%", height: (box[3] - box[1]) * 100 + "%" }} />)}
+              </span>
+            </span>;
+          })}
+          <i className="pixel-cat-ground" ref={groundEl} aria-hidden="true" style={{ width: CAT_WIDTH * .62 + "%" }} />
           <button type="button" ref={catEl} className="pixel-cat" data-frame="1"
             aria-label={t("Walk with " + (cat === "toothless" ? "Toothless" : "Coalball"), "和" + (cat === "toothless" ? "无牙" : "煤球") + "一起出发")} disabled={!active} onClick={tap}
             style={{ width: CAT_WIDTH + "%" }}>
             <span className="pixel-cat-pose" ref={poseEl} aria-hidden="true">
-              <span className="pixel-cat-shadow" />
               <span className="pixel-cat-body">
-                {[0, 1, 2, 3].map((i) => <img key={i} data-f={i} src={`/pixel-walk/${cat}-walk-${i}.png`} alt="" draggable={false} />)}
-                {reactions.map((_, i) => <img key={"r" + i} data-f={"r" + i} src={`/pixel-walk/${cat}-reaction-${i}.png`} alt="" draggable={false} />)}
+                {[0, 1, 2, 3].map((i) => <img key={i} className="px" data-f={i} src={`/pixel-walk/${cat}-walk-${i}.png`} alt="" draggable={false} />)}
+                {reactions.map((_, i) => <img key={"r" + i} className="px" data-f={"r" + i} src={`/pixel-walk/${cat}-reaction-${i}.png`} alt="" draggable={false} />)}
+                {[0, 1, 2, 3].map((i) => <img key={"a" + i} className="art" data-f={i} src={`/pixel-walk/${cat}-art-walk-${i}.webp`} alt="" draggable={false} />)}
+                {reactions.map((_, i) => <img key={"ar" + i} className="art" data-f={"r" + i} src={`/pixel-walk/${cat}-art-reaction-${i}.webp`} alt="" draggable={false} />)}
               </span>
             </span>
-            {phase === "reacting" && <span className="pixel-arrival" aria-hidden="true"><i /><i /><i /><i /></span>}
           </button>
         </div>
       </div>

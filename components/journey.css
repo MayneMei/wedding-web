@@ -10,14 +10,14 @@
   font-display: swap;
 }
 .journey-root {
-  --green: #3d3f24;
-  --ink: #3d3f24;
-  --pink: #9b3358;
+  --green: #3d4735;
+  --ink: #3d4735;
+  --pink: #cd235a;
   --paper: #fefaf2;
   min-height: 100svh;
   position: relative;
   color: var(--green);
-  background: radial-gradient(ellipse at 20% 30%, #f9c95c70, transparent 55%), var(--paper);
+  background: var(--paper);
   font-family: var(--sans);
 }
 .journey-root h1 {
@@ -38,7 +38,7 @@
 }
 .journey-back, .journey-language {
   pointer-events: auto;
-  border: 1px solid #9a9f81;
+  border: 1px solid #b1bc96;
   background: #fffbec;
   color: var(--green);
   border-radius: 3px;
@@ -63,7 +63,7 @@
   font: 700 13px/1.3 var(--sans);
   letter-spacing: .11em;
   text-transform: uppercase;
-  color: #5e4922;
+  color: #625040;
   margin-bottom: 12px;
 }
 .journey-choose, .journey-end {
@@ -79,7 +79,7 @@
 .journey-characters button {
   flex: 1;
   background: #fffaf0;
-  border: 1px solid #9a9c72;
+  border: 1px solid #b1bc96;
   border-radius: 48% 48% 4% 4% / 14% 14% 4% 4%;
   padding: 18px 12px;
   display: grid;
@@ -87,7 +87,7 @@
   color: var(--green);
   box-shadow: 4px 5px #dab87565;
 }
-.journey-characters button:hover { background: #f7e6b6; }
+.journey-characters button:hover { background: #f3e0d2; }
 .journey-characters strong { font: 400 clamp(34px,4vw,46px)/1 "Wedding Script", Georgia, serif; color: var(--pink); }
 .journey-characters span { margin-top: 6px; font-size: 14px; color: var(--pink); }
 .journey-cat-art { width: 100%; height: auto; display: block; }
@@ -186,20 +186,20 @@
   height: 34px;
   color: #fff9e7;
   border: 2px solid #fff2cf;
-  background: #5e6038;
-  box-shadow: 0 0 0 2px #5e6038;
+  background: #58694a;
+  box-shadow: 0 0 0 2px #58694a;
 }
 .journey-stop-name {
   white-space: nowrap;
   padding: 4px 9px;
-  border: 2px solid #5e4922;
+  border: 2px solid #625040;
   border-radius: 6px 8px 6px 7px;
   background: #fff7e1;
   box-shadow: 2px 3px 0 #916a1831;
 }
 .journey-stop[aria-current] .journey-pin { background: var(--pink); box-shadow: 0 0 0 2px var(--pink); }
-.journey-stop[aria-current] .journey-stop-name { border-color: var(--pink); color: #6e2240; background: #fff4ca; }
-.journey-stop[data-complete="true"] .journey-pin { background: #3d3f24; }
+.journey-stop[aria-current] .journey-stop-name { border-color: var(--pink); color: #a21b43; background: #f3e0d2; }
+.journey-stop[data-complete="true"] .journey-pin { background: #3d4735; }
 .journey-traveler {
   width: clamp(77px,8vw,129px);
   position: absolute;
@@ -248,9 +248,9 @@
 .journey-dialog label:first-of-type { clear: both; }
 .journey-dialog h2 { font: 400 clamp(38px,8vw,54px)/1 "Wedding Script", Georgia, serif; margin: 0 0 8px; color: var(--pink); }
 .journey-dialog label { display: grid; gap: 5px; margin: 13px 0; font-weight: 600; }
-.journey-dialog input,.journey-dialog select,.journey-dialog textarea { width: 100%; padding: 9px; background: white; border: 1px solid #8d9875; border-radius: 3px; color: #3d3f24; }
+.journey-dialog input,.journey-dialog select,.journey-dialog textarea { width: 100%; padding: 9px; background: white; border: 1px solid #8d9875; border-radius: 3px; color: #3d4735; }
 .journey-dialog-actions { display: flex; justify-content: space-between; gap: 12px; margin-top: 19px; }
-.journey-review { padding: 10px; margin: 12px 0; background: #f1e8cf; }
+.journey-review { padding: 10px; margin: 12px 0; background: #f3e0d2; }
 .journey-review div + div { margin-top: 6px; }
 .journey-review dt { font-weight: 700; }
 .journey-review dd { margin: 0; overflow-wrap: anywhere; }
@@ -271,38 +271,38 @@
    natural raw colors (linen, cream, sage) + one vibrant color (berry), with orange used sparingly for energy,
    and desaturated accents (pistachio, butter, terracotta, umber). */
 .journey-root {
-  --linen: #ddd3c9;
+  --linen: #f3e0d2;
   --paper: #fefaf2;
-  --olive: #9b9c6c;
-  --pink: #9b3358;
-  --berry-dark: #6e2240;
-  --coral: #ff6a3d;
-  --pistachio: #bebc81;
-  --gold: #f9c95c;
+  --olive: #b1bc96;
+  --pink: #cd235a;
+  --berry-dark: #a21b43;
+  --coral: #cd235a; /* rose accent from the wedding palette */
+  --pistachio: #b1bc96;
+  --gold: #d9b676;
   --terracotta: #b07557;
-  --umber: #5e4922;
-  --green: #3d3f24;
-  --ink: #3d3f24;
+  --umber: #625040;
+  --green: #3d4735;
+  --ink: #3d4735;
   --sans: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  background: radial-gradient(ellipse at 20% 30%, #ddd3c977, transparent 55%), var(--paper);
+  background: var(--paper);
 }
 .journey-button { background: var(--pink); border-color: var(--pink); }
-.journey-button:hover { background: #6e2240; }
+.journey-button:hover { background: #a21b43; }
 .journey-map, .journey-board { background-color: var(--paper); }
 .journey-map-heading { background: linear-gradient(#fefaf2, #fefaf2dc 65%, transparent); }
 .journey-board {
-  background-image: radial-gradient(circle, #a8785d65 1px, transparent 1.4px),
-    radial-gradient(ellipse at 20% 24%, #dad3c965, transparent 57%),
-    radial-gradient(ellipse at 82% 70%, #bebc883b, transparent 72%);
+  background-image: radial-gradient(circle, #b1bc9665 1px, transparent 1.4px),
+    radial-gradient(ellipse at 20% 24%, #f3e0d265, transparent 57%),
+    radial-gradient(ellipse at 82% 70%, #b1bc963b, transparent 72%);
   background-size: 18px 18px, 100% 100%, 100% 100%;
 }
-.journey-board::before { inset: 13% 2% 10%; border: 2px solid #9a9c7280; }
+.journey-board::before { inset: 13% 2% 10%; border: 2px solid #b1bc9680; }
 .journey-trail path { stroke: #777e58; }
 .journey-sticker {
   width: clamp(150px,18.5vw,300px);
   height: min(28vh,245px);
 }
-.journey-stop[aria-current] .journey-stop-name { background: #f9c95c55; }
+.journey-stop[aria-current] .journey-stop-name { background: #d9b67655; }
 .journey-scenery {
   position: absolute;
   display: block;
@@ -339,14 +339,14 @@
 .journey-traveler img {scale:var(--face,1) 1;}
 .game-item,.game-dock,.game-yarn {position:absolute;transform:translate(-50%,-50%);z-index:2;display:grid;place-items:center;}
 .game-item,.game-dock {border-radius:50%;cursor:pointer;}
-.game-item {background:var(--paper);width:44px;height:44px;border:2px dashed var(--pink);font-size:24px;box-shadow:0 0 0 5px #f9c95c66;}
+.game-item {background:var(--paper);width:44px;height:44px;border:2px dashed var(--pink);font-size:24px;box-shadow:0 0 0 5px #d9b67666;}
 .game-dock {height:34px;width:34px;border:2px solid var(--paper);background:var(--pink);color:white;font-size:22px;}
 .game-yarn {pointer-events:none;font-size:29px;}
 .journey-traveler {z-index:3;}
 .game-hud {flex-direction:column;gap:4px;padding:8px 20px;pointer-events:none;}
 .passport {display:flex;gap:5px;}
 .passport span {display:grid;place-items:center;border:1px dashed var(--olive);width:27px;height:27px;border-radius:50%;color:var(--olive);}
-.passport .stamped {border:1px solid var(--pink);background:#f9c95c55;}
+.passport .stamped {border:1px solid var(--pink);background:#d9b67655;}
 @media(max-width:700px) {
  .journey-map-heading p {max-width:35ch;}
 }
@@ -359,7 +359,7 @@
   height: 100svh;
   min-height: 520px;
   overflow: hidden;
-  background: #fbf4ef;
+  background: #fefaf2;
 }
 @media (min-aspect-ratio: 1/1) { .journey-welcome { --ar: 1.6006; } }
 /* The art and the text stage share one box that always covers the screen, so text stays put on the drawing. */
@@ -449,7 +449,7 @@
   letter-spacing: .1em;
   text-transform: uppercase;
   padding: 1.15em 2em 1.15em 2.2em;
-  box-shadow: 0 0 0 5px #fbf4efcc, 0 12px 28px #6e224038;
+  box-shadow: 0 0 0 5px #fefaf2cc, 0 12px 28px #a21b4338;
   transition: background .2s, transform .2s;
 }
 .game-start span { display: inline-block; transition: transform .2s; font-size: 1.15em; }
@@ -461,7 +461,7 @@
   margin: 0 !important;
   padding: 10px 16px;
   border-radius: 12px;
-  background: #fbf4efee;
+  background: #fefaf2ee;
   color: var(--berry-dark);
   font-weight: 600;
 }
@@ -474,7 +474,7 @@
 /* ============ Shared chrome in the mood-board palette ============ */
 .journey-root { -webkit-font-smoothing: antialiased; }
 .journey-back, .journey-language {
-  border: 1px solid #ddd3c9;
+  border: 1px solid #f3e0d2;
   background: #fefaf2d9;
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
@@ -487,16 +487,16 @@
 .journey-back:hover, .journey-language:hover { border-color: var(--olive); background: var(--paper); }
 .journey-button { border-radius: 999px; padding: 12px 24px; font-weight: 600; letter-spacing: .02em; }
 .journey-choose > small { color: var(--umber); font-size: 14px; }
-.journey-characters button { background: var(--paper); border-color: #ddd3c9; box-shadow: 0 10px 30px #5e492214; }
-.journey-characters button:hover { background: #fffdf8; border-color: var(--olive); box-shadow: 0 16px 36px #5e492224; }
+.journey-characters button { background: var(--paper); border-color: #f3e0d2; box-shadow: 0 10px 30px #62504014; }
+.journey-characters button:hover { background: #fffdf8; border-color: var(--olive); box-shadow: 0 16px 36px #62504024; }
 .journey-characters span { color: var(--umber); letter-spacing: .08em; text-transform: uppercase; font-size: 12px; font-weight: 600; }
 .journey-choose h1, .journey-end h1 { color: var(--pink); }
-.journey-dialog { background: var(--paper); border: 1px solid #ddd3c9; border-radius: 18px; box-shadow: 0 24px 60px #3d3f2433; color: var(--ink); }
-.journey-dialog::backdrop { background: #3d3f2466; backdrop-filter: blur(2px); }
-.journey-dialog input, .journey-dialog select, .journey-dialog textarea { border-color: #ddd3c9; border-radius: 10px; color: var(--ink); }
+.journey-dialog { background: var(--paper); border: 1px solid #f3e0d2; border-radius: 18px; box-shadow: 0 24px 60px #3d473533; color: var(--ink); }
+.journey-dialog::backdrop { background: #3d473566; backdrop-filter: blur(2px); }
+.journey-dialog input, .journey-dialog select, .journey-dialog textarea { border-color: #f3e0d2; border-radius: 10px; color: var(--ink); }
 .journey-dialog input:focus, .journey-dialog select:focus, .journey-dialog textarea:focus { outline: 2px solid var(--olive); outline-offset: 1px; }
 .journey-root .journey-kicker { color: var(--terracotta); }
-.journey-review { background: #f3ede4; border-radius: 10px; }
+.journey-review { background: #f3e0d2; border-radius: 10px; }
 
 /* ============ Headshot upload (RSVP step 3) ============ */
 .headshot-intro { line-height: 1.5; }
@@ -507,7 +507,7 @@
   gap: 14px;
   align-items: center;
   padding: 12px;
-  border: 1px solid #ddd3c9;
+  border: 1px solid #f3e0d2;
   border-radius: 16px;
   background: #fffdf8;
 }
@@ -518,7 +518,7 @@
   overflow: hidden;
   display: grid;
   place-items: center;
-  background: #f3ede4;
+  background: #f3e0d2;
   border: 2px dashed var(--olive);
   font-size: 28px;
 }
@@ -535,15 +535,15 @@
 .headshot-pick[aria-disabled="true"] { opacity: .6; cursor: wait; }
 .headshot-input:focus-visible + .headshot-pick { outline: 2px solid var(--olive); outline-offset: 2px; }
 .headshot-note { font-size: 13px; color: var(--umber); margin: 4px 0 0 !important; }
-.journey-dialog .headshot-intro { margin: 12px 0 0 !important; padding: 10px 14px; border-radius: 12px; background: #fdf0c9; clear: both; }
+.journey-dialog .headshot-intro { margin: 12px 0 0 !important; padding: 10px 14px; border-radius: 12px; background: #f3e0d2; clear: both; }
 .headshot-actions { gap: 4px 12px; }
 .headshot-pick { padding: 8px 14px; font-size: 13px; min-height: 36px; }
-.journey-dialog .journey-personal { margin: 12px 0 0 !important; padding: 10px 14px; border-radius: 12px; background: #fdf0c9; clear: both; }
-.journey-dialog .journey-tip, .journey-dialog .journey-dietary { margin: 12px 0 0 !important; padding: 10px 14px; border-radius: 12px; background: #fdf0c9; clear: both; }
-.journey-dialog .journey-dietary { background: #f3ede4; }
+.journey-dialog .journey-personal { margin: 12px 0 0 !important; padding: 10px 14px; border-radius: 12px; background: #f3e0d2; clear: both; }
+.journey-dialog .journey-tip, .journey-dialog .journey-dietary { margin: 12px 0 0 !important; padding: 10px 14px; border-radius: 12px; background: #f3e0d2; clear: both; }
+.journey-dialog .journey-dietary { background: #f3e0d2; }
 .journey-dialog .journey-dietary p { margin: 0 0 4px !important; font-weight: 600; }
 .journey-dialog .journey-dietary label { margin: 8px 0; }
-.journey-dialog .journey-song { margin: 12px 0; padding: 10px 14px; border-radius: 12px; background: #fdf0c9; }
+.journey-dialog .journey-song { margin: 12px 0; padding: 10px 14px; border-radius: 12px; background: #f3e0d2; }
 /* The wedding script has no Chinese glyphs: set the Chinese date in a calligraphic serif, a size smaller. */
 .welcome-day.is-zh {
   font-family: "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", "Noto Serif SC", "Noto Serif CJK SC", serif;
@@ -561,7 +561,7 @@
   margin: 0 0 clamp(26px, 4vw, 40px) !important;
   padding: 12px 22px;
   border-radius: 16px;
-  background: #fdf0c9;
+  background: #f3e0d2;
   color: var(--ink);
   font: 600 16px/1.5 var(--sans);
 }
@@ -578,12 +578,12 @@
   letter-spacing: .1em;
   text-transform: uppercase;
   text-decoration: none;
-  box-shadow: 0 0 0 5px #fbf4efcc, 0 12px 28px #6e224038;
+  box-shadow: 0 0 0 5px #fefaf2cc, 0 12px 28px #a21b4338;
 }
 .home-more:hover { background: var(--berry-dark); }
 .home-details {
   padding: clamp(56px, 9vw, 110px) 20px clamp(48px, 8vw, 90px);
-  background: radial-gradient(circle, #a8785d2e 1px, transparent 1.4px) 0 0 / 18px 18px, #fbf4ef;
+  background: var(--paper);
   text-align: center;
 }
 .journey-root .home-title { font: 400 clamp(46px, 7vw, 76px)/1 "Wedding Script", Georgia, serif; color: var(--pink); margin: 0 0 18px; }
@@ -597,10 +597,10 @@
 }
 .home-card {
   background: var(--paper);
-  border: 1px solid #ddd3c9;
+  border: 1px solid #f3e0d2;
   border-radius: 20px;
   padding: 22px 22px 20px;
-  box-shadow: 0 12px 30px #5e492214;
+  box-shadow: 0 12px 30px #62504014;
 }
 .home-icon { font-size: 26px; }
 .home-card h3 { margin: 8px 0 10px; font: 700 13px/1.2 var(--sans); letter-spacing: .18em; text-transform: uppercase; color: var(--terracotta); }
@@ -609,7 +609,7 @@
 .home-strong { font: 400 26px/1.2 "Wedding Script", Georgia, serif; color: var(--pink) !important; }
 :lang(zh-Hans) .home-strong { font-family: "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", "Noto Serif SC", serif; font-size: 20px; font-weight: 600; }
 .home-pre { white-space: pre-line; }
-.home-tip { margin-top: 10px !important; padding: 8px 12px; border-radius: 12px; background: #fdf0c9; font-size: 14px; }
+.home-tip { margin-top: 10px !important; padding: 8px 12px; border-radius: 12px; background: #f3e0d2; font-size: 14px; }
 .home-sign { margin: clamp(36px, 5vw, 56px) 0 0 !important; color: var(--umber); }
 .home-sign span { display: inline-block; margin-top: 6px; font: 400 40px/1 "Wedding Script", Georgia, serif; color: var(--pink); }
 
@@ -623,7 +623,7 @@
   align-items: center;
   min-height: 40px;
   padding: 4px;
-  border: 1px solid #ddd3c9;
+  border: 1px solid #f3e0d2;
   border-radius: 999px;
   background: #fefaf2d9;
   -webkit-backdrop-filter: blur(6px);
@@ -648,10 +648,17 @@
   width: calc(50% - 4px);
   border-radius: 999px;
   background: var(--pink);
-  box-shadow: 0 2px 6px #6e224033;
+  box-shadow: 0 2px 6px #a21b4333;
   transition: transform .28s cubic-bezier(.3, 1.4, .5, 1);
 }
 .lang-switch[data-zh="false"] .lang-switch-thumb { transform: translateX(100%); }
 .lang-switch:hover { border-color: var(--olive); }
 .lang-switch:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .lang-switch-thumb, .lang-switch > span { transition: none; } }
+/* Invitation palette sampled from the four wedding mood-board swatches. */
+.journey-characters button { background: #f3e0d2; border-color: #b1bc96; }
+.journey-characters button:hover { background: #f9ede4; }
+.journey-choose, .journey-end { background: linear-gradient(180deg, #fefaf2 55%, #f3e0d2 100%); }
+.welcome-note .welcome-kicker, .welcome-venue { color: var(--green); }
+.welcome-swash path { stroke: var(--olive); }
+.journey-characters .journey-cat-art,.journey-end-cats .journey-cat-art { image-rendering:pixelated; }

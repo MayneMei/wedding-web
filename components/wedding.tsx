@@ -24,7 +24,7 @@ const stops = [
 
 function CatArt({ black, face = false }: { black: boolean; face?: boolean }) {
   return <img className="journey-cat-art" alt="" draggable={false}
-    src={`/journey-${black ? "toothless" : "coltball"}-${face ? "portrait" : "walk"}.webp`} />;
+    src={`/pixel-walk/${black ? "toothless" : "coalball"}.png`} />;
 }
 const demoGuests = [{ name: "Alex", status: "pending", dietary: "" }] as const;
 const screens = ["welcome","character","roadmap","next-adventure"] as const;
@@ -52,7 +52,6 @@ export default function Wedding({ config, invitation, token, demo = false, inval
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [revision, setRevision] = useState(invitation?.revision ?? 0);
-  const [replay, setReplay] = useState(0);
   const names = invitation?.guests ?? demoGuests;
   // The first guest is whoever is filling this in: show the name they gave (from their link, or typed).
   // The day before the wedding, for the "arrive a day early" tip.
@@ -100,9 +99,7 @@ export default function Wedding({ config, invitation, token, demo = false, inval
     if (pending) return;
     setError("");
     if (popup) {
-      if (popup && step > 0) { setStep(step - 1); return; }
       setPopup(false);
-      setReplay((n) => n + 1);
       return;
     }
     if (page === 3) { go(2); return; }
@@ -158,10 +155,7 @@ export default function Wedding({ config, invitation, token, demo = false, inval
       </button>)}</div>
     </section>}
     {page === 2 && <section className="journey-map">
-      <header className="journey-map-heading">
-        <h1 tabIndex={-1}>{t("Our road to April", "一路走到四月")}</h1>
-      </header>
-      <StageGame key={step + "-" + replay} paused={popup} stage={step} zh={zh}
+      <StageGame key={step} paused={popup} stage={step} zh={zh}
         stops={stops.map((place) => ({ key: place.key, title: t(place.title, place.zh), x: place.x, y: place.y }))}
         catImg={side==="bride"?"/journey-toothless-walk.webp":"/journey-coltball-walk.webp"} onArrive={arrived} />
       {popup && <dialog ref={dialog} onCancel={(event) => { event.preventDefault(); previous(); }} className="journey-dialog" aria-labelledby="stop-title"><form onSubmit={continueTrip}>
@@ -176,13 +170,13 @@ export default function Wedding({ config, invitation, token, demo = false, inval
           {names.map((guest,i)=><label key={i}>{guestName(i)} · {t("Will you attend?", "是否出席？")}<select required value={guests[i].status === "pending" ? "" : guests[i].status} onChange={e=>setGuests(guests.map((g,j)=>j===i?{...g,status:e.target.value as "yes"|"no"}:g))}><option value="">{t("Please choose", "请选择")}</option><option value="yes">{t("Joyfully attending","会出席")}</option><option value="no">{t("Unable to attend","无法出席")}</option></select></label>)}
           {attends && <><label>{t("Will you bring a plus-one?", "会带一位同行宾客（+1）吗？")}<select required value={companion.status==="pending"?"":companion.status} onChange={e=>setCompanion({...companion,status:e.target.value as "yes"|"no"})}><option value="">{t("Please choose","请选择")}</option><option value="yes">{t("Yes","会")}</option><option value="no">{t("No","不会")}</option></select></label>{companion.status==="yes"&&<label>{t("Plus-one name","同行宾客姓名")}<input required maxLength={100} value={companion.name} onChange={e=>setCompanion({...companion,name:e.target.value})}/></label>}</>}
           {attends && <div className="journey-dietary">
-            <p>{t("🍜 Any dietary restrictions or allergies? (optional)", "🍜 有饮食限制或过敏吗？（选填）")}</p>
+            <p>{t("Any dietary restrictions or allergies? (optional)", "有饮食限制或过敏吗？（选填）")}</p>
             {guests.map((guest, i) => guest.status === "yes" && <label key={i}>{guestName(i)}<input maxLength={350} placeholder={t("e.g. vegetarian, nut allergy", "例如：素食、坚果过敏")} value={guest.dietary} onChange={e=>setGuests(guests.map((g,j)=>j===i?{...g,dietary:e.target.value}:g))}/></label>)}
             {companion.status === "yes" && <label>{companion.name || t("Your plus-one", "同行宾客")}<input maxLength={350} placeholder={t("e.g. vegetarian, nut allergy", "例如：素食、坚果过敏")} value={companion.dietary} onChange={e=>setCompanion({...companion,dietary:e.target.value})}/></label>}
           </div>}
         </>}
         {step === 2 && <>
-          <p className="headshot-intro">{t("📸 A little surprise: we’re making a one-of-a-kind gift for every guest at the wedding. Upload a clear, front-facing photo of yourself so we can make yours.", "📸 小惊喜：我们会在婚礼上为每位宾客准备一份专属礼物。上传一张你本人清晰的正脸照，我们就能为你定制。")}</p>
+          <p className="headshot-intro">{t("A little surprise: we’re making a one-of-a-kind gift for every guest at the wedding. Upload a clear, front-facing photo of yourself so we can make yours.", "小惊喜：我们会在婚礼上为每位宾客准备一份专属礼物。上传一张你本人清晰的正脸照，我们就能为你定制。")}</p>
           {!attends ? <p>{t("Since you can’t make it, no photo needed. Just continue.", "既然无法出席，就不用上传照片啦，直接继续吧。")}</p> : <div className="headshot-list">
             {guests.map((guest, i) => guest.status === "yes" && <HeadshotUpload key={i} slot={String(i)} zh={zh} token={token} demo={demo} closed={closed}
               name={guestName(i)} uploaded={Boolean(invitation?.photos?.includes(String(i)))} />)}
@@ -192,13 +186,13 @@ export default function Wedding({ config, invitation, token, demo = false, inval
           <p className="headshot-note">{t("Optional. Only Maggie & Mayne can see it.", "选填。照片只有 Maggie 和 Mayne 能看到。")}</p>
         </>}
         {step === 3 && <>
-          {attends && <label className="journey-song">{t("🎶 A song you want to hear at our afterparty (please dance!)", "🎶 afterparty 上你想听哪首歌？")}<input maxLength={200} placeholder={t("Song and artist", "歌名和歌手")} value={song} onChange={e=>setSong(e.target.value)}/></label>}
+          {attends && <label className="journey-song">{t("A song you want to hear at our afterparty (please dance!)", "afterparty 上你想听哪首歌？")}<input maxLength={200} placeholder={t("Song and artist", "歌名和歌手")} value={song} onChange={e=>setSong(e.target.value)}/></label>}
           <label>{t("A note for Maggie & Mayne (optional)","想对 Maggie 和 Mayne 说的话（选填）")}<textarea maxLength={800} value={note} onChange={e=>setNote(e.target.value)}/></label>
         </>}
         {step === 4 && (!attends
           ? <p>{t("Since you can’t make it, no travel details needed. Just continue.", "既然无法出席，就不用填行程啦，直接继续吧。")}</p>
           : <>
-            <p className="journey-tip">{t(`✈️ Coming from out of town? We recommend arriving at least a day early, by ${dayBefore}.`, `✈️ 从外地过来吗？建议至少提前一天到，也就是 ${dayBefore} 之前。`)}</p>
+            <p className="journey-tip">{t(`Coming from out of town? We recommend arriving at least a day early, by ${dayBefore}.`, `从外地过来吗？建议至少提前一天到，也就是 ${dayBefore} 之前。`)}</p>
             <label>{t("Where are you traveling from?", "你从哪里过来？")}<input maxLength={120} autoComplete="address-level2" placeholder={t("e.g. Ann Arbor, MI or Shanghai", "例如：安娜堡、上海")} value={travel.from} onChange={e=>setTravel({...travel,from:e.target.value})}/></label>
             <label>{t("When do you plan to arrive?", "你打算哪天到？")}<input type="date" value={travel.arrival} max={config.date || undefined} onChange={e=>setTravel({...travel,arrival:e.target.value})}/></label>
           </>)}
@@ -211,7 +205,7 @@ export default function Wedding({ config, invitation, token, demo = false, inval
         {error && <p role="alert">{error}</p>}
         <div className="journey-dialog-actions">
           <button type="button" className="journey-back" disabled={pending} onClick={previous}>{t("Back", "返回")}</button>
-          <button className="journey-button" disabled={pending}>{pending?t("Saving…","保存中…"):step===stops.length-1&&canSubmit?t("Finish & RSVP","完成并提交 RSVP"):t("Continue","继续")} ▶</button>
+          <button className="journey-button" disabled={pending}>{pending?t("Saving…","保存中…"):step===stops.length-1&&canSubmit?t("Finish & RSVP","完成并提交 RSVP"):t("Continue","继续")}</button>
         </div>
       </form></dialog>}
     </section>}

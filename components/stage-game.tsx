@@ -40,6 +40,181 @@ const LEGS: Point[][] = [
 const landing = (stage: number) => LEGS[stage][LEGS[stage].length - 1];
 const reactions = ["maple", "tea", "sushi", "croissant", "sunshine", "reunion"] as const;
 
+// A spot inside a landmark's picture (fractions of its width and height), as a map point.
+const onSticker = (i: number, fx: number, fy: number): Point => {
+  const lm = LANDMARKS[i];
+  return [lm.x + (fx - .5) * lm.w, lm.y + (fy - .5) * lm.w / lm.ratio / MAP_RATIO];
+};
+
+/**
+ * Each stop has a little scene with its landmark before the card opens, told in beats.
+ * A beat moves the cat from where it is to `to` (optionally hopping), and can change its size,
+ * tilt, fade, sprite and facing; `cue` switches on effects in CSS. The landmark itself takes part:
+ * `mark` changes how it looks from then on (a door opens, a bite goes missing, the tea goes down),
+ * and `prop` moves one of its parts (the Bay Area's own sailboat), which the cat can `ride`.
+ */
+type Beat = {
+  dur: number; to?: Point; hop?: number; frame?: "walk" | "1" | "r";
+  scale?: number; rot?: number; alpha?: number; face?: 1 | -1;
+  cue?: string; front?: boolean; attach?: boolean; boat?: boolean;
+  mark?: string; unmark?: string; crumbs?: Point; prop?: { to: Point; scale: number }; ride?: boolean;
+};
+type Box = readonly [number, number, number, number]; // left, top, right, bottom fractions
+type Scene = { arrive: Beat[]; leave?: Beat[]; crumbs?: string[] };
+
+/**
+ * The parts of each landmark that move or change, cut from the sticker's own art by
+ * scripts/landmark-layers.py (boxes are that script's pixel boxes, as fractions of the sticker).
+ * `base` replaces the sticker on the map when a part had to be lifted off it.
+ */
+type Layer = { name: string; box?: Box; out?: boolean };
+const px = (w: number, h: number, x0: number, y0: number, x1: number, y1: number): Box => [x0 / w, y0 / h, x1 / w, y1 / h];
+const ART: Record<string, { base?: boolean; layers: Layer[] }> = {
+  "ann-arbor": { base: true, layers: [
+    { name: "door", box: px(465, 474, 233, 383, 283, 449) },
+    { name: "lit", box: px(465, 474, 40, 250, 430, 450) },
+    { name: "flag", box: px(465, 474, 255, 2, 398, 94), out: true },
+    { name: "leaf-l", box: px(465, 474, 40, 95, 182, 232), out: true },
+    { name: "leaf-r", box: px(465, 474, 335, 120, 452, 232), out: true },
+  ] },
+  china: { layers: [0, 1, 2].map((i) => ({ name: "sip-" + i, box: px(470, 430, 150, 80, 320, 170) })) },
+  japan: { layers: [{ name: "bitten", out: true }] },
+  europe: { layers: [{ name: "bitten", out: true }] },
+  hollywood: { base: true, layers: [
+    { name: "rays", box: px(611, 640, 335, 120, 450, 226), out: true },
+    { name: "crown", box: px(611, 640, 378, 194, 608, 338), out: true },
+  ] },
+  "bay-area": { base: true, layers: [{ name: "boat", box: px(640, 443, 370, 282, 492, 388), out: true }] },
+};
+const layerSrc = (key: string, name: string) => `/pixel-walk/lm/${key}-${name}.webp`;
+// The sailboat's waterline, where it floats in the picture, and the point of its layer it turns about.
+const BOAT_HOME: Point = [431 / 640, 372 / 443];
+
+// Where the cat's feet go so that its mouth meets a spot on a landmark (sprite mouth: right of and above the feet).
+const MOUTH = [.41, -.43] as const; // in cat widths, facing right
+function feetFor(stop: number, fx: number, fy: number, scale: number, face: 1 | -1, rot = 0): Point {
+  const [mx, my] = onSticker(stop, fx, fy), w = CAT_WIDTH * scale, r = rot * Math.PI / 180;
+  const dx = face * MOUTH[0] * w, dy = MOUTH[1] * w;
+  return [mx - (dx * Math.cos(r) - dy * Math.sin(r)), my - (dx * Math.sin(r) + dy * Math.cos(r)) / MAP_RATIO];
+}
+
+const DOOR = onSticker(0, .554, .945);
+const PALM = [onSticker(4, .86, .83), onSticker(4, .86, .66), onSticker(4, .83, .52), onSticker(4, .8, .36)] as const;
+const step = (p: Point, dx: number, dy: number): Point => [p[0] + dx, p[1] + dy];
+// China: up onto the plate, onto the rim of the glass, along it to the straw.
+const SIP = feetFor(1, .612, .04, .5, -1, 8);
+// Japan: onto the plate's rim, rearing up to the maki's top corner.
+const MAKI = feetFor(2, .83, .655, .7, -1, 14);
+// Europe: up onto the croissant, leaning down over its shoulder.
+const CROISSANT = feetFor(3, .655, .675, .48, 1, 28);
+// Bay Area: the beach, where the boat comes in, and out under the bridge.
+const BEACH = onSticker(5, .44, .925), DOCK: Point = [.585, .925], SAIL: Point = [.8, .865];
+
+const SCENES: Scene[] = [
+  { // Ann Arbor: the front door swings open, the cat goes in, the door shuts and the hall lights up.
+    arrive: [
+      { dur: .95, to: [34, 90.8], frame: "walk", scale: .86, front: true },
+      { dur: .9, to: step(DOOR, 1.6, .9), frame: "walk", scale: .62 },
+      { dur: .55, frame: "1", face: -1, mark: "open" },
+      { dur: .85, to: step(DOOR, 0, -.5), frame: "walk", scale: .38, alpha: 0 },
+      { dur: .45, unmark: "open" },
+      { dur: 1.2, mark: "lit" },
+    ],
+    leave: [
+      { dur: .45, mark: "open" },
+      { dur: .6, to: step(DOOR, 1.6, .9), frame: "walk", scale: .62, alpha: 1, face: 1 },
+      { dur: .9, to: [34, 90.8], frame: "walk", scale: .86, unmark: "open" },
+      { dur: .8, to: landing(0), frame: "walk", scale: 1, front: false },
+    ],
+  },
+  { // Guangzhou: hop up onto the glass of lemon tea, tiptoe along its rim and drink it down through the straw.
+    arrive: [
+      { dur: .7, to: onSticker(1, .07, .95), frame: "walk", scale: .62, front: true },
+      { dur: .5, to: onSticker(1, .2, .76), hop: 1.8, scale: .56, frame: "1", face: 1 },
+      { dur: .3 },
+      { dur: .6, to: onSticker(1, .34, .155), hop: 2.6, scale: .5, attach: true },
+      { dur: 1.05, to: [SIP[0] + .9, SIP[1] + .1], frame: "walk" },
+      { dur: .35, to: SIP, frame: "1", face: -1, rot: 8 },
+      { dur: .55, cue: "sip", mark: "sip1" },
+      { dur: .55, mark: "sip2" },
+      { dur: .7, mark: "sip3" },
+      { dur: .9, cue: "", rot: 0 },
+    ],
+    leave: [
+      { dur: .3, rot: 0, face: 1, frame: "1" },
+      { dur: .9, to: onSticker(1, .34, .155), frame: "walk", face: -1 },
+      { dur: .55, to: onSticker(1, .2, .76), hop: 1.2, scale: .56, frame: "1", attach: false },
+      { dur: .45, to: onSticker(1, .07, .95), hop: 1, scale: .62 },
+      { dur: .8, to: landing(1), frame: "walk", scale: 1, front: false },
+    ],
+  },
+  { // Japan: climb onto the plate and bite the corner off the maki roll.
+    crumbs: ["#f8f3e6", "#26352c", "#ea7a4c", "#fffaf0"],
+    arrive: [
+      { dur: .55, to: step(MAKI, 1.6, 1.4), frame: "walk", scale: .78, front: true },
+      { dur: .45, to: MAKI, hop: 1.4, scale: .7, frame: "1", face: -1, attach: true },
+      { dur: .45, rot: 14, cue: "reach" },
+      { dur: .3, cue: "chomp", mark: "bitten", crumbs: onSticker(2, .84, .66) },
+      { dur: .55, rot: 0 },
+      { dur: 1, cue: "chew" },
+      { dur: .4, cue: "" },
+    ],
+    leave: [
+      { dur: .45, to: step(MAKI, 1.6, 1.4), hop: 1.2, scale: .78, frame: "1", face: 1, attach: false },
+      { dur: .55, to: landing(2), frame: "walk", scale: 1, front: false },
+    ],
+  },
+  { // Europe: climb onto the croissant and take a bite out of its shoulder.
+    crumbs: ["#eaa83a", "#f7d68b", "#c47a28", "#fbe7b4"],
+    arrive: [
+      { dur: .8, to: onSticker(3, .16, 1.01), frame: "walk", scale: .62, front: true },
+      { dur: .5, to: onSticker(3, .34, .8), hop: 1.5, scale: .5, frame: "1", face: 1, attach: true },
+      { dur: .7, to: CROISSANT, frame: "walk", scale: .48 },
+      { dur: .45, frame: "1", rot: 28, cue: "reach" },
+      { dur: .3, cue: "chomp", mark: "bitten", crumbs: onSticker(3, .66, .68) },
+      { dur: .5, rot: 0 },
+      { dur: 1.1, cue: "chew" },
+      { dur: .4, cue: "" },
+    ],
+    leave: [
+      { dur: .5, to: onSticker(3, .34, .8), frame: "walk", face: -1 },
+      { dur: .45, to: onSticker(3, .16, 1.01), hop: 1.2, scale: .62, frame: "1", attach: false },
+      { dur: .7, to: landing(3), frame: "walk", scale: 1, front: false },
+    ],
+  },
+  { // Los Angeles: climb the palm tree; its crown dips under the cat, who sits on top in sunglasses.
+    arrive: [
+      { dur: 1, to: step(PALM[0], 2.2, .5), frame: "walk", scale: .72, front: true },
+      { dur: .34, to: PALM[0], hop: 1.2, scale: .58, rot: 72, face: -1, frame: "1" },
+      { dur: 1.2, to: PALM[1], frame: "walk", face: -1, rot: 78 },
+      { dur: .9, to: PALM[2], frame: "walk", face: -1, rot: 68 },
+      { dur: .45, to: PALM[3], hop: 1.6, rot: 0, frame: "r", face: -1, attach: true, cue: "palm" },
+      { dur: 1.5 },
+    ],
+    leave: [
+      { dur: .4, to: PALM[2], hop: 1, rot: 68, frame: "1", face: -1, attach: false, cue: "" },
+      { dur: 1.3, to: PALM[0], frame: "walk", face: -1, rot: 76 },
+      { dur: .34, to: step(PALM[0], 2.2, .5), hop: 1, rot: 0, scale: .72, face: 1, frame: "1" },
+      { dur: .9, to: landing(4), frame: "walk", scale: 1, front: false },
+    ],
+  },
+  { // Bay Area: the sailboat in the bay comes in to the beach, the cat hops aboard and sails under the Golden Gate.
+    arrive: [
+      { dur: 1.1, to: onSticker(5, .2, .99), frame: "walk", scale: .7, front: true, prop: { to: [.66, .89], scale: 1.12 } },
+      { dur: 1, to: BEACH, frame: "walk", scale: .55, prop: { to: DOCK, scale: 1.3 } },
+      { dur: .35, frame: "1", face: 1 },
+      { dur: .55, hop: 2, scale: .37, frame: "1", boat: true, attach: true, ride: true },
+      { dur: 2.4, prop: { to: SAIL, scale: 1.12 }, ride: true },
+      { dur: 1.3, frame: "r", ride: true },
+    ],
+    leave: [
+      { dur: 1.6, frame: "1", face: -1, prop: { to: DOCK, scale: 1.3 }, ride: true },
+      { dur: .55, to: BEACH, hop: 2, scale: .55, boat: false, attach: false },
+      { dur: 1.4, to: landing(5), frame: "walk", scale: 1, front: false, prop: { to: BOAT_HOME, scale: 1 } },
+    ],
+  },
+];
+
 const WALK_SPEED = 12; // map-width percent per second
 const STRIDE = 1.75; // distance per sprite frame, so paws don't slide
 const DUST_EVERY = 3.4;
@@ -98,27 +273,6 @@ function preload(urls: string[]) {
   })));
 }
 
-// Little world animations are anchored to the illustration, not to the screen or the cat.
-function LandmarkReaction({kind}:{kind:string}) {
-  if(kind==="ann-arbor") return <svg className="landmark-fx maple-fx" viewBox="0 0 100 100" aria-hidden="true">
-    {[0,1,2].map((i)=><g className="maple-fall" key={i} style={{"--i":i} as CSSProperties}><path d="M0 -7 L2 -3 L6 -5 L4 -1 L8 0 L5 3 L2 3 L1 6 L-1 3 L-5 3 L-8 0 L-4 -1 L-6 -5 L-2 -3 Z" fill={i===1?"#e5b34a":"#c86b36"} stroke="#875336" strokeWidth="1"/><path d="M0 0 L-1 8" stroke="#875336" strokeWidth=".9"/></g>)}
-  </svg>;
-  if(kind==="china"||kind==="japan") return <svg className={"landmark-fx steam-fx "+kind+"-fx"} viewBox="0 0 100 100" aria-hidden="true">
-    {[0,1,2].map(i=><path key={i} className="steam-wisp" style={{"--i":i} as CSSProperties} d={kind==="china"?`M${65+i*9} 58 q-7 -7 0 -13 t0 -12`:`M${32+i*15} 39 q-7 -8 0 -16 t0 -16`} fill="none" stroke="#fff5d9" strokeWidth={kind==="china"?3:3.3} strokeLinecap="round"/>)}
-    {kind==="japan"&&[0,1,2].map(i=><rect key={i} className="grill-ember" x={36+i*13} y={38-i*2} width="2.7" height="3.4" rx=".5" fill="#f3c16b" style={{"--i":i} as CSSProperties}/>)}
-  </svg>;
-  if(kind==="europe") return <svg className="landmark-fx europe-fx" viewBox="0 0 100 100" aria-hidden="true">
-    {[[21,14],[17,37],[25,57],[70,22],[83,25]].map(([x,y],i)=><path key={i} className="tower-star" style={{"--i":i} as CSSProperties} transform={`translate(${x} ${y})`} d="M0 -5 L1.3 -1.3 L5 0 L1.3 1.3 L0 5 L-1.3 1.3 L-5 0 L-1.3 -1.3Z" fill={i%2?"#fff6d7":"#efbe61"}/>)}
-  </svg>;
-  if(kind==="hollywood") return <svg className="landmark-fx breeze-fx" viewBox="0 0 100 100" aria-hidden="true">
-    {[0,1,2].map(i=><path key={i} className="palm-breeze" style={{"--i":i} as CSSProperties} d={`M${12+i*8} ${20+i*9} q9 -5 17 0 t18 -1`} fill="none" stroke="#fff4cd" strokeWidth="2.6" strokeLinecap="round"/>)}
-  </svg>;
-  return <svg className="landmark-fx bay-fx" viewBox="0 0 100 100" aria-hidden="true">
-    {[0,1].map(i=><path key={i} className="bay-ripple" style={{"--i":i} as CSSProperties} d={`M${12+i*14} ${82+i*6} q8 -3 16 0 t16 0 t16 0`} fill="none" stroke="#f7f4dd" strokeWidth="2.4" strokeLinecap="round"/>)}
-    <g className="bay-gull" stroke="#fff9e6" strokeWidth="2.4" fill="none" strokeLinecap="round"><path d="M15 34 q4 -6 8 0 q4 -6 8 0"/><path d="M32 24 q3 -4 6 0 q3 -4 6 0"/></g>
-  </svg>;
-}
-
 export function StageGame({ stage, paused, zh, catImg, stops, onArrive }: Props) {
   const t = (en: string, cn: string) => zh ? cn : en;
   const cat = catImg.includes("toothless") ? "toothless" : "coalball";
@@ -131,6 +285,8 @@ export function StageGame({ stage, paused, zh, catImg, stops, onArrive }: Props)
   const viewport = useRef<HTMLDivElement>(null);
   const world = useRef<HTMLDivElement>(null);
   const catEl = useRef<HTMLButtonElement>(null);
+  const poseEl = useRef<HTMLSpanElement>(null);
+  const rootEl = useRef<HTMLDivElement>(null);
   const callback = useRef(onArrive);
   useEffect(() => { callback.current = onArrive; }, [onArrive]);
 
@@ -144,6 +300,13 @@ export function StageGame({ stage, paused, zh, catImg, stops, onArrive }: Props)
     frame: "1",
     size: null as Size | null,
     walk: null as null | { route: Route; elapsed: number; duration: number; travelled: number; lastDust: number; done: () => void },
+    scene: null as null | { beats: Beat[]; stop: number; i: number; t: number; started: boolean; stride: number; from: { pos: Point; scale: number; rot: number; alpha: number }; done: () => void },
+    pose: { scale: 1, rot: 0, alpha: 1, front: false, attach: false, boat: false, ride: false },
+    // The Bay Area's sailboat: where its waterline is in its picture, how big it is, and its bob on the water.
+    prop: { pos: BOAT_HOME as Point, scale: 1, from: { pos: BOAT_HOME as Point, scale: 1 }, bob: 0 },
+    marks: [[], [], [], [], [], []] as string[][],
+    close: false,
+    moving: false,
     cam: { x: 0, y: 0, ready: false },
     intro: null as null | { elapsed: number; duration: number; from: { x: number; y: number } },
     timers: [] as number[],
@@ -167,7 +330,9 @@ export function StageGame({ stage, paused, zh, catImg, stops, onArrive }: Props)
   // Decode every picture before the first frame, so nothing pops in or flickers mid-walk.
   useEffect(() => {
     let live = true;
-    const urls = ["/pixel-walk/terrain.png", ...stopKeys.split(",").map((key) => "/waypoint-" + key + ".webp"),
+    const keys = stopKeys.split(",");
+    const urls = ["/pixel-walk/terrain.png", ...keys.map((key) => "/waypoint-" + key + ".webp"),
+      ...keys.flatMap((key) => [...(ART[key]?.base ? [layerSrc(key, "base")] : []), ...(ART[key]?.layers ?? []).map((l) => layerSrc(key, l.name))]),
       ...[0, 1, 2, 3].map((i) => `/pixel-walk/${cat}-walk-${i}.png`), ...reactions.map((_, i) => `/pixel-walk/${cat}-reaction-${i}.png`)];
     const fallback = window.setTimeout(() => live && setLoaded(true), 3500);
     preload(urls).then(() => { if (live) setLoaded(true); });
@@ -176,13 +341,153 @@ export function StageGame({ stage, paused, zh, catImg, stops, onArrive }: Props)
 
   // Write the cat's spot to the DOM directly.
   const placeCat = () => {
-    const s = sim.current, el = catEl.current;
-    if (!el || !s.size) return;
-    const [x, y] = s.pos;
-    el.style.transform = `translate3d(${(x / 100 * s.size.W).toFixed(2)}px, ${(y / 100 * s.size.H).toFixed(2)}px, 0)`;
-    el.style.zIndex = String(10 + Math.round(y * 2));
+    const s = sim.current, el = catEl.current, sz = s.size;
+    if (!el || !sz) return;
+    const [x, y] = s.pos, px = x / 100 * sz.W, py = y / 100 * sz.H, pose = s.pose;
+    el.style.transform = `translate3d(${px.toFixed(2)}px, ${py.toFixed(2)}px, 0)`;
+    el.style.zIndex = pose.front ? "300" : String(10 + Math.round(y * 2));
     el.style.setProperty("--face", String(s.facing));
     el.dataset.frame = s.frame;
+    el.dataset.walking = String(s.moving);
+    const reacting = s.frame[0] === "r";
+    if (reacting) el.dataset.reaction = reactions[Number(s.frame.slice(1))]; else delete el.dataset.reaction;
+    toggle(el, "idle", !s.moving && !reacting && !s.scene);
+    toggle(el, "boat", pose.boat);
+    toggle(el, "away", pose.alpha < .5); // inside a building: not there to be tapped
+    toggle(el, "noshadow", Math.abs(pose.rot) > 1 || pose.boat || pose.attach);
+    // A cat sitting on a landmark rises with it when the landmark stands up in 3D.
+    toggle(el, "attached", pose.attach);
+    if (pose.attach) {
+      const lm = LANDMARKS[s.stage], lw = lm.w / 100 * sz.W;
+      el.style.setProperty("--ax", (px - lm.x / 100 * sz.W).toFixed(1) + "px");
+      el.style.setProperty("--ay", (lm.y / 100 * sz.H + .42 * lw / lm.ratio - py).toFixed(1) + "px");
+    }
+    if (poseEl.current) {
+      poseEl.current.style.transform = `rotate(${pose.rot.toFixed(2)}deg) scale(${pose.scale.toFixed(4)})`;
+      poseEl.current.style.opacity = pose.alpha.toFixed(3);
+    }
+  };
+  const toggle = (el: HTMLElement, key: string, on: boolean) => { if (on) el.dataset[key] = ""; else delete el.dataset[key]; };
+  const setCue = (cue: string) => { if (rootEl.current) rootEl.current.dataset.cue = cue; };
+  const resetPose = () => {
+    Object.assign(sim.current.pose, { scale: 1, rot: 0, alpha: 1, front: false, attach: false, boat: false, ride: false });
+    Object.assign(sim.current.prop, { pos: BOAT_HOME, scale: 1 });
+    setCue("");
+    closeUp(false);
+  };
+  // Push the camera in on a stop's little scene; it pulls back out once the cat walks on.
+  const closeUp = (on: boolean) => {
+    const root = rootEl.current, s = sim.current, sz = s.size;
+    if (!root) return;
+    s.close = on && !!sz && !reducedMotion();
+    if (!s.close || !sz) { delete root.dataset.close; return; }
+    const tilt = root.querySelector<HTMLElement>(".pixel-tilt");
+    const lm = LANDMARKS[s.stage], cam = cameraTarget();
+    // Zoom about where the landmark will sit on screen, so it stays put while everything grows.
+    const fx = ((s.pos[0] + lm.x) / 2) / 100 * sz.W - cam.x, fy = ((s.pos[1] + lm.y) / 2) / 100 * sz.H - CAT_WIDTH / 400 * sz.W - cam.y;
+    if (tilt) tilt.style.transformOrigin = `${Math.max(sz.vw * .12, Math.min(sz.vw * .88, fx)).toFixed(0)}px ${Math.max(sz.vh * .15, Math.min(sz.vh * .85, fy)).toFixed(0)}px`;
+    root.dataset.close = "";
+  };
+
+  // How a landmark looks now (door open, lights on, a bite gone, tea drunk) lives on the landmark itself.
+  const landmarkEl = (stop: number) => world.current?.querySelector<HTMLElement>(`.pixel-landmark[data-stop="${stop}"]`);
+  const setMarks = (stop: number, marks: string[]) => {
+    sim.current.marks[stop] = marks;
+    const el = landmarkEl(stop);
+    if (el) el.dataset.marks = marks.join(" ");
+  };
+  const mark = (stop: number, add?: string, remove?: string) => {
+    const marks = sim.current.marks[stop].filter((m) => m !== remove && m !== add);
+    setMarks(stop, add ? [...marks, add] : marks);
+  };
+  // A few crumbs fall where the cat took its bite.
+  const crumbs = (stop: number, at: Point) => {
+    const host = world.current, sz = sim.current.size, colors = SCENES[stop].crumbs;
+    if (!host || !sz || !colors || reducedMotion()) return;
+    const size = Math.max(2, sz.W * .006);
+    colors.concat(colors).forEach((color, i) => {
+      const bit = document.createElement("i");
+      bit.className = "pixel-crumb";
+      const dx = (i % 2 ? 1 : -1) * (3 + i * 2.2), dy = 10 + (i * 7) % 9;
+      bit.style.cssText = `transform:translate3d(${at[0] / 100 * sz.W}px,${at[1] / 100 * sz.H}px,0);width:${size}px;height:${size}px;background:${color};--dx:${dx * size / 3}px;--dy:${dy * size / 3}px;animation-delay:${i * 18}ms`;
+      bit.addEventListener("animationend", () => bit.remove(), { once: true });
+      host.appendChild(bit);
+    });
+  };
+  // The sailboat floats on its own: it rides the swell, and scene beats sail it about the bay.
+  const placeProp = (now: number) => {
+    const s = sim.current, sz = s.size;
+    const el = world.current?.querySelector<HTMLElement>('[data-layer="boat"]');
+    if (!el || !sz) return;
+    const lm = LANDMARKS[5], lw = lm.w / 100 * sz.W, lh = lw / lm.ratio, p = s.prop;
+    p.bob = reducedMotion() ? 0 : Math.sin(now / 1000 * 2.4);
+    const dx = (p.pos[0] - BOAT_HOME[0]) * lw, dy = (p.pos[1] - BOAT_HOME[1]) * lh + p.bob * lh * .006 * p.scale;
+    el.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) rotate(${(p.bob * 1.6).toFixed(2)}deg) scale(${p.scale.toFixed(4)})`;
+  };
+  // Where the cat sits in the boat: feet just below the gunwale, so the hull hides them.
+  const ridePoint = (): Point => {
+    const p = sim.current.prop;
+    return onSticker(5, p.pos[0], p.pos[1] + (.012 + p.bob * .006) * p.scale);
+  };
+
+  const runScene = (beats: Beat[] | undefined, stop: number, done: () => void) => {
+    const s = sim.current;
+    if (!beats?.length) { done(); return; }
+    s.scene = { beats, stop, i: 0, t: 0, started: false, stride: 0, from: { pos: s.pos, scale: 1, rot: 0, alpha: 1 }, done };
+  };
+  const startBeat = (beat: Beat) => {
+    const s = sim.current, sc = s.scene!;
+    sc.from = { pos: s.pos, scale: s.pose.scale, rot: s.pose.rot, alpha: s.pose.alpha };
+    if (beat.face) s.facing = beat.face;
+    if (beat.frame === "1") s.frame = "1";
+    if (beat.frame === "r") s.frame = "r" + sc.stop;
+    if (beat.cue !== undefined) setCue(beat.cue);
+    if (beat.front !== undefined) s.pose.front = beat.front;
+    if (beat.attach !== undefined) s.pose.attach = beat.attach;
+    if (beat.boat !== undefined) s.pose.boat = beat.boat;
+    if (beat.ride !== undefined) s.pose.ride = beat.ride;
+    if (beat.mark || beat.unmark) mark(sc.stop, beat.mark, beat.unmark);
+    if (beat.crumbs) crumbs(sc.stop, beat.crumbs);
+    s.prop.from = { pos: s.prop.pos, scale: s.prop.scale };
+  };
+  const stepScene = (dt: number) => {
+    const s = sim.current, sc = s.scene!;
+    const beat = sc.beats[sc.i];
+    if (!sc.started) { sc.started = true; startBeat(beat); }
+    sc.t += dt;
+    const dur = reducedMotion() ? 0 : beat.dur;
+    const k = dur ? Math.min(1, sc.t / dur) : 1;
+    const walking = beat.frame === "walk";
+    const e = walking ? k : easeInOut(k);
+    const f = sc.from, to = beat.to ?? f.pos;
+    const next: Point = [f.pos[0] + (to[0] - f.pos[0]) * e, f.pos[1] + (to[1] - f.pos[1]) * e - (beat.hop ?? 0) * 4 * e * (1 - e)];
+    const dx = next[0] - s.pos[0], dist = Math.hypot(dx, (next[1] - s.pos[1]) * MAP_RATIO);
+    s.pos = next;
+    const mix = (a: number, b: number | undefined) => b === undefined ? a : a + (b - a) * e;
+    if (beat.prop) {
+      const pf = s.prop.from, pt = beat.prop.to, pe = easeInOut(k);
+      s.prop.pos = [pf.pos[0] + (pt[0] - pf.pos[0]) * pe, pf.pos[1] + (pt[1] - pf.pos[1]) * pe];
+      s.prop.scale = pf.scale + (beat.prop.scale - pf.scale) * pe;
+    }
+    if (s.pose.ride) {
+      // Aboard (or hopping aboard): the cat goes wherever the boat goes.
+      const r = ridePoint(), hop = beat.hop ?? 0;
+      s.pos = hop ? [f.pos[0] + (r[0] - f.pos[0]) * e, f.pos[1] + (r[1] - f.pos[1]) * e - hop * 4 * e * (1 - e)] : r;
+    }
+    s.pose.scale = mix(f.scale, beat.scale);
+    s.pose.rot = mix(f.rot, beat.rot);
+    s.pose.alpha = mix(f.alpha, beat.alpha);
+    s.moving = walking;
+    if (walking) {
+      sc.stride += dist / Math.max(.35, s.pose.scale);
+      s.frame = String(Math.floor(sc.stride / STRIDE) % 4);
+      if (!beat.face && Math.abs(dx) > .004 && Math.abs(s.pose.rot) < 1) s.facing = dx < 0 ? -1 : 1;
+    }
+    if (k >= 1) {
+      sc.i++; sc.t = 0; sc.started = false;
+      if (sc.i >= sc.beats.length) { s.scene = null; s.moving = false; placeCat(); sc.done(); return; }
+    }
+    placeCat();
   };
 
   const cameraTarget = () => {
@@ -207,11 +512,12 @@ export function StageGame({ stage, paused, zh, catImg, stops, onArrive }: Props)
     const keep = (v: number, lo: number, hi: number) => lo > hi ? lo : Math.max(lo, Math.min(hi, v));
     const x = keep(fx - sz.vw / 2, catX + half + 16 - sz.vw, catX - half - 16);
     const y = keep(fy - sz.vh * anchor, feet + Math.min(28, sz.vh * .05) - sz.vh, feet - 2 * half - Math.min(70, sz.vh * .12));
-    return clampCam(x, y, sz);
+    return clampCam(x, y, sz, s.close ? sz.vh * .28 : 0);
   };
-  const clampCam = (x: number, y: number, sz: Size) => ({
+  // In a close-up the camera may look a little past the map's top or bottom, onto the mirrored edge strips.
+  const clampCam = (x: number, y: number, sz: Size, slack = 0) => ({
     x: sz.W <= sz.vw ? (sz.W - sz.vw) / 2 : Math.max(0, Math.min(sz.W - sz.vw, x)),
-    y: sz.H <= sz.vh ? (sz.H - sz.vh) / 2 : Math.max(0, Math.min(sz.H - sz.vh, y)),
+    y: sz.H <= sz.vh ? (sz.H - sz.vh) / 2 : Math.max(-slack, Math.min(sz.H - sz.vh + slack, y)),
   });
 
   const dust = (p: Point) => {
@@ -228,6 +534,8 @@ export function StageGame({ stage, paused, zh, catImg, stops, onArrive }: Props)
     const route = makeRoute(points);
     const s = sim.current;
     s.pos = route.points[0];
+    s.scene = null;
+    s.moving = true;
     const duration = reducedMotion() ? .35 : Math.max(1.2, route.total / WALK_SPEED);
     s.walk = { route, elapsed: 0, duration, travelled: 0, lastDust: 0, done };
     setPhase("walking");
@@ -236,22 +544,32 @@ export function StageGame({ stage, paused, zh, catImg, stops, onArrive }: Props)
   const arrive = (target: number) => {
     const s = sim.current;
     s.walk = null;
+    s.moving = false;
     s.pos = landing(target);
     s.facing = LANDMARKS[target].x < s.pos[0] ? -1 : 1;
-    s.frame = "r";
+    s.frame = "1";
     placeCat();
+    setMarks(target, []);
     setPhase("reacting");
-    s.timers.push(window.setTimeout(() => {
-      s.frame = "1";
-      placeCat();
+    closeUp(true);
+    runScene(SCENES[target].arrive, target, () => {
       setPhase("settled");
       callback.current();
-    }, reducedMotion() ? 150 : 1500));
+    });
+  };
+
+  // Finish whatever the cat was doing at a stop before it heads off.
+  const leave = (stop: number, then: () => void) => {
+    setPhase("walking");
+    runScene(SCENES[stop].leave, stop, () => { resetPose(); then(); });
   };
 
   const settleAt = (target: number) => {
     const s = sim.current;
     s.walk = null;
+    s.scene = null;
+    s.moving = false;
+    resetPose();
     s.pos = landing(target);
     s.frame = "1";
     s.facing = LANDMARKS[target].x < s.pos[0] ? -1 : 1;
@@ -280,8 +598,11 @@ export function StageGame({ stage, paused, zh, catImg, stops, onArrive }: Props)
         s.frame = String(Math.floor(travelled / STRIDE) % 4);
         if (travelled - w.lastDust > DUST_EVERY && p < .96) { w.lastDust = travelled; dust(next); }
         placeCat();
-        if (p >= 1) w.done();
+        if (p >= 1) { s.moving = false; w.done(); }
       }
+      placeProp(now);
+      if (s.scene && !s.paused) stepScene(dt);
+      else if (s.pose.ride) { s.pos = ridePoint(); placeCat(); }
       if (sz && world.current) {
         const target = cameraTarget();
         const cam = s.cam;
@@ -342,15 +663,18 @@ export function StageGame({ stage, paused, zh, catImg, stops, onArrive }: Props)
     s.timers = [];
     s.walk = null;
     if (stage === prev + 1 && s.phase === "settled") {
-      s.frame = "1";
-      setPhase("ready");
-      s.timers.push(window.setTimeout(() => walkToStage(stage), reducedMotion() ? 0 : 380));
+      setPhase("walking");
+      s.timers.push(window.setTimeout(() => leave(prev, () => walkToStage(stage)), reducedMotion() ? 0 : 380));
     } else if (stage === prev - 1 && s.phase === "settled") {
-      // Going back: walk the same road in reverse to the previous stop.
-      startWalk([...LEGS[prev]].reverse(), () => settleAt(stage));
+      // Going back: wrap up at this stop, then walk the same road in reverse.
+      leave(prev, () => startWalk([...LEGS[prev]].reverse(), () => settleAt(stage)));
     } else if (stage < prev) {
       settleAt(stage);
     } else {
+      s.scene = null;
+      s.moving = false;
+      resetPose();
+      s.marks.forEach((_, i) => i >= stage && setMarks(i, []));
       s.pos = stage === 0 ? LEGS[0][0] : landing(stage - 1);
       s.frame = "1";
       placeCat();
@@ -371,34 +695,43 @@ export function StageGame({ stage, paused, zh, catImg, stops, onArrive }: Props)
 
   const st = shownStage;
   const styleVars = size ? { width: size.W + "px", height: size.H + "px" } : undefined;
-  return <div className="pixel-walk" data-loaded={loaded} data-focus={paused}>
+  return <div className="pixel-walk" ref={rootEl} data-loaded={loaded} data-focus={paused}>
     <div className="pixel-sky" aria-hidden="true" />
     <div className="pixel-map-viewport" ref={viewport}>
       <div className="pixel-tilt">
         <div className="pixel-map-scene" ref={world} style={styleVars} aria-label={t("Countryside wedding journey. Tap the glowing landmark to walk there.", "婚礼旅程地图，点击发光的地标前往下一站。")}>
           <img className="pixel-terrain" src="/pixel-walk/terrain.png" alt="" draggable={false} />
+          {/* The countryside carries on a little past the map's top and bottom edges (mirrored, fading out). */}
+          <span className="pixel-edge pixel-edge-top" aria-hidden="true"><img src="/pixel-walk/terrain.png" alt="" draggable={false} /></span>
+          <span className="pixel-edge pixel-edge-bottom" aria-hidden="true"><img src="/pixel-walk/terrain.png" alt="" draggable={false} /></span>
           {[[13, 17], [83, 33], [43, 54], [17, 75], [84, 91], [56, 12]].map(([x, y], i) => <i key={i} className="pixel-pollen" style={{ left: x + "%", top: y + "%", "--delay": -i * 1.7 + "s" } as CSSProperties} />)}
           {stops.map((stop, index) => {
             const lm = LANDMARKS[index];
             const current = index === st;
-            const reacting = current && phase === "reacting";
-            return <button type="button" className="pixel-landmark" data-state={current ? "current" : index < st ? "done" : "next"} data-ready={current && active} data-effect={reacting ? stop.key : undefined} key={stop.key}
+            const art = ART[stop.key] ?? { layers: [] };
+            return <button type="button" className="pixel-landmark" data-stop={index} data-state={current ? "current" : index < st ? "done" : "next"} data-ready={current && active} key={stop.key}
               aria-label={phase === "settled" && current ? t("Open " + stop.title, "查看" + stop.title) : t("Walk to " + stop.title, "前往" + stop.title)} aria-current={current ? "step" : undefined}
               disabled={!current || !active} onClick={tap}
               style={{ left: lm.x + "%", top: lm.y + "%", width: lm.w + "%", aspectRatio: String(lm.ratio), zIndex: 10 + Math.round((lm.y + lm.w / lm.ratio / MAP_RATIO / 2) * 2), "--rise": Math.abs(index - st) } as CSSProperties}>
               {current && active && <span className="pixel-ground-glow" aria-hidden="true" />}
-              <img src={"/waypoint-" + stop.key + ".webp"} alt="" draggable={false} />
+              {/* The sticker, with the parts of it that move laid exactly over where they were drawn. */}
+              <span className="lm-art">
+                <img className="lm-base" src={art.base ? layerSrc(stop.key, "base") : "/waypoint-" + stop.key + ".webp"} data-card={"/waypoint-" + stop.key + ".webp"} alt="" draggable={false} />
+                {art.layers.map(({ name, box, out }) => <img key={name} className="lm-layer" data-layer={name} data-out={out || undefined} src={layerSrc(stop.key, name)} alt="" draggable={false}
+                  style={box ? { left: box[0] * 100 + "%", top: box[1] * 100 + "%", width: (box[2] - box[0]) * 100 + "%", height: (box[3] - box[1]) * 100 + "%" } : undefined} />)}
+              </span>
               {current && active && <span className="pixel-destination-glint" aria-hidden="true" />}
-              {reacting && <LandmarkReaction kind={stop.key} />}
             </button>;
           })}
-          <button type="button" ref={catEl} className="pixel-cat" data-walking={phase === "walking"} data-frame="1" data-reaction={phase === "reacting" ? reactions[st] : undefined}
+          <button type="button" ref={catEl} className="pixel-cat" data-frame="1"
             aria-label={t("Walk with " + (cat === "toothless" ? "Toothless" : "Coalball"), "和" + (cat === "toothless" ? "无牙" : "煤球") + "一起出发")} disabled={!active} onClick={tap}
             style={{ width: CAT_WIDTH + "%" }}>
-            <span className="pixel-cat-shadow" aria-hidden="true" />
-            <span className="pixel-cat-body" aria-hidden="true">
-              {[0, 1, 2, 3].map((i) => <img key={i} data-f={i} src={`/pixel-walk/${cat}-walk-${i}.png`} alt="" draggable={false} />)}
-              <img data-f="r" src={`/pixel-walk/${cat}-reaction-${st}.png`} alt="" draggable={false} />
+            <span className="pixel-cat-pose" ref={poseEl} aria-hidden="true">
+              <span className="pixel-cat-shadow" />
+              <span className="pixel-cat-body">
+                {[0, 1, 2, 3].map((i) => <img key={i} data-f={i} src={`/pixel-walk/${cat}-walk-${i}.png`} alt="" draggable={false} />)}
+                {reactions.map((_, i) => <img key={"r" + i} data-f={"r" + i} src={`/pixel-walk/${cat}-reaction-${i}.png`} alt="" draggable={false} />)}
+              </span>
             </span>
             {phase === "reacting" && <span className="pixel-arrival" aria-hidden="true"><i /><i /><i /><i /></span>}
           </button>

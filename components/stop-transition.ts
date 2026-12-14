@@ -1,10 +1,13 @@
 // One continuous shot between the map and a stop's card:
-// the landmark lifts off the map, flies into the card's corner, and the card
-// unfolds around it like a folded note. Closing plays the same shot backwards.
+// a copy of the landmark peels up off the map (the cat stays with the real one),
+// floats into the card's corner, and the card unfolds around it like a folded note.
+// Closing plays the same shot backwards and the copy settles back onto the landmark.
 
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const mapSticker = () => document.querySelector<HTMLImageElement>('.pixel-landmark[data-state="current"] img');
+const mapSticker = () => document.querySelector<HTMLImageElement>('.pixel-landmark[data-state="current"] .lm-base');
+// The copy is the whole sticker, as the card shows it (on the map, some of its parts may be off doing things).
+const stickerSrc = (img: HTMLImageElement) => img.dataset.card || img.currentSrc || img.src;
 const cardSticker = (card: HTMLElement) => card.querySelector<HTMLImageElement>(".journey-dialog-sticker");
 const settle = (a: Animation) => a.finished.then(() => true, () => false);
 
@@ -92,15 +95,14 @@ export function openCard(card: HTMLElement, delay = 240) {
   shot.timer = window.setTimeout(async () => {
     const from = home.getBoundingClientRect();
     const to = pictureRect(sticker);
-    const flyer = shot.flyer = makeFlyer(home.currentSrc || home.src, to);
-    home.style.visibility = "hidden";
+    const flyer = shot.flyer = makeFlyer(stickerSrc(home), to);
     const peak = between(from, to, .55);
     const flight = flyer.animate([
       { transform: over(to, from), filter: SHADOW_DOWN, easing: "cubic-bezier(.4,0,.3,1)" },
       { transform: over(to, from, 26, 1.08, -2), filter: SHADOW_UP, offset: .22, easing: "cubic-bezier(.45,0,.25,1)" },
       { transform: over(to, peak, 46, 1.14, -4), filter: SHADOW_UP, offset: .58, easing: "cubic-bezier(.3,0,.2,1)" },
       { transform: over(to, to, 0, 1, 0), filter: "drop-shadow(0 1px 1px rgba(89,71,46,.2))" },
-    ], { duration: 820, fill: "both" });
+    ], { duration: 1250, fill: "both" });
     shot.anims.push(flight);
     if (!(await settle(flight)) || !live()) return;
 
@@ -142,12 +144,10 @@ export async function closeCard(card: HTMLElement) {
   }
   card.dataset.phase = "fold";
   const sticker = cardSticker(card), home = mapSticker();
-  const restore = () => { if (home) home.style.visibility = ""; };
   if (reduced() || !sticker || !home || card.scrollTop > 4) {
     const fade = card.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: reduced() ? "none" : "translateY(14px) scale(.98)" }],
       { duration: reduced() ? 140 : 320, easing: "cubic-bezier(.5,0,.75,0)", fill: "forwards" });
     await settle(fade);
-    restore();
     return;
   }
   const shot: Shot = { anims: [] };
@@ -175,10 +175,9 @@ export async function closeCard(card: HTMLElement) {
     { transform: over(to, peak, 46, 1.14, -4), filter: SHADOW_UP, offset: .42, easing: "cubic-bezier(.45,0,.3,1)" },
     { transform: over(to, target, 18, 1.05, -1), filter: SHADOW_UP, offset: .8, easing: "cubic-bezier(.3,0,.3,1)" },
     { transform: over(to, target), filter: SHADOW_DOWN },
-  ], { duration: 660, delay: 50, fill: "forwards" });
+  ], { duration: 1000, delay: 50, fill: "forwards" });
   shot.anims.push(flight);
   await settle(flight);
-  restore();
   flyer.remove();
   if (shots.get(card) === shot) shots.delete(card);
 }

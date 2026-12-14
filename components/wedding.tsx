@@ -11,6 +11,7 @@ import "./journey.css";
 import "./game.css";
 import Link from "next/link";
 import { StageGame } from "./stage-game";
+import { closeCard, openCard } from "./stop-transition";
 
 const stops = [
   { key:"ann-arbor", title:"Ann Arbor", zh:"安娜堡", story:"Where we met and got together.", storyZh:"我们相遇、走到一起的地方。", x:11, y:67.5 },
@@ -39,6 +40,7 @@ export default function Wedding({ config, invitation, token, demo = false, inval
   const [step, setStep] = useState(0);
   const [popup, setPopup] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
+  const closing = useRef(false);
   // A personal link already knows who the guest is, so their name starts filled in.
   const personal = Boolean(token && invitation);
   // Personal links always use the name the couple gave the invitation.
@@ -85,9 +87,21 @@ export default function Wedding({ config, invitation, token, demo = false, inval
 
   useEffect(() => {
     if (!popup || !dialog.current) return;
-    if (!dialog.current.open) dialog.current.showModal();
-    dialog.current.querySelector<HTMLElement>("h2")?.focus();
+    if (!dialog.current.open) {
+      dialog.current.showModal();
+      openCard(dialog.current);
+    }
+    dialog.current.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
   }, [popup, step]);
+
+  // The card folds back into its landmark before the map moves on.
+  async function foldCard() {
+    if (closing.current) return false;
+    closing.current = true;
+    try { if (dialog.current?.open) await closeCard(dialog.current); }
+    finally { closing.current = false; }
+    return true;
+  }
 
   function go(next: number) {
     setPage(next);
@@ -99,7 +113,7 @@ export default function Wedding({ config, invitation, token, demo = false, inval
     if (pending) return;
     setError("");
     if (popup) {
-      setPopup(false);
+      void foldCard().then((done) => { if (done) setPopup(false); });
       return;
     }
     if (page === 3) { go(2); return; }
@@ -114,8 +128,11 @@ export default function Wedding({ config, invitation, token, demo = false, inval
       return;
     }
     setError("");
-    if (step < stops.length - 1) { setStep(step + 1); setPopup(false); return; }
-    if (!canSubmit) { finishRun(); return; }
+    if (step < stops.length - 1) {
+      if (await foldCard()) { setStep(step + 1); setPopup(false); }
+      return;
+    }
+    if (!canSubmit) { if (await foldCard()) finishRun(); return; }
     if (pending) return;
     setPending(true); setError("");
     try {
@@ -126,6 +143,7 @@ export default function Wedding({ config, invitation, token, demo = false, inval
         if (!response.ok) throw new Error(data.error);
         if (data.invite) setRevision(data.invite.revision);
       }
+      await foldCard();
       finishRun();
     } catch (e) { setError(replyError(e instanceof Error ? e.message : "", zh)); }
     finally { setPending(false); }
@@ -155,10 +173,10 @@ export default function Wedding({ config, invitation, token, demo = false, inval
       </button>)}</div>
     </section>}
     {page === 2 && <section className="journey-map">
-      <StageGame key={step} paused={popup} stage={step} zh={zh}
+      <StageGame paused={popup} stage={step} zh={zh}
         stops={stops.map((place) => ({ key: place.key, title: t(place.title, place.zh), x: place.x, y: place.y }))}
         catImg={side==="bride"?"/journey-toothless-walk.webp":"/journey-coltball-walk.webp"} onArrive={arrived} />
-      {popup && <dialog ref={dialog} onCancel={(event) => { event.preventDefault(); previous(); }} className="journey-dialog" aria-labelledby="stop-title"><form onSubmit={continueTrip}>
+      {popup && <dialog ref={dialog} onCancel={(event) => { event.preventDefault(); if (event.target === event.currentTarget) previous(); }} className="journey-dialog" aria-labelledby="stop-title"><form onSubmit={continueTrip}>
         <img className="journey-dialog-sticker" src={`/waypoint-${stop.key}.webp`} alt="" />
         <h2 id="stop-title" tabIndex={-1}>{t(stop.title,stop.zh)}</h2><p>{t(stop.story,stop.storyZh)}</p>
         {step === 0 && <>

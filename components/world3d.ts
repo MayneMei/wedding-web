@@ -305,7 +305,7 @@ export function createWorld(canvas: HTMLCanvasElement, setup: WorldSetup) {
   dots.forEach((dot, i) => {
     const big = dot.seg === setup.stage ? 1.35 : 1;
     trail.setMatrixAt(i, m4.compose(new THREE.Vector3(dot.x, .05, dot.z), q, new THREE.Vector3(big, big, big)));
-    trail.setColorAt(i, new THREE.Color(dot.seg < setup.stage ? "#7d7f52" : dot.seg === setup.stage ? "#9b3358" : "#c4c29a"));
+    trail.setColorAt(i, new THREE.Color(dot.seg < setup.stage ? "#7d7f52" : dot.seg === setup.stage ? "#cd235a" : "#c6cdae"));
   });
   scene.add(trail);
 
@@ -319,7 +319,7 @@ export function createWorld(canvas: HTMLCanvasElement, setup: WorldSetup) {
     if (stop.key === "hollywood") swayers.push({ sprite: sticker, phase: 0, amount: .035 });
     const shade = blob(6);
     shade.position.set(p.x, .04, p.z - 2.2);
-    const color = i < setup.stage ? "#5e6038" : i === setup.stage ? "#9b3358" : "#9b9c6c";
+    const color = i < setup.stage ? "#5e6038" : i === setup.stage ? "#cd235a" : "#9aa77d";
     const pin = outlined(new THREE.CylinderGeometry(1.15, 1.25, .5, 28), toon(color), 1.12);
     pin.position.set(p.x, .25, p.z);
     scene.add(sticker, shade, pin);
@@ -342,7 +342,7 @@ export function createWorld(canvas: HTMLCanvasElement, setup: WorldSetup) {
   const keepClear = [setup.start, setup.item, setup.bonus, setup.goal, ...setup.hearts, ...setup.powers.map((p) => p.pos), ...setup.hazards.map((h) => h.pos)];
   const avoid = [...dots, ...keepClear, ...setup.stops.map((s) => toWorld(s)), ...setup.stops.map((s) => { const p = toWorld(s); return { x: p.x, z: p.z - 4 }; }),
     ...pigeonHomes];
-  const greens = ["#9b9c6c", "#8a9061", "#b4b47c", "#a2a571"];
+  const greens = ["#a5b189", "#94a27a", "#b1bc96", "#9dab83"];
   const trunkMat = toon("#8a5a3c");
   const canopies: THREE.Object3D[] = [];
   let scenicPalms = 0;
@@ -408,7 +408,7 @@ export function createWorld(canvas: HTMLCanvasElement, setup: WorldSetup) {
 
   // ---------- Collectibles ----------
   const heartGeo = heartGeometry();
-  const heartMat = toon("#c2416b", { emissive: "#4a0f22", emissiveIntensity: .25 });
+  const heartMat = toon("#e0386c", { emissive: "#4a0f22", emissiveIntensity: .25 });
   const hearts = setup.hearts.map((pos) => {
     const g = new THREE.Group();
     const h = outlined(heartGeo, heartMat, 1.12);
@@ -451,13 +451,13 @@ export function createWorld(canvas: HTMLCanvasElement, setup: WorldSetup) {
   const flag = new THREE.Group();
   const pole = outlined(new THREE.CylinderGeometry(.13, .13, 6, 8), toon("#5b4a3b"), 1.25);
   pole.position.y = 3;
-  const cloth = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 1.8, 8, 1), toon("#9b3358", { side: THREE.DoubleSide }));
+  const cloth = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 1.8, 8, 1), toon("#cd235a", { side: THREE.DoubleSide }));
   cloth.castShadow = true;
   const clothPivot = new THREE.Group();
   cloth.position.x = 1.4;
   clothPivot.add(cloth);
   clothPivot.position.y = 5.1;
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(2.6, .14, 8, 48), toon("#9b3358"));
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(2.6, .14, 8, 48), toon("#cd235a"));
   ring.rotation.x = -Math.PI / 2;
   ring.position.y = .1;
   flag.add(pole, clothPivot, ring);
@@ -481,7 +481,7 @@ export function createWorld(canvas: HTMLCanvasElement, setup: WorldSetup) {
     ctx.beginPath(); ctx.roundRect(0, 0, c.width, c.height, 8); ctx.fill();
     ctx.fillStyle = "#f3ede4";
     ctx.beginPath(); ctx.roundRect(3, 3, c.width - 6, c.height - 6, 5); ctx.fill();
-    ctx.fillStyle = hp / max > .5 ? "#8d9a5a" : hp / max > .25 ? "#f9c95c" : "#c2416b";
+    ctx.fillStyle = hp / max > .5 ? "#8d9a5a" : hp / max > .25 ? "#f9c95c" : "#e0386c";
     if (hp > 0) { ctx.beginPath(); ctx.roundRect(3, 3, (c.width - 6) * hp / max, c.height - 6, 5); ctx.fill(); }
     texture.needsUpdate = true;
   }
@@ -540,7 +540,7 @@ export function createWorld(canvas: HTMLCanvasElement, setup: WorldSetup) {
     swipe.add(claw);
   });
   const swipeEdge = new THREE.Mesh(new THREE.RingGeometry(1.9, 4.5, 24, 1, -1.05, 2.1),
-    new THREE.MeshBasicMaterial({ color: "#9b3358", transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
+    new THREE.MeshBasicMaterial({ color: "#cd235a", transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
   swipeEdge.rotation.x = -Math.PI / 2;
   swipeEdge.position.y = -.05;
   swipe.add(swipeEdge);

@@ -339,6 +339,88 @@ def cat_art():
                 img.save(SRC / "pixel-walk" / f"{cat}-art-{kind}-{i}.webp", quality=90, method=6, exact=True)
 
 
+INV = ROOT / "public" / "pixel-walk"
+
+
+def invitation():
+    """The invitation card the cat flies into at the end: the card squared up, and each painted cat
+    (with the little marks drawn beside it) cut out so they can move. The base keeps the cats, so a
+    layer that moves a little never uncovers a hole."""
+    src = np.array(Image.open(SRC / "invitation-backdrop.webp").convert("RGB")).astype(np.float32)
+    # The card's corners in the photo (it lies about 2 degrees off square, on a shadow).
+    quad = np.float32([[57.2, 46.5], [1075.2, 81.9], [1051.2, 791.2], [32.5, 756.2]])
+    w, h = 1020, 712
+    M = cv2.getPerspectiveTransform(quad, np.float32([[0, 0], [w, 0], [w, h], [0, h]]))
+    a = cv2.warpPerspective(src, M, (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+    hv = hsv(a)
+    H, S, V = hv[..., 0], hv[..., 1], hv[..., 2]
+    paper = (S < 30) & (V > 215)
+    yellow = (H >= 15) & (H <= 32) & (S > 110) & (V > 170)
+    red = ((H < 8) | (H > 170)) & (S > 120)
+    pt = lambda x, y: cv2.perspectiveTransform(np.float32([[[x, y]]]), M)[0, 0]
+
+    def onto(box):
+        """A box in the photo, as a box on the squared-up card."""
+        c = np.array([pt(x, y) for x in box[::2] for y in box[1::2]])
+        return [int(c[:, 0].min()), int(c[:, 1].min()), int(np.ceil(c[:, 0].max())), int(np.ceil(c[:, 1].max()))]
+
+    def cut(seeds, box, drop=None):
+        x0, y0, x1, y1 = onto(box)
+        m = np.zeros(paper.shape, bool)
+        m[y0:y1, x0:x1] = (~paper & ~yellow & ~red)[y0:y1, x0:x1]
+        if drop is not None:
+            m &= ~drop
+        m = ndimage.binary_opening(m, iterations=1)
+        lab, _ = ndimage.label(m)
+        keep = np.zeros_like(m)
+        for sx, sy in seeds:
+            x, y = np.round(pt(sx, sy)).astype(int)
+            keep |= (lab == lab[y, x]) & (lab[y, x] > 0)
+        keep = ndimage.binary_fill_holes(ndimage.binary_closing(keep, iterations=3))
+        return ndimage.gaussian_filter(keep.astype(np.float32), .8)
+
+    yy, xx = np.mgrid[0:h, 0:w]
+    # The bride's dress strokes just right of the tabby's head are not cat.
+    dx, dy = pt(362, 642)
+    ex, _ = pt(395, 700)
+    tabby = cut([(250, 690), (330, 680)], (105, 570, 420, 770), drop=((xx > dx) & (yy < dy)) | (xx > ex))
+    black = cut([(800, 700)], (640, 580, 990, 770))
+
+    def marks(kind, box):
+        x0, y0, x1, y1 = onto(box)
+        m = np.zeros(paper.shape, bool)
+        m[y0:y1, x0:x1] = kind[y0:y1, x0:x1]
+        m = ndimage.binary_closing(m, iterations=2)
+        return m
+
+    dashes = marks(yellow, (130, 560, 205, 620))
+    alarm = marks(red, (645, 605, 720, 685))
+    out = np.dstack([a, np.full((h, w), 255, np.float32)])
+    # Lift the marks off the base (they're drawn on plain paper) so they can pop in.
+    base = out.copy()
+    for m in (dashes, alarm):
+        grow = ndimage.binary_dilation(m, iterations=3)
+        base = inpaint(base, grow, 5)
+
+    def piece(alpha, name):
+        ys, xs = np.where(alpha > .02)
+        box = (max(xs.min() - 2, 0), max(ys.min() - 2, 0), min(xs.max() + 3, w), min(ys.max() + 3, h))
+        x0, y0, x1, y1 = box
+        arr = np.dstack([a, alpha * 255])[y0:y1, x0:x1]
+        save_to(arr, INV / f"invite-{name}.webp")
+        print(name, "box", [round(v, 4) for v in (x0 / w, y0 / h, (x1 - x0) / w, (y1 - y0) / h)])
+
+    piece(tabby, "coalball")
+    piece(black, "toothless")
+    piece(ndimage.gaussian_filter(dashes.astype(np.float32), .7), "marks-coalball")
+    piece(ndimage.gaussian_filter(alarm.astype(np.float32), .7), "marks-toothless")
+    save_to(base, INV / "invite-card.webp", 84)
+
+
+def save_to(arr, path, quality=88):
+    Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "RGBA").save(path, quality=quality, method=6, exact=True)
+
+
 if __name__ == "__main__":
     croissant()
     maki()
@@ -347,4 +429,5 @@ if __name__ == "__main__":
     hollywood()
     bay()
     cat_art()
+    invitation()
     print("wrote", sorted(p.name for p in OUT.iterdir()))

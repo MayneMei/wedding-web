@@ -260,3 +260,46 @@
 .journey-dialog .journey-dialog-actions .journey-button:active { transform:scale(.98); }
 
 .journey-root .pixel-landmark:disabled,.journey-root .pixel-cat:disabled { opacity:1; filter:none; }
+
+/* The finale after sending the RSVP (components/send-off.ts): one fixed layer over the page. */
+.pixel-walk[data-sendoff] .pixel-cat-body img,.pixel-walk[data-sendoff] .pixel-cat-ground,.pixel-walk[data-sendoff] .pixel-hint { visibility:hidden !important; }
+.sendoff { position:fixed; inset:0; z-index:1000; overflow:hidden; pointer-events:auto; perspective:1300px; contain:strict; }
+.sendoff > * { position:absolute; left:0; top:0; }
+.so-sky { inset:0; opacity:0; background:
+  radial-gradient(#3d47352b 1.1px, transparent 1.6px) 0 0/22px 22px,
+  radial-gradient(120% 80% at 50% 40%, #fffdf7 0%, #fefaf2 55%, #f6ead9 100%); }
+.so-card { transform-style:preserve-3d; transform:rotate(-2deg); box-shadow:0 2px 3px #3d473522, 0 22px 46px -8px #3d473547; border-radius:3px; will-change:transform; }
+.so-card img { position:absolute; display:block; user-select:none; pointer-events:none; }
+.so-card-base { inset:0; width:100%; height:100%; border-radius:3px; }
+.so-piece { transform-origin:50% 100%; will-change:transform; }
+.so-piece[data-piece^=marks] { opacity:0; transform-origin:100% 90%; }
+.so-caption { margin:0; left:50%; translate:none; transform:translate(-50%,0); opacity:0; white-space:nowrap; color:var(--pink,#cd235a);
+  font:400 clamp(30px,7vw,46px)/1 "Wedding Script", Georgia, serif; }
+.so-caption[data-zh] { font:600 clamp(20px,5vw,28px)/1.2 "Kaiti SC","STKaiti","KaiTi","Songti SC","Noto Serif SC",serif; letter-spacing:.08em; }
+.so-craft, .so-cat, .so-slot { width:0; height:0; will-change:transform,opacity; }
+.so-slot { position:absolute; left:0; top:0; }
+.so-craft { opacity:0; }
+.so-wing { position:absolute; filter:drop-shadow(0 5px 3px #3d473530); }
+.so-wing svg { display:block; width:100%; height:100%; overflow:visible; }
+.so-cat { position:absolute; left:0; top:0; }
+.so-cat img { position:absolute; display:block; transform-origin:50% 100%; filter:drop-shadow(0 4px 3px #3d47352e); user-select:none; }
+.so-spark { width:7px; height:7px; margin:-3.5px 0 0 -3.5px; border-radius:50%; background:#fff5c9; box-shadow:0 0 6px 2px #ffe58a, 0 0 0 1px #f2b63266; opacity:0; }
+.so-dust { width:6px; height:6px; margin:-3px 0 0 -3px; border-radius:50%; opacity:0; }
+.so-veil { inset:0; background:#fefaf2; opacity:0; }
+
+/* The cat leaps out of the invitation onto the last page; the other cat starts, then the words come up. */
+.journey-end[data-arrive] .journey-end-cats img[data-mine] { transform-origin:50% 100%; animation:end-cat-land 1s cubic-bezier(.3,.2,.35,1) both; }
+.journey-end[data-arrive] .journey-end-cats img:not([data-mine]) { transform-origin:50% 100%; animation:end-cat-start .6s .82s ease-out both; }
+.journey-end[data-arrive] > :not(.journey-end-cats) { animation:end-rise .7s .95s cubic-bezier(.2,.7,.3,1) both; }
+@keyframes end-cat-land {
+  0% { transform:translateY(-52vh) scale(2.3) rotate(-10deg); opacity:0; }
+  12% { opacity:1; }
+  62% { transform:translateY(0) scale(1.08,.84) rotate(0deg); }
+  78% { transform:translateY(-5%) scale(.96,1.06); }
+  100% { transform:none; opacity:1; }
+}
+@keyframes end-cat-start { 0%,100% { transform:none; } 35% { transform:translateY(-9%) scale(.97,1.05); } 65% { transform:translateY(0) scale(1.04,.95); } }
+@keyframes end-rise { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
+@media (prefers-reduced-motion: reduce) {
+  .journey-end[data-arrive] .journey-end-cats img, .journey-end[data-arrive] > * { animation:none !important; }
+}

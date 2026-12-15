@@ -12,6 +12,7 @@ import "./game.css";
 import Link from "next/link";
 import { StageGame } from "./stage-game";
 import { closeCard, openCard } from "./stop-transition";
+import { sendOff, warmSendOff } from "./send-off";
 
 const stops = [
   { key:"ann-arbor", title:"Ann Arbor", zh:"安娜堡", story:"Where we met and got together.", storyZh:"我们相遇、走到一起的地方。", x:11, y:67.5 },
@@ -23,8 +24,8 @@ const stops = [
 ] as const;
 
 
-function CatArt({ black, face = false }: { black: boolean; face?: boolean }) {
-  return <img className="journey-cat-art" alt="" draggable={false}
+function CatArt({ black, mine }: { black: boolean; face?: boolean; mine?: boolean }) {
+  return <img className="journey-cat-art" alt="" draggable={false} data-mine={mine || undefined}
     src={`/pixel-walk/${black ? "toothless" : "coalball"}.png`} />;
 }
 const demoGuests = [{ name: "Alex", status: "pending", dietary: "" }] as const;
@@ -54,6 +55,9 @@ export default function Wedding({ config, invitation, token, demo = false, inval
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [revision, setRevision] = useState(invitation?.revision ?? 0);
+  // Set when the guest got to the last page by sending their RSVP: the cat lands there from the invitation.
+  const [landed, setLanded] = useState(false);
+  const lift = useRef<(() => void) | null>(null);
   const names = invitation?.guests ?? demoGuests;
   // The first guest is whoever is filling this in: show the name they gave (from their link, or typed).
   // The day before the wedding, for the "arrive a day early" tip.
@@ -83,7 +87,10 @@ export default function Wedding({ config, invitation, token, demo = false, inval
 
   useEffect(() => {
     document.querySelector<HTMLElement>(".journey-root h1")?.focus({ preventScroll: true });
+    // The finale's layer comes away once the last page is there underneath it.
+    if (page === 3 && lift.current) { const off = lift.current; lift.current = null; requestAnimationFrame(off); }
   }, [page]);
+  useEffect(() => () => lift.current?.(), []);
 
   useEffect(() => {
     if (!popup || !dialog.current) return;
@@ -91,6 +98,7 @@ export default function Wedding({ config, invitation, token, demo = false, inval
       dialog.current.showModal();
       openCard(dialog.current);
     }
+    if (step === stops.length - 1 && canSubmit) warmSendOff(side === "bride" ? "toothless" : "coalball");
     dialog.current.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
   }, [popup, step]);
 
@@ -144,6 +152,8 @@ export default function Wedding({ config, invitation, token, demo = false, inval
         if (data.invite) setRevision(data.invite.revision);
       }
       await foldCard();
+      lift.current = await sendOff({ cat: side === "bride" ? "toothless" : "coalball", zh, caption: t("Your RSVP is on its way!", "回复已送达！") });
+      setLanded(true);
       finishRun();
     } catch (e) { setError(replyError(e instanceof Error ? e.message : "", zh)); }
     finally { setPending(false); }
@@ -227,8 +237,8 @@ export default function Wedding({ config, invitation, token, demo = false, inval
         </div>
       </form></dialog>}
     </section>}
-    {page === 3 && <section className="journey-end">
-      <div className="journey-end-cats"><CatArt black/><CatArt black={false}/></div><h1 tabIndex={-1}>{attends ? t("See you in April!","四月见！") : t("Thank you!","谢谢你！")}</h1>
+    {page === 3 && <section className="journey-end" data-arrive={landed || undefined} onAnimationEnd={(e) => { if (e.target === e.currentTarget.lastElementChild) setLanded(false); }}>
+      <div className="journey-end-cats"><CatArt black mine={side === "bride"}/><CatArt black={false} mine={side === "groom"}/></div><h1 tabIndex={-1}>{attends ? t("See you in April!","四月见！") : t("Thank you!","谢谢你！")}</h1>
       <p>{t("Thank you for walking through our story with us.","谢谢你陪我们走过这段旅程。")}<br/>{attends ? t("We can’t wait to celebrate with you.","等不及和你一起庆祝啦。") : t("Sending love from Maggie & Mayne.","Maggie 和 Mayne 送上祝福。")}</p>
       <p role="status">{demo?t("This was a sample invitation. Nothing was sent.","这是示例邀请，没有发送任何内容。"):closed?t("RSVP is closed.","RSVP 已截止。"):token?t("Your RSVP has been saved.","你的 RSVP 已保存。"):t("Use your personal invitation link to send your RSVP.","请用专属邀请链接提交 RSVP。")}</p>
       <div className="game-end-actions">

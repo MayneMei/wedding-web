@@ -9,6 +9,8 @@ import { HeadshotUpload } from "./headshot-upload";
 import { WelcomeHero } from "./welcome-hero";
 import "./journey.css";
 import "./game.css";
+import { WeddingFund } from "./wedding-fund";
+import "./wedding-fund.css";
 import Link from "next/link";
 import { StageGame } from "./stage-game";
 import { closeCard, openCard } from "./stop-transition";
@@ -40,6 +42,7 @@ export default function Wedding({ config, invitation, token, demo = false, inval
   const [side, setSide] = useState<"bride"|"groom">(invitation?.journey?.side ?? "bride");
   const [step, setStep] = useState(0);
   const [popup, setPopup] = useState(false);
+  const [fundOpen, setFundOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const closing = useRef(false);
   // A personal link already knows who the guest is, so their name starts filled in.
@@ -79,7 +82,7 @@ export default function Wedding({ config, invitation, token, demo = false, inval
     setPopup(true);
   }
   useEffect(() => {
-    const reset = () => { setPage(0); setPopup(false); };
+    const reset = () => { setPage(0); setPopup(false); setFundOpen(false); };
     if (window.location.hash) window.history.replaceState(null, "", window.location.pathname);
     window.addEventListener("popstate", reset);
     return () => window.removeEventListener("popstate", reset);
@@ -99,8 +102,9 @@ export default function Wedding({ config, invitation, token, demo = false, inval
       openCard(dialog.current);
     }
     if (step === stops.length - 1 && canSubmit) warmSendOff(side === "bride" ? "toothless" : "coalball");
+    dialog.current.scrollTop = 0;
     dialog.current.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
-  }, [popup, step]);
+  }, [popup, step, fundOpen]);
 
   // The card folds back into its landmark before the map moves on.
   async function foldCard() {
@@ -120,6 +124,7 @@ export default function Wedding({ config, invitation, token, demo = false, inval
   function previous() {
     if (pending) return;
     setError("");
+    if (fundOpen) { setFundOpen(false); return; }
     if (popup) {
       void foldCard().then((done) => { if (done) setPopup(false); });
       return;
@@ -186,7 +191,10 @@ export default function Wedding({ config, invitation, token, demo = false, inval
       <StageGame paused={popup} stage={step} zh={zh}
         stops={stops.map((place) => ({ key: place.key, title: t(place.title, place.zh), x: place.x, y: place.y }))}
         catImg={side==="bride"?"/journey-toothless-walk.webp":"/journey-coltball-walk.webp"} onArrive={arrived} />
-      {popup && <dialog ref={dialog} onCancel={(event) => { event.preventDefault(); if (event.target === event.currentTarget) previous(); }} className="journey-dialog" aria-labelledby="stop-title"><form onSubmit={continueTrip}>
+      {popup && <dialog ref={dialog} onCancel={(event) => { event.preventDefault(); if (event.target === event.currentTarget) previous(); }} className="journey-dialog" aria-labelledby="stop-title">
+        {step === 4 && fundOpen
+          ? <WeddingFund zh={zh} note={note} onNote={setNote} onReturn={previous} />
+          : <form onSubmit={continueTrip}>
         <img className="journey-dialog-sticker" src={`/waypoint-${stop.key}.webp`} alt="" />
         <h2 id="stop-title" tabIndex={-1}>{t(stop.title,stop.zh)}</h2><p>{t(stop.story,stop.storyZh)}</p>
         {step === 0 && <>
@@ -234,9 +242,18 @@ export default function Wedding({ config, invitation, token, demo = false, inval
           <label>{t("A note for Maggie & Mayne (optional)","想对 Maggie 和 Mayne 说的话（选填）")}<textarea maxLength={800} value={note} onChange={e=>setNote(e.target.value)}/></label>
         </>}
         {step === 4 && <>
-          <p className="journey-tip">{t("Celebrating with you is the best gift. If you’d like to give something too, our registry is here.", "能和你一起庆祝，就是最好的礼物。如果还想送点什么，可以看看我们的礼物清单。")}</p>
+          <p className="journey-tip">{t("Celebrating with you is the best gift. If you’d like to give something too, our wedding fund and gift registry are here.", "能和你一起庆祝，就是最好的礼物。如果还想送点什么，可以看看我们的新婚基金和礼物清单。")}</p>
           <a className="journey-button game-secondary journey-registry" href="/registry" target="_blank" rel="noreferrer">{t("Open the gift registry", "打开礼物清单")} <span aria-hidden="true">↗</span></a>
         </>}
+        {step === 4 && <button type="button" className="fund-link" onClick={() => setFundOpen(true)}>
+          <svg width="29" height="22" viewBox="0 0 29 22" fill="none" aria-hidden="true">
+            <rect x="1" y="2" width="27" height="19" rx="3" fill="#f3e0d2" stroke="currentColor"/>
+            <path d="M2 4L14.5 14 27 4" stroke="currentColor"/>
+            <path d="M14.5 17C2 9 12 5 14.5 10 17 5 27 9 14.5 17" fill="var(--pink)"/>
+          </svg>
+          {t("Our Wedding Fund", "我们的新婚基金")}<span aria-hidden="true">›</span>
+        </button>}
+
         {step === 5 && <dl className="journey-review">
           <div><dt>{t("Name & contact", "姓名与联系方式")}</dt><dd>{[name, contact].filter(Boolean).join(" · ")}</dd></div>
           <div><dt>{t("Attendance", "出席")}</dt><dd>{names.map((guest,i)=> <span key={i}>{guestName(i)} — {guests[i].status==="yes"?t("Attending","出席"):t("Unable to attend","无法出席")}</span>)}{attends && companion.status === "yes" && <span>{companion.name}</span>}</dd></div>
@@ -248,7 +265,7 @@ export default function Wedding({ config, invitation, token, demo = false, inval
           <button type="button" className="journey-back" disabled={pending} onClick={previous}>{t("Back", "返回")}</button>
           <button className="journey-button" disabled={pending}>{pending?t("Saving…","保存中…"):step===stops.length-1&&canSubmit?t("Finish & RSVP","完成并提交 RSVP"):t("Continue","继续")}</button>
         </div>
-      </form></dialog>}
+      </form>}</dialog>}
     </section>}
     {page === 3 && <section className="journey-end" data-arrive={landed || undefined} onAnimationEnd={(e) => { if (e.target === e.currentTarget.lastElementChild) setLanded(false); }}>
       <div className="journey-end-cats"><CatArt black mine={side === "bride"}/><CatArt black={false} mine={side === "groom"}/></div><h1 tabIndex={-1}>{attends ? t("See you in April!","四月见！") : t("Thank you!","谢谢你！")}</h1>

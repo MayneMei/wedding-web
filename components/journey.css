@@ -662,5 +662,15 @@
 .welcome-note .welcome-kicker, .welcome-venue { color: var(--green); }
 .welcome-swash path { stroke: var(--olive); }
 .journey-characters .journey-cat-art,.journey-end-cats .journey-cat-art { image-rendering:pixelated; }
-.journey-dialog .journey-note { margin: -2px 0 10px !important; padding: 8px 12px; border-left: 3px solid #e7b9a2; border-radius: 4px 10px 10px 4px; background: #fbefe6; font-size: 14px; line-height: 1.45; }
+/* A form card in sections: a small heading over each, a hairline between them, hints in small type. */
+.journey-dialog .journey-group { clear: both; margin: 16px 0 0; padding: 14px 0 0; border: 0; border-top: 1px dashed #e3cdbd; min-width: 0; }
+.journey-dialog .journey-group:first-of-type { margin-top: 8px; padding-top: 0; border-top: 0; }
+.journey-dialog .journey-group legend { float: left; width: 100%; padding: 0; margin: 0 0 2px; color: var(--terracotta, #b8613e); font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.journey-dialog .journey-group legend + * { clear: both; }
+.journey-dialog .journey-group label { margin: 10px 0; }
+.journey-dialog .journey-hint { margin: -4px 0 10px !important; font-size: 13.5px; line-height: 1.45; color: #6d5d4f; }
+.journey-dialog .journey-group legend + .journey-hint { margin: 6px 0 4px !important; font-weight: 600; color: inherit; font-size: inherit; }
+.journey-dialog .journey-facts { margin: 8px 0 4px; padding: 0; list-style: none; font-size: 14px; line-height: 1.45; }
+.journey-dialog .journey-facts li { position: relative; padding-left: 16px; margin: 4px 0; }
+.journey-dialog .journey-facts li::before { content: ""; position: absolute; left: 3px; top: .6em; width: 5px; height: 5px; border-radius: 50%; background: var(--pink, #cd235a); opacity: .7; }
 .journey-dialog .journey-registry { display: inline-flex; gap: 6px; margin-top: 14px; text-decoration: none; }

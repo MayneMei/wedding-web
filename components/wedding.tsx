@@ -195,20 +195,29 @@ export default function Wedding({ config, invitation, token, demo = false, inval
           <label>{t("Email", "邮箱")}<input autoFocus={personal} required type="email" maxLength={150} autoComplete="email" inputMode="email" value={contact} onChange={e=>setContact(e.target.value)}/></label>
         </>}
         {step === 1 && <>
-          {names.map((guest,i)=><label key={i}>{guestName(i)} · {t("Will you attend?", "是否出席？")}<select required value={guests[i].status === "pending" ? "" : guests[i].status} onChange={e=>setGuests(guests.map((g,j)=>j===i?{...g,status:e.target.value as "yes"|"no"}:g))}><option value="">{t("Please choose", "请选择")}</option><option value="yes">{t("Joyfully attending","会出席")}</option><option value="no">{t("Unable to attend","无法出席")}</option></select></label>)}
-          {attends && <><label>{t("Will you bring a plus-one?", "会带一位同行宾客（+1）吗？")}<select required value={companion.status==="pending"?"":companion.status} onChange={e=>setCompanion({...companion,status:e.target.value as "yes"|"no"})}><option value="">{t("Please choose","请选择")}</option><option value="yes">{t("Yes","会")}</option><option value="no">{t("No","不会")}</option></select></label>
-            <p className="journey-note">{t("Not sure yet? Choose Yes for now. We order the meals by headcount, so we can’t add a seat later, but we can always take one away.", "还没确定的话，可以先选“会”。我们是按人数订餐的，之后不能再加人，但可以减人。")}</p>
-            {companion.status==="yes"&&<label>{t("Plus-one name","同行宾客姓名")}<input required maxLength={100} value={companion.name} onChange={e=>setCompanion({...companion,name:e.target.value})}/></label>}</>}
-          {attends && <div className="journey-dietary">
-            <p>{t("Any dietary restrictions or allergies? (optional)", "有饮食限制或过敏吗？（选填）")}</p>
+          <fieldset className="journey-group">
+            <legend>{t("Your party", "出席")}</legend>
+            {names.map((guest,i)=><label key={i}>{guestName(i)} · {t("Will you attend?", "是否出席？")}<select required value={guests[i].status === "pending" ? "" : guests[i].status} onChange={e=>setGuests(guests.map((g,j)=>j===i?{...g,status:e.target.value as "yes"|"no"}:g))}><option value="">{t("Please choose", "请选择")}</option><option value="yes">{t("Joyfully attending","会出席")}</option><option value="no">{t("Unable to attend","无法出席")}</option></select></label>)}
+            {attends && <>
+              <label>{t("Will you bring a plus-one?", "会带一位同行宾客（+1）吗？")}<select required aria-describedby="plus-one-hint" value={companion.status==="pending"?"":companion.status} onChange={e=>setCompanion({...companion,status:e.target.value as "yes"|"no"})}><option value="">{t("Please choose","请选择")}</option><option value="yes">{t("Yes","会")}</option><option value="no">{t("No","不会")}</option></select></label>
+              <p className="journey-hint" id="plus-one-hint">{t("Not sure yet? Choose Yes for now. We order the meals by headcount, so we can’t add a seat later, but we can always take one away.", "还没确定的话，可以先选“会”。我们是按人数订餐的，之后不能再加人，但可以减人。")}</p>
+              {companion.status==="yes"&&<label>{t("Plus-one name","同行宾客姓名")}<input required maxLength={100} value={companion.name} onChange={e=>setCompanion({...companion,name:e.target.value})}/></label>}
+            </>}
+          </fieldset>
+          {attends && <fieldset className="journey-group">
+            <legend>{t("Meals", "饮食")}</legend>
+            <p className="journey-hint">{t("Any dietary restrictions or allergies? (optional)", "有饮食限制或过敏吗？（选填）")}</p>
             {guests.map((guest, i) => guest.status === "yes" && <label key={i}>{guestName(i)}<input maxLength={350} placeholder={t("e.g. vegetarian, nut allergy", "例如：素食、坚果过敏")} value={guest.dietary} onChange={e=>setGuests(guests.map((g,j)=>j===i?{...g,dietary:e.target.value}:g))}/></label>)}
             {companion.status === "yes" && <label>{companion.name || t("Your plus-one", "同行宾客")}<input maxLength={350} placeholder={t("e.g. vegetarian, nut allergy", "例如：素食、坚果过敏")} value={companion.dietary} onChange={e=>setCompanion({...companion,dietary:e.target.value})}/></label>}
-          </div>}
-          {attends && <>
-            <p className="journey-tip">{t(`Coming from out of town? We recommend arriving at least a day early, by ${dayBefore}.`, `从外地过来吗？建议至少提前一天到，也就是 ${dayBefore} 之前。`)}</p>
-            <label>{t("Where are you traveling from?", "你从哪里过来？")}<input maxLength={120} autoComplete="address-level2" placeholder={t("e.g. Ann Arbor, MI or Shanghai", "例如：安娜堡、上海")} value={travel.from} onChange={e=>setTravel({...travel,from:e.target.value})}/></label>
+          </fieldset>}
+          {attends && <fieldset className="journey-group">
+            <legend>{t("Getting there", "行程")}</legend>
+            <ul className="journey-facts">
+              <li>{t("Napa is about 1.5 hours from SFO and 2 hours from SJC.", "纳帕离旧金山机场（SFO）约 1.5 小时，离圣何塞机场（SJC）约 2 小时。")}</li>
+              <li>{t(`We recommend arriving at least a day early, by ${dayBefore}.`, `建议至少提前一天到，也就是 ${dayBefore} 之前。`)}</li>
+            </ul>
             <label>{t("When do you plan to arrive?", "你打算哪天到？")}<input type="date" value={travel.arrival} max={config.date || undefined} onChange={e=>setTravel({...travel,arrival:e.target.value})}/></label>
-          </>}
+          </fieldset>}
         </>}
         {step === 2 && <>
           <p className="headshot-intro">{t("A little surprise: we’re making a one-of-a-kind gift for every guest at the wedding. Upload a clear, front-facing photo of yourself so we can make yours.", "小惊喜：我们会在婚礼上为每位宾客准备一份专属礼物。上传一张你本人清晰的正脸照，我们就能为你定制。")}</p>
@@ -232,7 +241,7 @@ export default function Wedding({ config, invitation, token, demo = false, inval
           <div><dt>{t("Name & contact", "姓名与联系方式")}</dt><dd>{[name, contact].filter(Boolean).join(" · ")}</dd></div>
           <div><dt>{t("Attendance", "出席")}</dt><dd>{names.map((guest,i)=> <span key={i}>{guestName(i)} — {guests[i].status==="yes"?t("Attending","出席"):t("Unable to attend","无法出席")}</span>)}{attends && companion.status === "yes" && <span>{companion.name}</span>}</dd></div>
           {attends && song && <div><dt>{t("Afterparty song", "afterparty 歌曲")}</dt><dd>{song}</dd></div>}
-          {attends && (travel.from || travel.arrival) && <div><dt>{t("Travel", "行程")}</dt><dd>{[travel.from, travel.arrival && dateLabel(travel.arrival, zh)].filter(Boolean).join(" · ")}</dd></div>}
+          {attends && travel.arrival && <div><dt>{t("Arriving", "到达日期")}</dt><dd>{dateLabel(travel.arrival, zh)}</dd></div>}
         </dl>}
         {error && <p role="alert">{error}</p>}
         <div className="journey-dialog-actions">

@@ -1,43 +1,42 @@
 const partners = [
   ["Dear Community", "https://www.dearcommunity.org/", "Supporting local Asian communities and small businesses.", "支持本地亚裔社区和小商家。"],
-  ["Itty Bitty Orphan Kitty Rescue", "https://www.ibokrescue.org/", "Caring for abandoned and orphaned kittens.", "照顾被遗弃或失去妈妈的幼猫。"],
-  ["Bay Area Cats", "https://bayareacats.org/", "Improving the lives of local community cats.", "改善湾区社区猫的生活。"],
-  ["Next Door Solutions", "https://www.nextdoorsolutions.org/", "Supporting survivors of domestic violence in rebuilding safe and independent lives.", "帮助家暴幸存者重建安全、独立的生活。"],
+  ["Itty Bitty Orphan Kitty Rescue", "https://www.ibokrescue.org/", "Caring for abandoned and orphaned kittens.", "救助被遗弃、没有妈妈的小奶猫。"],
+  ["Bay Area Cats", "https://bayareacats.org/", "Improving the lives of local community cats.", "让湾区的社区流浪猫过得好一点。"],
+  ["Next Door Solutions", "https://www.nextdoorsolutions.org/", "Supporting survivors of domestic violence in rebuilding safe and independent lives.", "帮助家暴幸存者重新过上安全、独立的生活。"],
 ];
 
-// The wedding fund: in the journey it is the Los Angeles card itself (with the RSVP note), and the home page has it
-// in its own card there (`bare`: that card already has its heading).
-export function WeddingFund({ zh, note, onNote, bare = false }: { zh: boolean; note?: string; onNote?: (value: string) => void; bare?: boolean }) {
+// The wedding fund: in the journey it is the Los Angeles card itself (with the RSVP note), and /fund shows it on its own.
+export function WeddingFund({ zh, note, onNote }: { zh: boolean; note?: string; onNote?: (value: string) => void }) {
   const t = (en: string, cn: string) => zh ? cn : en;
-  return <section className="fund-letter" aria-labelledby={bare ? undefined : "fund-title"}>
-    {!bare && <header>
+  return <section className="fund-letter" aria-labelledby="fund-title">
+    <header>
       <div className="fund-cats" aria-hidden="true">
         <img src="/pixel-walk/toothless.png" alt="" />
         <svg width="21" height="18" viewBox="0 0 14 12" fill="currentColor"><path d="M2 0h4v2h2V0h4v2h2v4h-2v2h-2v2H8v2H6v-2H4V8H2V6H0V2h2Z"/></svg>
         <img src="/pixel-walk/coalball.png" alt="" />
       </div>
       <h3 id="fund-title">{t("Our Wedding Fund", "我们的新婚基金")}</h3>
-    </header>}
-    <p>{t("Celebrating this special day with our favorite people means the world to us. In lieu of traditional gifts, we’ve created a wedding fund to celebrate the beginning of our married life together.", "能和最亲爱的你们一起庆祝这一天，对我们来说意义非凡。我们准备了一份新婚基金，代替传统的实物礼物，迎接两个人的新生活。")}</p>
+    </header>
+    <p>{t("Getting to celebrate with our favorite people means the world to us. Instead of traditional gifts, we’ve set up a wedding fund for the start of our married life together.", "能和最爱的你们一起过这一天，对我们来说已经是最好的礼物。如果还想送点什么，就不用费心挑礼物了，我们准备了一份新婚基金，用来开启两个人的新生活。")}</p>
     <div className="fund-payment">
       <a className="fund-venmo-link" href="https://venmo.com/u/Enpei-Mei" target="_blank" rel="noopener noreferrer">{t("Open Venmo", "打开 Venmo")}</a>
       <div className="fund-venmo-handle">@Enpei-Mei</div>
       <details className="fund-qr">
-        <summary>{t("Show Venmo QR code", "查看 Venmo 收款二维码")}</summary>
+        <summary>{t("Show Venmo QR code", "显示 Venmo 二维码")}</summary>
         <img src="/wedding-venmo-qr.png" width={590} height={590} alt={t("Venmo QR code for Enpei Mei (@Enpei-Mei)", "Enpei Mei（@Enpei-Mei）的 Venmo 收款二维码")} />
       </details>
     </div>
     <h4>{t("Giving Back", "回馈社区")}</h4>
-    <p>{t("As we build our life together in the Bay Area, we hope to give back to the community we call home. In honor of our marriage, we will donate ", "湾区是我们一起安家的地方。为了纪念我们的婚礼，也为了回馈这里的社区，我们会将收到的礼金总额的 ")}<strong>10%</strong>{t(" of all monetary wedding gifts we receive to the following local nonprofits.", " 捐给以下本地公益组织。")}</p>
+    <p>{t("The Bay Area is home now, and we’d like to give something back. In honor of our wedding, we’ll donate ", "湾区是我们的家，我们也想为这里做点什么。所以我们会把收到的礼金拿出 ")}<strong>10%</strong>{t(" of every monetary gift we receive to these local nonprofits.", "，捐给下面这几家本地公益组织。")}</p>
     <ul>{partners.map(([name, url, en, cn]) =>
       <li key={url}><a href={url} target="_blank" rel="noopener noreferrer">{name} <span aria-hidden="true">↗</span></a>
         <div>{t(en, cn)}</div></li>)}</ul>
-    <p>{t("If you have another nonprofit in mind, please leave us a message. We’ll be happy to donate on your behalf.", "如果你有其他想支持的公益组织，欢迎留言告诉我们。我们很乐意以你的名义捐赠。")}</p>
-    {onNote && <label>{t("Your note to us (optional)", "给我们的留言（选填）")}
-      <small>{t("The same note as in Europe. Saved when you send your RSVP.", "和欧洲站是同一条留言，提交 RSVP 时一起保存。")}</small>
+    <p>{t("Have another nonprofit you care about? Leave us a note and we’ll gladly donate in your name.", "如果你有别的想支持的公益组织，留言告诉我们，我们以你的名义捐出去。")}</p>
+    {onNote && <label>{t("Your note to us (optional)", "给我们留言（选填）")}
+      <small>{t("This is the same note as in Europe; it’s saved with your RSVP.", "和欧洲那一站是同一条留言，会跟回复一起保存。")}</small>
       <textarea rows={3} maxLength={800} value={note ?? ""} onChange={e => onNote(e.target.value)} />
     </label>}
-    <footer>{t("Thank you for being part of our story and sharing in this new chapter of our lives.", "谢谢你成为我们故事的一部分，和我们一起翻开人生的新篇章。")}
+    <footer>{t("Thank you for being part of our story, and for joining us as the next chapter begins.", "谢谢你一直在我们的故事里，也谢谢你陪我们走进下一章。")}
       <div>Maggie &amp; Mayne</div>
     </footer>
   </section>;

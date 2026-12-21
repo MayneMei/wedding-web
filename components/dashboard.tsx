@@ -307,8 +307,8 @@ export default function Dashboard({ initialInvitations, initialSettings, role }:
       </label>}
       <div className="wide">
         <h2>Wedding fund</h2>
-        <p>Guests see the wedding fund in the Los Angeles stop and on the home page. Its wording, Venmo and nonprofits live in <code>components/wedding-fund.tsx</code>.</p>
-        <p><a className="text-button" href="/#fund" target="_blank" rel="noreferrer">See it on the home page</a></p>
+        <p>Guests see the wedding fund in the Los Angeles stop and on its own page. Its wording, Venmo and nonprofits live in <code>components/wedding-fund.tsx</code>.</p>
+        <p><a className="text-button" href="/fund" target="_blank" rel="noreferrer">Open the wedding fund page</a></p>
       </div>
       <div className="wide"><button className="button" disabled={busy}>Save wedding settings</button></div>
     </form>}

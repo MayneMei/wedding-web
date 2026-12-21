@@ -800,8 +800,8 @@ export function StageGame({ stage, paused, zh, catImg, stops, onArrive }: Props)
         </div>
       </div>
     </div>
-    {active && phase === "ready" && <p className="pixel-hint" aria-hidden="true">{st === 0 ? t("Tap the glowing stop to start walking", "点一下发光的地点，出发吧") : t("Tap " + stops[st].title + " to walk on", "点" + stops[st].title + "，继续出发")}</p>}
-    {active && phase === "settled" && <p className="pixel-hint" aria-hidden="true">{t("Tap " + stops[st].title + " to open it again", "点" + stops[st].title + "再看一次")}</p>}
+    {active && phase === "ready" && <p className="pixel-hint" aria-hidden="true">{st === 0 ? t("Tap the glowing landmark to set off", "点一下发光的地标，出发！") : t("Tap " + stops[st].title + " to keep going", "点「" + stops[st].title + "」继续走")}</p>}
+    {active && phase === "settled" && <p className="pixel-hint" aria-hidden="true">{t("Tap " + stops[st].title + " to open it again", "点「" + stops[st].title + "」再看一次")}</p>}
     <span role="status" className="pixel-sr-only">{phase === "walking" && st < stage ? t("Leaving " + stops[st].title, "离开" + stops[st].title) : phase === "walking" ? t("Walking to " + stops[st].title, "正在前往" + stops[st].title) : phase === "reacting" || phase === "settled" ? t("Arrived at " + stops[st].title, "到达" + stops[st].title) : t("Next: " + stops[st].title, "下一站：" + stops[st].title)}</span>
   </div>;
 }

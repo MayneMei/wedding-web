@@ -86,8 +86,8 @@ export function HeadshotUpload({ name, slot, token, demo, uploaded, zh, closed }
       <strong>{name}</strong>
       <small role="status">
         {state === "working" ? t("Uploading…", "上传中…")
-          : state === "saved" ? (demo ? t("Looks great! (Sample journey: not uploaded.)", "很好看！（试玩模式，不会上传）") : t("Got it, thank you!", "收到啦，谢谢！"))
-            : state === "error" ? t("Couldn’t use that photo. Try a JPG or PNG.", "这张照片用不了，换一张 JPG 或 PNG 试试。")
+          : state === "saved" ? (demo ? t("Looks great! (Sample journey, so it wasn’t uploaded.)", "很好看！（试玩版，不会真的上传）") : t("Got it, thank you!", "收到啦，谢谢！"))
+            : state === "error" ? t("We couldn’t use that one. Try a JPG or PNG?", "这张用不了，换一张 JPG 或 PNG 试试？")
               : t("A clear photo of your face", "一张清晰的正脸照")}
       </small>
       <div className="headshot-actions">

@@ -26,10 +26,8 @@
 .fund-venmo-handle {font:400 14px/1.5 var(--sans);margin-top:8px}
 .fund-qr summary {font:500 14px/1.5 var(--sans);cursor:pointer;padding:9px 0 0;color:#485737}
 .fund-qr img {display:block;width:min(100%,246px);height:auto;margin:12px auto 0;background:white;border-radius:4px}
-/* On the home page: the fund's own card, the width of the grid. */
-.home-fund { grid-column:1 / -1; justify-self:center; width:100%; max-width:720px; }
-.home-fund .fund-letter { margin-top:4px; padding-top:0; border-top:0; max-width:640px; }
-.home-fund .fund-letter p { margin:0 0 14px; }
-.home-fund .fund-letter h4 { font-size:24px; margin:22px 0 8px; }
-.home-fund .fund-letter a { color:#485737; }
-.home-fund .fund-letter .fund-venmo-link { color:#fefaf2; }
+/* /fund: the same letter on a sheet of its own. */
+.fund-page { padding: 76px 16px 48px; background: linear-gradient(180deg, #fefaf2 55%, #f3e0d2 100%); }
+.fund-page .journey-top-tools a { text-decoration: none; display: inline-flex; align-items: center; }
+.fund-sheet { max-width: 560px; margin: 0 auto; padding: clamp(20px, 5vw, 36px); background: var(--paper); border: 1px solid #f3e0d2; border-radius: 18px; box-shadow: 0 24px 60px #3d473522; }
+.fund-sheet .fund-letter { margin-top: 0; padding-top: 0; border-top: 0; }

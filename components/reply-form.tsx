@@ -6,14 +6,14 @@ import { emptyCompanion, type Invite, type Reply } from "@/lib/wedding-shared";
 
 export function replyError(error: string, zh = false) {
   const messages: { [key: string]: [string, string] } = {
-    attendance: ["Please choose a response for each guest.", "请为每位宾客选择是否出席。"],
-    companion: ["Please choose whether you’re bringing a guest.", "请选择是否携带同行人。"],
-    companion_name: ["Please enter your guest’s name.", "请填写同行人的姓名。"],
-    conflict: ["This reply has changed. Refresh the page before editing again.", "这份回复已更新，请刷新页面后再修改。"],
-    closed: ["The RSVP deadline has passed. Please contact Yile or Enpei.", "回复已截止，请联系 Yile 或 Enpei。"],
+    attendance: ["Please let us know for each guest.", "每一位都要选一下能不能来哦。"],
+    companion: ["Let us know whether you’re bringing a plus-one.", "请选一下会不会带同伴。"],
+    companion_name: ["What’s your plus-one’s name?", "请填一下同伴的名字。"],
+    conflict: ["This RSVP was just updated somewhere else. Refresh the page, then edit again.", "这份回复刚刚在别处改过了，刷新一下页面再改吧。"],
+    closed: ["RSVPs are closed now. Please reach out to Maggie or Mayne.", "回复已经截止了，有需要请直接联系 Maggie 或 Mayne。"],
     unauthorized: ["Please sign in again.", "请重新登录。"],
   };
-  return (messages[error] ?? ["Couldn’t save your reply. Please try again.", "暂时无法保存，请重试。"])[zh ? 1 : 0];
+  return (messages[error] ?? ["Couldn’t save that. Please try again.", "没保存成功，再试一次吧。"])[zh ? 1 : 0];
 }
 
 export default function ReplyForm({ invite, zh = false, admin = false, onSave, onCancel }: {

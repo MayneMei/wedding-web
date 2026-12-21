@@ -95,12 +95,12 @@ export function Album({ zh, admin = false }: { zh: boolean; admin?: boolean }) {
           form.append("width", String(full.w));
           form.append("height", String(full.h));
           const res = await fetch("/api/album" + query(), { method: "POST", body: form });
-          if (res.status === 403) { setError(t("You’ve added as many photos as one invitation can.", "一个邀请最多能上传这么多张啦。")); break; }
+          if (res.status === 403) { setError(t("That’s the most photos one invitation can add.", "这个邀请能传的照片已经满了。")); break; }
           if (!res.ok) failed++;
         } finally { src.done(); }
       } catch { failed++; }
     }
-    if (failed) setError(t(`${failed} photo${failed > 1 ? "s" : ""} couldn’t be added. Try another file?`, `有 ${failed} 张没能上传，换一张试试？`));
+    if (failed) setError(t(`${failed} photo${failed > 1 ? "s" : ""} couldn’t be added. Try another file?`, `有 ${failed} 张没传上去，换个文件试试？`));
     setProgress(null);
     if (picker.current) picker.current.value = "";
     await load(query());
@@ -109,7 +109,7 @@ export function Album({ zh, admin = false }: { zh: boolean; admin?: boolean }) {
   async function remove(photo: Photo) {
     if (!window.confirm(t("Remove this photo from the album?", "要把这张照片从相册里删掉吗？"))) return;
     const res = await fetch(`/api/album/${photo.id}${query()}`, { method: "DELETE" });
-    if (!res.ok) { setError(t("Couldn’t remove that photo.", "没能删除这张照片。")); return; }
+    if (!res.ok) { setError(t("Couldn’t remove that photo. Try again?", "删除没成功，再试一次？")); return; }
     setOpen(null);
     await load(query());
   }
@@ -122,13 +122,13 @@ export function Album({ zh, admin = false }: { zh: boolean; admin?: boolean }) {
       ? <div className="album-add">
           <input ref={picker} id="album-picker" className="album-picker" type="file" accept="image/*" multiple onChange={(e) => void add(e.target.files)} disabled={Boolean(progress)} />
           <label htmlFor="album-picker" className="album-button" aria-disabled={Boolean(progress)}>
-            {progress ? t(`Uploading ${progress.at} of ${progress.of}…`, `正在上传第 ${progress.at} 张，共 ${progress.of} 张…`) : t("Add your photos", "上传你的照片")}
+            {progress ? t(`Uploading ${progress.at} of ${progress.of}…`, `上传中 ${progress.at}/${progress.of}…`) : t("Add your photos", "上传照片")}
           </label>
         </div>
-      : !admin && <p className="album-how">{t("To add your own, open the personal invitation link we sent you once. After that you can upload right here.", "想上传照片的话，先用我们发给你的专属邀请链接打开一次网站，之后就可以在这里上传了。")}</p>}
+      : !admin && <p className="album-how">{t("Want to add yours? Open the personal invitation link we sent you, just once, and you can upload right here.", "也想传照片？先点开一次我们发给你的专属邀请链接，之后在这里就能传了。")}</p>}
     {error && <p className="album-error" role="alert">{error}</p>}
     {photos === null ? null : photos.length === 0
-      ? <p className="album-empty">{t("No photos yet. Check back after the wedding!", "还没有照片，婚礼之后再来看看吧！")}</p>
+      ? <p className="album-empty">{t("Nothing here yet. Come back after the wedding!", "这里还空着，婚礼之后再来看看吧！")}</p>
       : <ul className="album-grid">
           {photos.map((p, i) => <li key={p.id} style={{ aspectRatio: `${p.width} / ${p.height}` }}>
             <button type="button" onClick={() => setOpen(i)} aria-label={t(`Photo from ${p.name}`, `${p.name} 上传的照片`)}>
@@ -141,7 +141,7 @@ export function Album({ zh, admin = false }: { zh: boolean; admin?: boolean }) {
       {shown && <figure>
         <img src={`/api/album/${shown.id}`} alt="" width={shown.width} height={shown.height} />
         <figcaption>
-          <span>{t(`From ${shown.name}`, `${shown.name} 上传`)}</span>
+          <span>{t(`From ${shown.name}`, `来自 ${shown.name}`)}</span>
           <span className="album-viewer-tools">
             {shown.mine && <button type="button" onClick={() => void remove(shown)}>{t("Remove", "删除")}</button>}
             {photos && photos.length > 1 && <>

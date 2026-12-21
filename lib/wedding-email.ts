@@ -2,7 +2,7 @@ const subject = "Maggie & Mayne’s wedding invitation";
 
 export function invitationEmail(origin: string, token: string, names: string[], eventDate: string, venue: string) {
   const home = new URL(`/invite/${token}`, origin).href;
-  const fund = new URL("/#fund", origin).href;
+  const fund = new URL("/fund", origin).href;
   const gif = new URL("/invitation-preview.gif", origin).href;
   const safe = (value: string) => value.replace(/[&<>"']/g, (symbol) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",

@@ -3,11 +3,9 @@
 import { dateLabel, type GuestSettings } from "@/lib/wedding-shared";
 import { LanguageSwitch, useWeddingLanguage } from "./wedding-guest-ui";
 import { WelcomeHero } from "./welcome-hero";
-import { WeddingFund } from "./wedding-fund";
 import { Album } from "./album";
 import "./album.css";
 import "./journey.css";
-import "./wedding-fund.css";
 
 // The public home page. RSVPs happen on each guest's personal link, so this page shares the details instead.
 export default function HomePage({ config }: { config: GuestSettings }) {
@@ -28,18 +26,18 @@ export default function HomePage({ config }: { config: GuestSettings }) {
 
     <section id="details" className="home-details" aria-labelledby="details-title">
       <h2 id="details-title" className="home-title">{t("The details", "婚礼信息")}</h2>
-      <p className="home-rsvp">{t("Please RSVP with the personal link we sent you.", "请用我们发给你的专属链接回复出席。")}<br />
-        <small>{t("Can’t find it? Ask Maggie or Mayne.", "找不到链接？请联系 Maggie 或 Mayne。")}</small></p>
+      <p className="home-rsvp">{t("Please RSVP using the personal link we sent you.", "能不能来，请用我们发给你的专属链接告诉我们。")}<br />
+        <small>{t("Can’t find it? Just ask Maggie or Mayne.", "找不到链接的话，直接问 Maggie 或 Mayne 就好。")}</small></p>
       <div className="home-grid">
         <article className="home-card">
-          <h3>{t("When & where", "时间和地点")}</h3>
+          <h3>{t("When & where", "时间地点")}</h3>
           <p className="home-strong">{dateLabel(config.date, zh)}</p>
           <p>{config.venue}{config.location && <><br />{config.location}</>}</p>
-          <p><a href={map} target="_blank" rel="noopener noreferrer">{t("Open in Maps", "在地图中打开")} ↗</a></p>
-          <p className="home-tip">{t("Coming from out of town? We recommend arriving at least a day early.", "从外地过来的话，建议至少提前一天到。")}</p>
+          <p><a href={map} target="_blank" rel="noopener noreferrer">{t("Open in Maps", "打开地图")} ↗</a></p>
+          <p className="home-tip">{t("Traveling in? Try to get here at least a day early.", "从外地来的话，最好提前一天到。")}</p>
         </article>
         {config.schedule && <article className="home-card">
-          <h3>{t("Schedule", "日程")}</h3>
+          <h3>{t("Schedule", "流程")}</h3>
           <p className="home-pre">{config.schedule}</p>
         </article>}
         {config.attire && <article className="home-card">
@@ -47,25 +45,26 @@ export default function HomePage({ config }: { config: GuestSettings }) {
           <p className="home-pre">{config.attire}</p>
         </article>}
         {config.parking && <article className="home-card">
-          <h3>{t("Getting there & parking", "交通和停车")}</h3>
+          <h3>{t("Getting there & parking", "交通与停车")}</h3>
           <p className="home-pre">{config.parking}</p>
         </article>}
         <article className="home-card">
           <h3>RSVP</h3>
           <p>{config.deadline
-            ? t(`Please reply by ${dateLabel(config.deadline, false)}, using the personal link we sent you.`, `请在 ${dateLabel(config.deadline, true)} 前，用我们发给你的专属链接回复。`)
-            : t("Please reply using the personal link we sent you.", "请用我们发给你的专属链接回复。")}</p>
+            ? t(`Please reply by ${dateLabel(config.deadline, false)} with the personal link we sent you.`, `请在 ${dateLabel(config.deadline, true)} 之前，通过专属链接告诉我们能不能来。`)
+            : t("Please reply with the personal link we sent you.", "请通过专属链接告诉我们能不能来。")}</p>
         </article>
-        <article id="fund" className="home-card home-fund">
+        <article className="home-card">
           <h3>{t("Wedding fund", "新婚基金")}</h3>
-          <WeddingFund zh={zh} bare />
+          <p>{t("Having you there is the best gift. If you’d like to give something more, we’ve set up a wedding fund.", "你能来，就是最好的礼物。如果还想表达心意，可以看看我们的新婚基金。")}</p>
+          <p><a href="/fund">{t("See the wedding fund", "去看看")} →</a></p>
         </article>
       </div>
     </section>
 
     <section id="album" className="home-details home-album" aria-labelledby="album-title">
       <h2 id="album-title" className="home-title">{t("Album", "相册")}</h2>
-      <p className="home-rsvp">{t("After the wedding, our photos will go up here. Took some of your own? Add them too, and everyone can enjoy them.", "婚礼之后，我们的照片都会放在这里。你也拍了照片的话，欢迎一起上传，大家都能看到。")}</p>
+      <p className="home-rsvp">{t("Our wedding photos will land here after the big day. Took some of your own? Add them, so everyone gets to see the day through your eyes too.", "婚礼结束后，照片会陆续放到这里。你手机里也有好照片的话，欢迎传上来，让大家从你的角度再看一次那天。")}</p>
       <Album zh={zh} />
       <p className="home-sign">{t("With love,", "爱你们的")}<br /><span>Maggie &amp; Mayne</span></p>
     </section>

@@ -1,18 +1,12 @@
-.journey-dialog .fund-link {
-  display:flex; align-items:center; gap:12px; clear:both; width:100%;
-  padding:14px 0; margin-top:18px; color:var(--berry-dark);
-  border-block:1px solid #dedec9; font:italic 20px Georgia,serif;
-}
-.fund-link span {margin-left:auto; font:24px/1 Georgia,serif}
-.fund-letter {font:16px/1.52 Georgia,serif; color:var(--ink)}
-.fund-letter .fund-return {font:500 14px var(--sans); color:#586448; min-height:40px; margin-top:-10px}
+/* The wedding fund, inside the Los Angeles card, set off from the stop's story by a hairline. */
+.fund-letter {clear:both; margin-top:6px; padding-top:18px; border-top:1px dashed #e3cdbd; font:16px/1.52 Georgia,serif; color:var(--ink)}
 .fund-letter header,.fund-letter footer {text-align:center}
 .fund-cats {display:flex; align-items:center; justify-content:center; gap:5px; color:var(--pink)}
 .fund-cats img {width:78px;height:62px;object-fit:contain;image-rendering:pixelated}
 .fund-cats img:last-child {transform:scaleX(-1)}
 .fund-cats svg {align-self:flex-start;margin-top:7px}
-.fund-letter h2 {font:normal clamp(28px,7.8vw,38px)/1.16 Georgia,serif;letter-spacing:-.04em;color:var(--berry-dark);margin:12px 0 19px}
-.fund-letter h3 {font:italic 29px/1.2 Georgia,serif;color:var(--berry-dark);margin:26px 0 10px}
+.fund-letter h3 {font:normal clamp(28px,7.8vw,38px)/1.16 Georgia,serif;letter-spacing:-.04em;color:var(--berry-dark);margin:12px 0 19px}
+.fund-letter h4 {font:italic 29px/1.2 Georgia,serif;color:var(--berry-dark);margin:26px 0 10px}
 .fund-letter strong {color:var(--berry-dark)}
 .fund-letter .fund-payment {background:#e9eddd;border-radius:9px;padding:12px 8px;text-align:center;font:600 15px var(--sans)}
 .fund-payment span,.fund-letter small {font-weight:400}
@@ -25,11 +19,7 @@
 .fund-letter textarea {font:400 16px/1.4 var(--sans)}
 .fund-letter footer {margin-top:22px;font-style:italic}
 .fund-letter footer div {font:34px/1.3 "Wedding Script",Georgia,serif;color:var(--berry-dark);margin-top:10px}
-.fund-letter .journey-dialog-actions {justify-content:center}
-.journey-dialog .fund-link,.fund-letter .fund-return {background:transparent;border-inline:0;cursor:pointer}
-.fund-letter .fund-return {border:0;padding:0}
 .journey-root .journey-dialog .fund-letter > p {margin:0 0 16px}
-.journey-dialog .fund-link:hover,.fund-letter .fund-return:hover {color:var(--pink)}
 .fund-letter .fund-payment {padding:14px;margin:0 0 16px}
 .fund-letter .fund-venmo-link {display:block;background:#59654c;color:#fefaf2;border-radius:8px;padding:12px 16px;font:600 15px/1.35 var(--sans);text-decoration:none}
 .fund-letter .fund-venmo-link:hover {background:#47533e;text-decoration:none}

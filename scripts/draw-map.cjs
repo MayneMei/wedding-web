@@ -118,18 +118,6 @@ const lighthouse = () => shaded("M-40 4C-46-10-28-18-14-15C0-24 30-20 38-8C46 2 
   + shaded("M-17-10L-11-84H11L17-10Z", [CREAM, "#e6d2ad"], -6, 0, el("M-30-34H30V-52H-30ZM-30-66H30V-82H-30Z", "#df6b4b", 0)) + shaded("M-15-84H15V-91H-15Z", ["#5d6c84", "#4a5870"], -3, 0, "", 4)
   + shaded("M-9-91H9V-106H-9Z", ["#fbd27a", "#eeb04c"], -4, 0, "", 4) + shaded("M-14-105C-8-112-4-117 0-120C4-117 8-112 14-105Z", ["#df6b4b", "#c25439"], -4, 0, "", 4);
 const rock = () => shaded("M-20 0C-26-12-14-22-2-20C12-26 24-12 20 0C8 4-8 4-20 0Z", ["#bdb6a6", "#9a9386"], -5, -5, dash(-9, -11, 6, -40, 3), 4);
-/** One row of lavender: loose clumps, each a fan of flower spikes on thin stems. The ink goes round the
- *  whole clump, not round every spike, so a field of them stays light. */
-const lavender = (n) => Array.from({ length: n }, (_, i) => {
-  const fan = [-52, -35, -18, 0, 18, 35, 52].map((a, k) => { const r = (a + rr(-3, 3)) * Math.PI / 180, l = [32, 39, 44, 47, 44, 39, 32][k] + rr(-3, 3); return [Math.sin(r) * l, -Math.cos(r) * l, a * .8]; });
-  const stems = fan.map(([a, b]) => `M${f(a * .1)} 0Q${f(a * .35)} ${f(b * .6)} ${f(a)} ${f(b)}`).join("");
-  const spike = (fill, grow) => fan.map(([a, b, t]) => `<ellipse cx="${f(a)}" cy="${f(b)}" rx="${5.6 + grow}" ry="${12 + grow}" transform="rotate(${f(t)} ${f(a)} ${f(b)})" fill="${fill}"/>`).join("");
-  const cushion = "M-13 1C-20-5-15-13-7-12C-3-17 4-17 8-12C16-13 20-5 13 1C5 4-5 4-13 1Z";
-  return at(i * 78 + rr(-5, 5), rr(-3, 3), rr(.92, 1.06), ground(26, 6) + line(stems, 9, INK) + el(cushion, INK, 9) + spike(INK, 4)
-    + line(stems, 3.6, "#86a55c") + el(cushion, LEAF.green[0], 0) + spike("#b3a2dc", 0)
-    + fan.map(([a, b, t]) => `<g transform="translate(${f(a)} ${f(b)}) rotate(${f(t)})"><path d="M2-10C6-5 6 6 1 11C2 4 2-3 2-10Z" fill="#9482c6"/><path d="M-2-6v4M-1 2v3" stroke="#e6dcf5" stroke-width="2.4" fill="none"/></g>`).join("")
-    + dash(-6, -5, 5, -30, 3));
-}).join("");
 const lotusLeaf = (r = 22) => shaded(`M0 0L${f(r * .55)} ${f(-r * .42)}A${r} ${f(r * .5)} 0 1 1 ${f(r)} ${f(-r * .1)}Z`, LEAF.green, -3, -3, dash(-r * .5, -r * .12, r * .3, -20, 3), 4);
 const lotus = () => shaded("M0 2C-20 2-24-10-20-17C-14-16-11-13-9-10C-9-20-4-27 0-30C4-27 9-20 9-10C11-13 14-16 20-17C24-10 20 2 0 2Z", LEAF.pink, 0, -4, "", 4) + line("M-9-10C-8-4-4 0 0 1C4 0 8-4 9-10", 2.6);
 const flower = (col, mid = "#f6c75a") => line("M0 0C1-6 0-10 0-14", 3, "#6f8a52") + Array.from({ length: 5 }, (_, i) => { const a = i / 5 * 6.283 - 1.57; return `<circle cx="${f(Math.cos(a) * 5)}" cy="${f(-19 + Math.sin(a) * 5)}" r="4.6" fill="${col}" stroke="${INK}" stroke-width="2.4"/>`; }).join("") + `<circle cy="-19" r="5" fill="${col}"/><circle cy="-19" r="3" fill="${mid}"/>`;
@@ -232,9 +220,9 @@ function world() {
   put(torii(), 206, 1168, 1.12); put(lantern(), 118, 1192, .95); put(lantern(), 292, 1192, .95); put(bush("green"), 402, 1092, .7); put(bush("rose"), 300, 740, .75); put(bush("green"), 470, 1085, .75);
   for (let i = 0; i < 60; i++) { const x = rr(5, 620), y = rr(790, 1190); if (clear(x, y, 6)) under.push(at(x, y, 1, `<ellipse rx="4" ry="2.4" transform="rotate(${f(rr(0, 180))})" fill="#f6c9c3"/>`)); }
 
-  // Europe: cypresses over rows of lavender.
+  // Europe: cypresses, and a few trees on the meadow below.
   for (const [x, y, z] of [[850, 700, 1.05], [893, 725, 1.15], [935, 690, .95], [835, 585, .8], [900, 570, .85]]) put(cypress(), x, y, z);
-  for (let r = 0; r < 3; r++) { const y = 836 + r * 44; items.push([y, at(706 + (r % 2) * 39, y, 1, lavender(r % 2 ? 5 : 6))]); }
+  put(tree("green", 1), 770, 880, 1); put(tree("olive", 2), 880, 862, .95); put(bush("green"), 826, 905, .75);
   put(bush("green"), 640, 800, .8); put(tree("green"), 640, 530 + 0, .55);
 
   // The stream's banks.
@@ -256,7 +244,7 @@ function world() {
   const kinds = (y) => y > 1400 ? ["orange", "ochre", "rust", "green"] : y > 1190 ? ["green", "olive"] : y > 780 ? ["pink", "rose", "green"] : ["green", "deep"];
   const placed = [];
   for (let i = 0; i < 2600; i++) { const side = rnd() < .72, x = side ? (rnd() < .5 ? rr(-1400, -40) : rr(1000, 2300)) : rr(-40, 1000), y = side ? rr(340, 2300) : rr(1690, 2300);
-    if (Math.abs(x - 419) < 95 || placed.some(([a, b]) => Math.hypot(a - x, (b - y) * 1.3) < 88) || nearLine(STREAM, x, y - 30) < 95 || (x > 900 && x < 1130 && y < 1400 && y > 1180) || (x < 1120 && y > 800 && y < 960 && x > 640)) continue;
+    if (Math.abs(x - 419) < 95 || placed.some(([a, b]) => Math.hypot(a - x, (b - y) * 1.3) < 88) || nearLine(STREAM, x, y - 30) < 95 || (x > 900 && x < 1130 && y < 1400 && y > 1180)) continue;
     placed.push([x, y]); const k = rnd(), ks = kinds(y);
     put(k < .5 ? (y < 640 ? (x < 420 ? palm() : pine()) : y < 780 && x > 600 ? cypress() : tree(ks[Math.floor(rnd() * ks.length)])) : k < .66 ? bush(ks[Math.floor(rnd() * ks.length)]) : k < .82 ? tuft() : flower(CREAM), x, y, rr(.85, 1.12), rnd() < .5 ? -1 : 1); }
 
@@ -267,7 +255,7 @@ function nearLine(p, x, y) { let m = 1e9; for (let i = 1; i < p.length; i++) { c
 function clear(x, y, pad, items) {
   if (nearLine(LEGS, x, y) < 40 + pad || nearLine(STREAM, x, y) < 34 + pad) return false;
   if (BOX.some(([a, b, c, d]) => x > a - 45 - pad && x < c + 45 + pad && y > b - pad && y < d + 62 + pad)) return false;
-  if (x > 620 && y > 1220 && y < 1392) return false; if (x > 640 && y > 790 && y < 945) return false;
+  if (x > 620 && y > 1220 && y < 1392) return false;
   if (y < 312 && x > 440) return false;
   return !items || !items.some(([fy, g]) => { const m = /translate\(([-\d.]+) ([-\d.]+)\) scale\((-?[\d.]+)/.exec(g), s = Math.abs(m[3]); return Math.abs(m[1] - x) < 46 * s + 6 && y > fy - 120 * s && y < fy + 20; });
 }

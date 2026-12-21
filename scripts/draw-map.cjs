@@ -118,12 +118,17 @@ const lighthouse = () => shaded("M-40 4C-46-10-28-18-14-15C0-24 30-20 38-8C46 2 
   + shaded("M-17-10L-11-84H11L17-10Z", [CREAM, "#e6d2ad"], -6, 0, el("M-30-34H30V-52H-30ZM-30-66H30V-82H-30Z", "#df6b4b", 0)) + shaded("M-15-84H15V-91H-15Z", ["#5d6c84", "#4a5870"], -3, 0, "", 4)
   + shaded("M-9-91H9V-106H-9Z", ["#fbd27a", "#eeb04c"], -4, 0, "", 4) + shaded("M-14-105C-8-112-4-117 0-120C4-117 8-112 14-105Z", ["#df6b4b", "#c25439"], -4, 0, "", 4);
 const rock = () => shaded("M-20 0C-26-12-14-22-2-20C12-26 24-12 20 0C8 4-8 4-20 0Z", ["#bdb6a6", "#9a9386"], -5, -5, dash(-9, -11, 6, -40, 3), 4);
-/** One row of lavender: round clumps, each a fan of flower spikes over a green cushion. */
+/** One row of lavender: loose clumps, each a fan of flower spikes on thin stems. The ink goes round the
+ *  whole clump, not round every spike, so a field of them stays light. */
 const lavender = (n) => Array.from({ length: n }, (_, i) => {
-  const x = i * 47 + rr(-3, 3), spikes = [[-19, -17], [19, -17], [-10, -27], [10, -27], [0, -31]];
-  return at(x, 0, 1, ground(24, 5) + spikes.map(([a, b]) => line(`M${a * .3}-4L${a} ${b}`, 3, "#6f8a52")).join("")
-    + shaded("M-17 1C-24-6-17-15-8-13C-3-18 5-17 9-13C18-15 23-6 17 1C6 4-6 4-17 1Z", LEAF.green, -3, -4, "", 4)
-    + spikes.map(([a, b]) => `<g transform="translate(${a} ${b}) rotate(${a * 1.6})">${shaded("M0-11C6-7 6 5 0 9C-6 5-6-7 0-11Z", ["#bcaee2", "#9f90cd"], -2, -1, "", 2.4)}</g>`).join(""));
+  const fan = [-52, -35, -18, 0, 18, 35, 52].map((a, k) => { const r = (a + rr(-3, 3)) * Math.PI / 180, l = [32, 39, 44, 47, 44, 39, 32][k] + rr(-3, 3); return [Math.sin(r) * l, -Math.cos(r) * l, a * .8]; });
+  const stems = fan.map(([a, b]) => `M${f(a * .1)} 0Q${f(a * .35)} ${f(b * .6)} ${f(a)} ${f(b)}`).join("");
+  const spike = (fill, grow) => fan.map(([a, b, t]) => `<ellipse cx="${f(a)}" cy="${f(b)}" rx="${5.6 + grow}" ry="${12 + grow}" transform="rotate(${f(t)} ${f(a)} ${f(b)})" fill="${fill}"/>`).join("");
+  const cushion = "M-13 1C-20-5-15-13-7-12C-3-17 4-17 8-12C16-13 20-5 13 1C5 4-5 4-13 1Z";
+  return at(i * 78 + rr(-5, 5), rr(-3, 3), rr(.92, 1.06), ground(26, 6) + line(stems, 9, INK) + el(cushion, INK, 9) + spike(INK, 4)
+    + line(stems, 3.6, "#86a55c") + el(cushion, LEAF.green[0], 0) + spike("#b3a2dc", 0)
+    + fan.map(([a, b, t]) => `<g transform="translate(${f(a)} ${f(b)}) rotate(${f(t)})"><path d="M2-10C6-5 6 6 1 11C2 4 2-3 2-10Z" fill="#9482c6"/><path d="M-2-6v4M-1 2v3" stroke="#e6dcf5" stroke-width="2.4" fill="none"/></g>`).join("")
+    + dash(-6, -5, 5, -30, 3));
 }).join("");
 const lotusLeaf = (r = 22) => shaded(`M0 0L${f(r * .55)} ${f(-r * .42)}A${r} ${f(r * .5)} 0 1 1 ${f(r)} ${f(-r * .1)}Z`, LEAF.green, -3, -3, dash(-r * .5, -r * .12, r * .3, -20, 3), 4);
 const lotus = () => shaded("M0 2C-20 2-24-10-20-17C-14-16-11-13-9-10C-9-20-4-27 0-30C4-27 9-20 9-10C11-13 14-16 20-17C24-10 20 2 0 2Z", LEAF.pink, 0, -4, "", 4) + line("M-9-10C-8-4-4 0 0 1C4 0 8-4 9-10", 2.6);
@@ -229,7 +234,7 @@ function world() {
 
   // Europe: cypresses over rows of lavender.
   for (const [x, y, z] of [[850, 700, 1.05], [893, 725, 1.15], [935, 690, .95], [835, 585, .8], [900, 570, .85]]) put(cypress(), x, y, z);
-  for (let r = 0; r < 3; r++) { const y = 826 + r * 36; items.push([y, at(690 + (r % 2) * 22, y, 1, lavender(9))]); }
+  for (let r = 0; r < 3; r++) { const y = 836 + r * 44; items.push([y, at(706 + (r % 2) * 39, y, 1, lavender(r % 2 ? 5 : 6))]); }
   put(bush("green"), 640, 800, .8); put(tree("green"), 640, 530 + 0, .55);
 
   // The stream's banks.

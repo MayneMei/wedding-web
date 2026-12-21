@@ -98,7 +98,7 @@ function preload(srcs: string[]) {
 /** Fetches the finale's pictures ahead of time (while the guest reads the last card). */
 export function warmSendOff(cat: Cat) {
   void preload(["/pixel-walk/invite-card.webp", ...Object.keys(PIECES).map((k) => `/pixel-walk/invite-${k}.webp`),
-    `/painted/${cat}-walk-1.webp`, `/painted/${cat}-reaction-5.webp`]);
+    `/pixel-walk/${cat}-art-walk-1.webp`, `/pixel-walk/${cat}-art-reaction-5.webp`]);
 }
 
 /** Plays the finale and resolves once the screen is a blank page of the invitation's paper.
@@ -106,7 +106,7 @@ export function warmSendOff(cat: Cat) {
 export async function sendOff({ cat, caption, zh }: { cat: Cat; caption: string; zh: boolean }): Promise<() => void> {
   const from = mapCat();
   if (reduced() || !from) return () => {};
-  const art = (f: string) => `/painted/${cat}-${f}.webp`;
+  const art = (f: string) => `/pixel-walk/${cat}-art-${f}.webp`;
   await Promise.race([preload(["/pixel-walk/invite-card.webp", ...Object.keys(PIECES).map((k) => `/pixel-walk/invite-${k}.webp`),
     art("walk-1"), art("reaction-5")]), wait(1500)]);
 
@@ -124,7 +124,7 @@ export async function sendOff({ cat, caption, zh }: { cat: Cat; caption: string;
 }
 
 async function play(root: HTMLElement, walk: HTMLElement | null, from: NonNullable<ReturnType<typeof mapCat>>, cat: Cat, caption: string, zh: boolean) {
-  const art = (f: string) => `/painted/${cat}-${f}.webp`;
+  const art = (f: string) => `/pixel-walk/${cat}-art-${f}.webp`;
   const other: Cat = cat === "toothless" ? "coalball" : "toothless";
   const vw = window.innerWidth, vh = window.innerHeight;
   const sky = el("div", "so-sky", root);

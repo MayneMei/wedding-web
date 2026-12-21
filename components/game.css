@@ -101,9 +101,9 @@
 .pixel-tilt { position:absolute; inset:0; transform-origin:50% 56%; transition:transform 1.05s cubic-bezier(.65,0,.25,1); will-change:transform; }
 .pixel-walk[data-close] .pixel-tilt { transform:scale(1.42); transition-duration:1.5s; transition-timing-function:cubic-bezier(.45,0,.2,1); }
 .pixel-map-scene { position:absolute; left:0; top:0; isolation:isolate; will-change:transform; backface-visibility:hidden; }
-.pixel-terrain { position:absolute; inset:0; width:100%; height:100%; image-rendering:auto; pointer-events:none; user-select:none; }
+.pixel-terrain { position:absolute; inset:0; width:100%; height:100%; image-rendering:pixelated; pointer-events:none; user-select:none; }
 .pixel-edge { position:absolute; left:0; width:100%; height:30%; overflow:hidden; pointer-events:none; }
-.pixel-edge img { position:absolute; left:0; width:100%; height:333.34%; image-rendering:auto; transform:scaleY(-1); user-select:none; }
+.pixel-edge img { position:absolute; left:0; width:100%; height:333.34%; image-rendering:pixelated; transform:scaleY(-1); user-select:none; }
 .pixel-edge-top { bottom:100%; }
 .pixel-edge-top img { bottom:0; }
 .pixel-edge-bottom { top:100%; }
@@ -181,7 +181,7 @@
 .pixel-walk[data-cue=door-in] .lm-front[data-state=current] [data-layer=porch],
 .pixel-walk[data-aboard] .lm-front[data-state=current] [data-layer=hull] { visibility:visible; }
 .pixel-cat-body { position:absolute; inset:0; display:block; transform:scaleX(var(--face,1)); transform-origin:50% 95%; transition:transform .5s cubic-bezier(.34,1.3,.5,1); }
-.pixel-cat-body img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; object-position:center bottom; image-rendering:auto; visibility:hidden; user-select:none; }
+.pixel-cat-body img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; object-position:center bottom; image-rendering:pixelated; visibility:hidden; user-select:none; }
 .pixel-cat[data-frame="0"] img[data-f="0"],.pixel-cat[data-frame="1"] img[data-f="1"],.pixel-cat[data-frame="2"] img[data-f="2"],
 .pixel-cat[data-frame="3"] img[data-f="3"],.pixel-cat[data-frame="r0"] img[data-f="r0"],.pixel-cat[data-frame="r1"] img[data-f="r1"],
 .pixel-cat[data-frame="r2"] img[data-f="r2"],.pixel-cat[data-frame="r3"] img[data-f="r3"],.pixel-cat[data-frame="r4"] img[data-f="r4"],

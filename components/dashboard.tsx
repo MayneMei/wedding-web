@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { Status, WeddingSettings } from "@/db/schema";
 import { invitationsCsv, parseInvitationsCsv } from "@/lib/wedding-csv";
-import { dateLabel, type AdminInvite, type Reply } from "@/lib/wedding-shared";
+import { dateLabel, defaultStories, storyStops, type AdminInvite, type Reply } from "@/lib/wedding-shared";
 import { invitationEmail, inviteEmailFile } from "@/lib/wedding-email";
 import ReplyForm from "./reply-form";
 import { Album } from "./album";
@@ -305,6 +305,25 @@ export default function Dashboard({ initialInvitations, initialSettings, role }:
       {role === "owner" && <label className="input-label">Partner’s ChatGPT email
         <input type="email" value={config.partnerEmail} onChange={(event) => setConfig({ ...config, partnerEmail: event.target.value })} />
       </label>}
+      <div className="wide admin-stories">
+        <h2>Landmark stories</h2>
+        <p>What each stop’s card says on the journey map. Edit and save; an emptied box goes back to the original text.</p>
+        {storyStops.map((stop) => {
+          const original = defaultStories[stop.key];
+          const saved = config.stories?.[stop.key] ?? original;
+          const edit = (lang: "en" | "zh", value: string) =>
+            setConfig({ ...config, stories: { ...config.stories, [stop.key]: { ...saved, [lang]: value } } });
+          return <fieldset key={stop.key}>
+            <legend>{stop.title} · {stop.zh}</legend>
+            <label className="input-label">English
+              <textarea rows={3} maxLength={1200} value={saved.en} onChange={(event) => edit("en", event.target.value)} />
+            </label>
+            <label className="input-label">中文
+              <textarea rows={3} maxLength={1200} value={saved.zh} onChange={(event) => edit("zh", event.target.value)} />
+            </label>
+          </fieldset>;
+        })}
+      </div>
       <div className="wide">
         <h2>Wedding fund</h2>
         <p>Guests see the wedding fund in the Los Angeles stop and on its own page. Its wording, Venmo and nonprofits live in <code>components/wedding-fund.tsx</code>.</p>

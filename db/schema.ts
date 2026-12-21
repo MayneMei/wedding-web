@@ -75,7 +75,10 @@ export type WeddingSettings = {
   attire: string;
   partnerEmail: string;
   registry: RegistryItem[];
+  /** The landmark stories, by stop key; a missing or empty one falls back to the built-in text. */
+  stories?: Partial<Record<string, StoryText>>;
 };
+export type StoryText = { en: string; zh: string };
 
 export type Journey = { side: "bride" | "groom"; name: string; contact: string };
 export type Travel = { from: string; arrival: string };

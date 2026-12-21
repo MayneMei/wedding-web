@@ -675,3 +675,11 @@
 .journey-dialog .journey-facts li { position: relative; padding-left: 16px; margin: 4px 0; }
 .journey-dialog .journey-facts li::before { content: ""; position: absolute; left: 3px; top: .6em; width: 5px; height: 5px; border-radius: 50%; background: var(--pink, #cd235a); opacity: .7; }
 .journey-dialog .journey-registry { display: inline-flex; gap: 6px; margin-top: 14px; text-decoration: none; }
+/* The script font has no Chinese: Chinese headings get a calligraphic serif with a roomier line, so no glyph is cut off. */
+.journey-root h1.is-zh {
+  font-family: "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", "Noto Serif SC", "Noto Serif CJK SC", serif;
+  font-size: clamp(46px, 9vw, 84px);
+  line-height: 1.25;
+  letter-spacing: .04em;
+  padding: .04em 0 .08em;
+}

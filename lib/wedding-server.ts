@@ -4,7 +4,7 @@ import { z } from "zod";
 import { signedInEmail } from "./admin-auth";
 import { getDb } from "@/db";
 import { albumPhotos, gameScores, guestPhotos, invitations, weddingSettings } from "@/db/schema";
-import { defaultSettings, emptyCompanion, makeToken } from "./wedding-shared";
+import { defaultSettings, emptyCompanion, makeToken, storyStops, type StopKey } from "./wedding-shared";
 
 export const answerSchema = z.object({
   status: z.enum(["pending", "yes", "no"]),
@@ -52,6 +52,10 @@ export const settingsSchema = z.object({
     url: z.union([z.literal(""), z.string().trim().max(1500).url().refine((value) => /^https:\/\//i.test(value))]),
     note: z.string().trim().max(250),
   })).max(20),
+  stories: z.record(z.enum(storyStops.map((stop) => stop.key) as [StopKey, ...StopKey[]]), z.object({
+    en: z.string().trim().max(1200),
+    zh: z.string().trim().max(1200),
+  })).optional(),
 }).refine((value) => !value.deadline || value.deadline <= value.date);
 
 export async function settings() {

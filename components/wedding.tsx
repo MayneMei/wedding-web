@@ -17,10 +17,10 @@ import { closeCard, openCard } from "./stop-transition";
 import { sendOff, warmSendOff } from "./send-off";
 
 const stops = [
-  { key:"ann-arbor", title:"Ann Arbor", zh:"安娜堡", story:"Where we met and got together.", storyZh:"我们相遇、走到一起的地方。", x:11, y:67.5 },
+  { key:"ann-arbor", title:"Ann Arbor", zh:"安娜堡", story:"Where we met.", storyZh:"我们相遇的地方。", x:11, y:67.5 },
   { key:"china", title:"Guangzhou & Xiamen", zh:"广州与厦门", story:"Our first trip together, from Guangzhou dim sum and lemon tea to Gulangyu.", storyZh:"第一次一起旅行，从广州的肠粉、点心和柠檬茶，到厦门的鼓浪屿。", x:27, y:43.5 },
   { key:"japan", title:"Japan", zh:"日本", story:"Our first trip abroad together, and Maggie’s graduation trip, with yakiniku and sushi.", storyZh:"我们第一次一起出国旅行，也是 Maggie 的毕业旅行。一起吃烤肉和寿司。", x:41, y:71 },
-  { key:"europe", title:"Europe", zh:"欧洲", story:"Where Maggie studied abroad, and where our long distance began: we had been together for just a month. On Mayne’s graduation trip, we visited the places Maggie had shown him over video calls, from Barcelona to Geneva and Paris, with croissants along the way.", storyZh:"Maggie 交换留学的地方，也是我们异地恋开始的地方：那时我们才在一起一个月。Mayne 毕业旅行的时候，我们把 Maggie 在视频里给他看过的地方又走了一遍，从巴塞罗那到日内瓦，再到巴黎。走累了就停下来吃个可颂。", x:56, y:43 },
+  { key:"europe", title:"Europe", zh:"欧洲", story:"Where Maggie studied abroad, and where their long distance began: they had been together for just a month. On Mayne’s graduation trip, the two of them visited the places Maggie had shown him over video calls, from Barcelona to Geneva and Paris, with croissants along the way.", storyZh:"Maggie 交换留学的地方，也是他们异地恋开始的地方：那时他们才在一起一个月。Mayne 毕业旅行的时候，两个人把 Maggie 在视频里给他看过的地方又走了一遍，从巴塞罗那到日内瓦，再到巴黎。走累了就停下来吃个可颂。", x:56, y:43 },
   { key:"hollywood", title:"Los Angeles", zh:"洛杉矶", story:"Maggie moved to Los Angeles first to do her master’s at USC, while Mayne was interning in the Bay Area.", storyZh:"Maggie 先到洛杉矶，在 USC 读硕士。那时 Mayne 在湾区实习。", x:73.5, y:69.4 },
   { key:"bay-area", title:"Bay Area", zh:"湾区", story:"Across the Golden Gate, where we call home now.", storyZh:"沿着金门大桥，来到我们现在生活的湾区。", x:88.7, y:44.9 },
 ] as const;

@@ -75,7 +75,7 @@ function stop(card: HTMLElement) {
   card.style.opacity = "";
 }
 
-export function openCard(card: HTMLElement, delay = 240) {
+export function openCard(card: HTMLElement, delay = 120) {
   stop(card);
   card.getAnimations().forEach((a) => a.cancel());
   const sticker = cardSticker(card), home = mapSticker();
@@ -91,7 +91,7 @@ export function openCard(card: HTMLElement, delay = 240) {
   card.dataset.phase = "flight";
   card.style.opacity = "0";
 
-  // Let the map start tilting first, then the landmark lifts off it.
+  // A beat after arriving, the landmark lifts off the map.
   shot.timer = window.setTimeout(async () => {
     const from = home.getBoundingClientRect();
     const to = pictureRect(sticker);

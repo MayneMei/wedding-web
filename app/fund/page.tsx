@@ -1,11 +1,6 @@
-import type { Metadata } from "next";
-import FundPage from "@/components/fund-page";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "Maggie & Mayne · Wedding Fund",
-  description: "Maggie and Mayne’s wedding fund.",
-};
-
+// The wedding fund lives in its card on the home page (and in the Los Angeles stop of the journey).
 export default function Page() {
-  return <FundPage />;
+  redirect("/#fund");
 }

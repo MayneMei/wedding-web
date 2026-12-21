@@ -746,7 +746,6 @@ export function StageGame({ stage, paused, zh, catImg, stops, onArrive }: Props)
   const st = shownStage;
   const styleVars = size ? { width: size.W + "px", height: size.H + "px" } : undefined;
   return <div className="pixel-walk" ref={rootEl} data-loaded={loaded} data-focus={paused}>
-    <div className="pixel-sky" aria-hidden="true" />
     <div className="pixel-map-viewport" ref={viewport}>
       <div className="pixel-tilt">
         <div className="pixel-map-scene" ref={world} style={styleVars} aria-label={t("Countryside wedding journey. Tap the glowing landmark to walk there.", "婚礼旅程地图，点击发光的地标前往下一站。")}>
@@ -800,7 +799,6 @@ export function StageGame({ stage, paused, zh, catImg, stops, onArrive }: Props)
           </button>
         </div>
       </div>
-      <div className="pixel-haze" aria-hidden="true" />
     </div>
     {active && phase === "ready" && <p className="pixel-hint" aria-hidden="true">{st === 0 ? t("Tap the glowing stop to start walking", "点一下发光的地点，出发吧") : t("Tap " + stops[st].title + " to walk on", "点" + stops[st].title + "，继续出发")}</p>}
     {active && phase === "settled" && <p className="pixel-hint" aria-hidden="true">{t("Tap " + stops[st].title + " to open it again", "点" + stops[st].title + "再看一次")}</p>}

@@ -5,20 +5,20 @@ const partners = [
   ["Next Door Solutions", "https://www.nextdoorsolutions.org/", "Supporting survivors of domestic violence in rebuilding safe and independent lives.", "帮助家暴幸存者重建安全、独立的生活。"],
 ];
 
-// The wedding fund: in the journey it is the Los Angeles card itself (with the RSVP note), and /fund shows it on its own.
-export function WeddingFund({ zh, note, onNote }: { zh: boolean; note?: string; onNote?: (value: string) => void }) {
+// The wedding fund: in the journey it is the Los Angeles card itself (with the RSVP note), and the home page has it
+// in its own card there (`bare`: that card already has its heading).
+export function WeddingFund({ zh, note, onNote, bare = false }: { zh: boolean; note?: string; onNote?: (value: string) => void; bare?: boolean }) {
   const t = (en: string, cn: string) => zh ? cn : en;
-  return <section className="fund-letter" aria-labelledby="fund-title">
-    <header>
+  return <section className="fund-letter" aria-labelledby={bare ? undefined : "fund-title"}>
+    {!bare && <header>
       <div className="fund-cats" aria-hidden="true">
         <img src="/pixel-walk/toothless.png" alt="" />
         <svg width="21" height="18" viewBox="0 0 14 12" fill="currentColor"><path d="M2 0h4v2h2V0h4v2h2v4h-2v2h-2v2H8v2H6v-2H4V8H2V6H0V2h2Z"/></svg>
         <img src="/pixel-walk/coalball.png" alt="" />
       </div>
       <h3 id="fund-title">{t("Our Wedding Fund", "我们的新婚基金")}</h3>
-    </header>
+    </header>}
     <p>{t("Celebrating this special day with our favorite people means the world to us. In lieu of traditional gifts, we’ve created a wedding fund to celebrate the beginning of our married life together.", "能和最亲爱的你们一起庆祝这一天，对我们来说意义非凡。我们准备了一份新婚基金，代替传统的实物礼物，迎接两个人的新生活。")}</p>
-    <p>{t("If you’re wondering how much to give, $50–$150 per person is a suggested range, simply as a reference rather than an expectation. Any amount that feels comfortable to you is warmly appreciated.", "如果你想有个参考，每人 50–150 美元就好。这只是参考，完全随心。无论多少，我们都很感谢你的心意。")}</p>
     <div className="fund-payment">
       <a className="fund-venmo-link" href="https://venmo.com/u/Enpei-Mei" target="_blank" rel="noopener noreferrer">{t("Open Venmo", "打开 Venmo")}</a>
       <div className="fund-venmo-handle">@Enpei-Mei</div>

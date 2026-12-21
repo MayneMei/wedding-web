@@ -95,16 +95,11 @@
 .journey-root:has(.pixel-walk) .journey-top-tools .journey-back,
 .journey-root:has(.pixel-walk) .journey-language { background:#fefaf2e8; border:1px solid #e6dfcd; box-shadow:0 2px 8px #37442b20; }
 
-/* The sky only shows when the map tilts up into 3D. */
 .pixel-walk { position:absolute; inset:0; overflow:hidden; background:#a8b782; }
-.pixel-sky { position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity 1s ease; background:linear-gradient(#f3e5c9 0%, #e7e6c4 28%, #bcc796 60%, #a8b782 100%); }
-.pixel-walk[data-focus=true] .pixel-sky { opacity:1; }
 .pixel-map-viewport { position:absolute; inset:0; overflow:hidden; perspective:1100px; perspective-origin:50% 30%; opacity:0; transition:opacity .9s ease; touch-action:manipulation; }
 .pixel-walk[data-loaded=true] .pixel-map-viewport { opacity:1; }
 .pixel-tilt { position:absolute; inset:0; transform-origin:50% 56%; transition:transform 1.05s cubic-bezier(.65,0,.25,1); will-change:transform; }
-.pixel-walk[data-focus=true] .pixel-tilt { transform:rotateX(40deg) scale(1.16); transition-duration:1.15s; }
 .pixel-walk[data-close] .pixel-tilt { transform:scale(1.42); transition-duration:1.5s; transition-timing-function:cubic-bezier(.45,0,.2,1); }
-.pixel-walk[data-close][data-focus=true] .pixel-tilt { transform:rotateX(36deg) scale(1.42); transition-duration:1.15s; }
 .pixel-map-scene { position:absolute; left:0; top:0; isolation:isolate; will-change:transform; backface-visibility:hidden; }
 .pixel-terrain { position:absolute; inset:0; width:100%; height:100%; image-rendering:pixelated; pointer-events:none; user-select:none; }
 .pixel-edge { position:absolute; left:0; width:100%; height:30%; overflow:hidden; pointer-events:none; }
@@ -118,18 +113,13 @@
 .pixel-edge-bottom::after { background:linear-gradient(#a8b78200 0%, #a8b782cc 65%, #a8b782 100%); }
 /* Soft edges where the map meets the open field on wide screens. */
 .pixel-map-scene::after { content:""; position:absolute; inset:0; pointer-events:none; z-index:1; box-shadow:inset 26px 0 26px -14px #a8b782, inset -26px 0 26px -14px #a8b782; }
-.pixel-haze { position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity 1s ease;
-  background:linear-gradient(#f6ecd6 0%, #f6ecd6b0 16%, #f6ecd600 46%), radial-gradient(120% 85% at 50% 58%, transparent 50%, #2b362533 100%); }
-.pixel-walk[data-focus=true] .pixel-haze { opacity:1; transition-delay:.15s; }
 
-/* Landmarks are pop-up book pieces: when the map tilts back, they stand up straight. */
+/* Landmarks sit flat on the map; their parts move in place (see the layer rules below). */
 .pixel-landmark { position:absolute; display:block; transform:translate(-50%,-50%); padding:0; border:0; background:none; cursor:default; opacity:1; -webkit-tap-highlight-color:transparent; }
 .lm-art { position:absolute; inset:0; transform-origin:50% 92%; transition:transform 1.05s cubic-bezier(.34,1.3,.5,1) calc(var(--rise,0)*45ms); }
 .lm-art img { position:absolute; inset:0; width:100%; height:100%; user-select:none; pointer-events:none; }
 .lm-base { object-fit:contain; }
 .lm-base,.lm-layer[data-out] { filter:drop-shadow(0 2px 1px #59472e55); }
-.pixel-walk[data-focus=true] .lm-art { transform:scaleY(1.31); }
-.pixel-walk[data-focus=true] .pixel-landmark[data-state=current] .lm-art,.pixel-walk[data-focus=true] .lm-front[data-state=current] .lm-art { transform:scaleY(1.31) scale(1.06); }
 .pixel-landmark[data-ready=true] { cursor:pointer; }
 .pixel-landmark[data-ready=true]:hover .lm-art { transform:translateY(-2px); transition-duration:.22s; transition-delay:0s; }
 
@@ -174,15 +164,12 @@
 .pixel-cat { position:absolute; left:0; top:0; translate:-50% -96%; transition:translate 1.05s cubic-bezier(.34,1.3,.5,1); aspect-ratio:1; padding:0; border:0; background:none; opacity:1; cursor:pointer; will-change:transform; -webkit-tap-highlight-color:transparent; }
 .pixel-cat:disabled { cursor:default; }
 .pixel-cat[data-away] { pointer-events:none; }
-/* A cat sitting on a landmark rises with it when the landmark stands up (scaleY 1.31 × 1.06 about its base). */
-.pixel-walk[data-focus=true] .pixel-cat[data-attached] { translate:calc(-50% + var(--ax,0px) * .06) calc(-96% - var(--ay,0px) * .3886); }
 .pixel-cat-pose { position:absolute; inset:0; display:block; transform-origin:50% 95%; will-change:transform,opacity; }
 /* The cat's shadow is its own element on the map, multiplied into whatever is under it,
    so on a croissant it darkens the crust and on the path the sand. */
 .pixel-cat-ground { position:absolute; left:0; top:0; aspect-ratio:3.4; translate:-50% -50%; border-radius:50%; pointer-events:none;
   background:radial-gradient(closest-side, #1d2540c4 0%, #1d254080 50%, #1d254000 100%); mix-blend-mode:multiply; transition:translate 1.05s cubic-bezier(.34,1.3,.5,1); will-change:transform,opacity; }
 .pixel-cat-ground[data-hidden] { visibility:hidden; }
-.pixel-walk[data-focus=true] .pixel-cat-ground[data-attached] { translate:calc(-50% + var(--ax,0px) * .06) calc(-50% - var(--ay,0px) * .3886); }
 /* Inside a scene the cat turns into the stickers' drawing: smooth, ink-lined, pencil-grained. */
 .pixel-cat-body img.art { opacity:0; image-rendering:auto; transition:opacity .5s ease; }
 .pixel-cat-body img.px { transition:opacity .5s ease; }
@@ -199,7 +186,6 @@
 .pixel-cat[data-frame="3"] img[data-f="3"],.pixel-cat[data-frame="r0"] img[data-f="r0"],.pixel-cat[data-frame="r1"] img[data-f="r1"],
 .pixel-cat[data-frame="r2"] img[data-f="r2"],.pixel-cat[data-frame="r3"] img[data-f="r3"],.pixel-cat[data-frame="r4"] img[data-f="r4"],
 .pixel-cat[data-frame="r5"] img[data-f="r5"] { visibility:visible; }
-.pixel-walk[data-focus=true] .pixel-cat .pixel-cat-body { animation:none; transform:scaleX(var(--face,1)) scaleY(1.31); }
 .pixel-walk[data-focus=false] .pixel-cat[data-idle] .pixel-cat-body { animation:cat-idle 2.7s ease-in-out infinite; }
 /* Scene beats: reaching for something on the landmark, then chewing it. */
 .pixel-walk[data-cue=reach] .pixel-cat .pixel-cat-body { animation:cat-reach .9s ease-in-out both; }
@@ -235,9 +221,6 @@
 @media(prefers-reduced-motion:reduce) {
   .pixel-cat-body,.pixel-cat-pose,.lm-layer,.pixel-crumb,.pixel-ground-glow,.pixel-destination-glint,.pixel-pollen,.pixel-dust,.pixel-hint {animation:none!important;}
   .pixel-tilt,.lm-art,.lm-layer,.pixel-cat-body,.pixel-map-viewport { transition:none!important; }
-  .pixel-walk[data-focus=true] .pixel-tilt { transform:none; }
-  .pixel-walk[data-focus=true] .pixel-cat-body { transform:scaleX(var(--face,1)); }
-  .pixel-walk[data-focus=true] .lm-art { transform:none; }
 }
 
 /* The card itself is animated from script (it grows out of the landmark); the map behind stays sharp. */

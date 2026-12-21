@@ -3,7 +3,9 @@
 import { dateLabel, type GuestSettings } from "@/lib/wedding-shared";
 import { LanguageSwitch, useWeddingLanguage } from "./wedding-guest-ui";
 import { WelcomeHero } from "./welcome-hero";
+import { WeddingFund } from "./wedding-fund";
 import "./journey.css";
+import "./wedding-fund.css";
 
 // The public home page. RSVPs happen on each guest's personal link, so this page shares the details instead.
 export default function HomePage({ config }: { config: GuestSettings }) {
@@ -57,11 +59,10 @@ export default function HomePage({ config }: { config: GuestSettings }) {
             ? t(`Please reply by ${dateLabel(config.deadline, false)}, using the personal link we sent you.`, `请在 ${dateLabel(config.deadline, true)} 前，用我们发给你的专属链接回复。`)
             : t("Please reply using the personal link we sent you.", "请用我们发给你的专属链接回复。")}</p>
         </article>
-        <article className="home-card">
+        <article id="fund" className="home-card home-fund">
           <span className="home-icon" aria-hidden="true">💝</span>
           <h3>{t("Wedding fund", "新婚基金")}</h3>
-          <p>{t("Celebrating with you is the best gift. In lieu of traditional gifts, we’ve created a wedding fund.", "能和你一起庆祝，就是最好的礼物。我们准备了一份新婚基金，代替传统的实物礼物。")}</p>
-          <p><a href="/fund">{t("See our wedding fund", "查看新婚基金")} →</a></p>
+          <WeddingFund zh={zh} bare />
         </article>
       </div>
       <p className="home-sign">{t("With love,", "爱你们的")}<br /><span>Maggie &amp; Mayne</span></p>

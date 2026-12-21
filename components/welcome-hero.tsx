@@ -29,6 +29,7 @@ export function WelcomeHero({ zh, config, children }: { zh: boolean; config: Gue
       <div className="welcome-when">
         <p className={zh ? "welcome-day is-zh" : "welcome-day"}>{zh ? dateLabel(config.date, true).replace(/日(?=星期)/, "日 · ") : dateLabel(config.date, false)}</p>
         <p className="welcome-venue">{config.venue}</p>
+        {config.deadline && <p className="welcome-deadline"><time dateTime={config.deadline}>{c("welcome.rsvpBy", { date: dateLabel(config.deadline, zh, true) })}</time></p>}
       </div>
       {children}
     </div>

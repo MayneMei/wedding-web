@@ -293,7 +293,7 @@ export default function Dashboard({ initialInvitations, initialSettings, role }:
         <input type="date" required value={config.date} onChange={(event) => setConfig({ ...config, date: event.target.value })} />
       </label>
       <label className="input-label">RSVP deadline (Pacific time)
-        <input type="date" max={config.date} value={config.deadline} onChange={(event) => setConfig({ ...config, deadline: event.target.value })} />
+        <input type="date" required max={config.date} value={config.deadline} onChange={(event) => setConfig({ ...config, deadline: event.target.value })} />
       </label>
       <label className="input-label">Venue
         <input required maxLength={100} value={config.venue} onChange={(event) => setConfig({ ...config, venue: event.target.value })} />

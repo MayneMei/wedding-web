@@ -28,7 +28,7 @@ export const defaultSettings: WeddingSettings = {
   date: "2027-04-23",
   venue: "Brindare Napa Valley",
   location: "St. Helena, California",
-  deadline: "",
+  deadline: "2027-02-23",
   schedule: "",
   parking: "",
   attire: "",

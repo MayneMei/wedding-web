@@ -43,7 +43,7 @@ export const settingsSchema = z.object({
   date: calendarDate,
   venue: name,
   location: name,
-  deadline: z.union([calendarDate, z.literal("")]),
+  deadline: calendarDate,
   schedule: z.string().trim().max(1200),
   parking: z.string().trim().max(1200),
   attire: z.string().trim().max(1200),
@@ -65,7 +65,7 @@ export const settingsSchema = z.object({
 
 export async function settings() {
   const [row] = await getDb().select().from(weddingSettings).where(eq(weddingSettings.id, 1));
-  return { ...defaultSettings, ...row?.settings };
+  return { ...defaultSettings, ...row?.settings, deadline: row?.settings?.deadline || defaultSettings.deadline };
 }
 
 export async function saveSettings(value: z.infer<typeof settingsSchema>) {

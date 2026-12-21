@@ -14,8 +14,9 @@ type Point = readonly [number, number];
 type Phase = "ready" | "walking" | "reacting" | "settled";
 type Size = { W: number; H: number; vw: number; vh: number };
 
-// The terrain is 948×1659 crayon art; everything below is placed on that picture.
+// The map is 948×1659 units, drawn by scripts/draw-map.cjs; everything below is placed on that picture.
 const MAP_RATIO = 1659 / 948;
+const MAP_ART = "/map/world.webp", MAP_WIDE = "/map/world-wide.webp", WIDE = "(min-width: 641px)"; // the map is at most 640px wide
 const poses = ["walk-0", "walk-1", "walk-2", "walk-3", "wave", "sip", "sniff", "chew", "climb", "sit", "idle", "jump"] as const;
 const CAT_WIDTH = 11; // % of the map width; the cat sprite is square
 
@@ -379,7 +380,7 @@ export function StageGame({ stage, paused, zh, catImg, stops, onArrive }: Props)
   useEffect(() => {
     let live = true;
     const keys = stopKeys.split(",");
-    const urls = ["/crayon/terrain.webp", ...keys.map((key) => "/waypoint-" + key + ".webp"),
+    const urls = [window.matchMedia(WIDE).matches ? MAP_WIDE : MAP_ART, ...keys.map((key) => "/waypoint-" + key + ".webp"),
       ...keys.flatMap((key) => [...(ART[key]?.base ? [layerSrc(key, "base")] : []), ...(ART[key]?.layers ?? []).map((l) => layerSrc(key, l.name))]),
       ...poses.map(pose => `/crayon/${cat}-${pose}.webp`)];
     const fallback = window.setTimeout(() => live && setLoaded(true), 3500);
@@ -599,7 +600,7 @@ export function StageGame({ stage, paused, zh, catImg, stops, onArrive }: Props)
     const y = keep(fy - sz.vh * anchor, feet + Math.min(28, sz.vh * .05) - sz.vh, feet - 2 * half - Math.min(70, sz.vh * .12));
     return clampCam(x, y, sz, s.close ? sz.vh * .28 : 0);
   };
-  // In a close-up the camera may look a little past the map's top or bottom, onto the mirrored edge strips.
+  // In a close-up the camera may look a little past the map's top or bottom, where the picture carries on.
   const clampCam = (x: number, y: number, sz: Size, slack = 0) => ({
     x: sz.W <= sz.vw ? (sz.W - sz.vw) / 2 : Math.max(0, Math.min(sz.W - sz.vw, x)),
     y: sz.H <= sz.vh ? (sz.H - sz.vh) / 2 : Math.max(-slack, Math.min(sz.H - sz.vh + slack, y)),
@@ -788,10 +789,11 @@ export function StageGame({ stage, paused, zh, catImg, stops, onArrive }: Props)
     <div className="pixel-map-viewport" ref={viewport}>
       <div className="pixel-tilt">
         <div className="pixel-map-scene" ref={world} style={styleVars} aria-label={t("Countryside wedding journey. Tap the glowing landmark to walk there.", "婚礼旅程地图，点击发光的地标前往下一站。")}>
-          <img className="pixel-terrain" src="/crayon/terrain.webp" alt="" draggable={false} />
-          {/* The countryside carries on a little past the map's top and bottom edges (mirrored, fading out). */}
-          <span className="pixel-edge pixel-edge-top" aria-hidden="true"><img src="/crayon/terrain.webp" alt="" draggable={false} /></span>
-          <span className="pixel-edge pixel-edge-bottom" aria-hidden="true"><img src="/crayon/terrain.webp" alt="" draggable={false} /></span>
+          {/* The picture runs on past the map's top and bottom, and on wide screens past its sides too. */}
+          <picture>
+            <source media={WIDE} srcSet={MAP_WIDE} />
+            <img className="pixel-terrain" src={MAP_ART} alt="" draggable={false} />
+          </picture>
           {[[13, 17], [83, 33], [43, 54], [17, 75], [84, 91], [56, 12]].map(([x, y], i) => <i key={i} className="pixel-pollen" style={{ left: x + "%", top: y + "%", "--delay": -i * 1.7 + "s" } as CSSProperties} />)}
           {stops.map((stop, index) => {
             const lm = LANDMARKS[index];

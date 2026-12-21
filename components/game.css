@@ -89,30 +89,21 @@
 
 
 /* A seamless little countryside world; the waypoints themselves are the controls. */
-.journey-map:has(.pixel-walk) { background:#a8b782; height:100svh; min-height:0; }
+.journey-map:has(.pixel-walk) { background:#bccb8d; height:100svh; min-height:0; }
 .journey-map:has(.pixel-walk) .journey-map-heading { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 .journey-root:has(.pixel-walk) .journey-top-tools { inset: max(12px,env(safe-area-inset-top)) 14px auto; z-index:6; }
 .journey-root:has(.pixel-walk) .journey-top-tools .journey-back,
 .journey-root:has(.pixel-walk) .journey-language { background:#fefaf2e8; border:1px solid #e6dfcd; box-shadow:0 2px 8px #37442b20; }
 
-.pixel-walk { position:absolute; inset:0; overflow:hidden; background:#a8b782; }
+.pixel-walk { position:absolute; inset:0; overflow:hidden; background:#bccb8d; }
 .pixel-map-viewport { position:absolute; inset:0; overflow:hidden; perspective:1100px; perspective-origin:50% 30%; opacity:0; transition:opacity .9s ease; touch-action:manipulation; }
 .pixel-walk[data-loaded=true] .pixel-map-viewport { opacity:1; }
 .pixel-tilt { position:absolute; inset:0; transform-origin:50% 56%; transition:transform 1.05s cubic-bezier(.65,0,.25,1); will-change:transform; }
 .pixel-walk[data-close] .pixel-tilt { transform:scale(1.42); transition-duration:1.5s; transition-timing-function:cubic-bezier(.45,0,.2,1); }
 .pixel-map-scene { position:absolute; left:0; top:0; isolation:isolate; will-change:transform; backface-visibility:hidden; }
-.pixel-terrain { position:absolute; inset:0; width:100%; height:100%; image-rendering:auto; pointer-events:none; user-select:none; }
-.pixel-edge { position:absolute; left:0; width:100%; height:30%; overflow:hidden; pointer-events:none; }
-.pixel-edge img { position:absolute; left:0; width:100%; height:333.34%; image-rendering:auto; transform:scaleY(-1); user-select:none; }
-.pixel-edge-top { bottom:100%; }
-.pixel-edge-top img { bottom:0; }
-.pixel-edge-bottom { top:100%; }
-.pixel-edge-bottom img { top:0; }
-.pixel-edge::after { content:""; position:absolute; inset:0; }
-.pixel-edge-top::after { background:linear-gradient(#a8b782 0%, #a8b782cc 35%, #a8b78200 100%); }
-.pixel-edge-bottom::after { background:linear-gradient(#a8b78200 0%, #a8b782cc 65%, #a8b782 100%); }
-/* Soft edges where the map meets the open field on wide screens. */
-.pixel-map-scene::after { content:""; position:absolute; inset:0; pointer-events:none; z-index:1; box-shadow:inset 26px 0 26px -14px #a8b782, inset -26px 0 26px -14px #a8b782; }
+/* The map's picture carries on 24% past its top and bottom; the wide one also 130% past each side (scripts/draw-map.cjs). */
+.pixel-terrain { position:absolute; left:0; top:-24%; width:100%; height:148%; max-width:none; pointer-events:none; user-select:none; }
+@media (min-width:641px) { .pixel-terrain { left:-130%; width:360%; } }
 
 /* Landmarks sit flat on the map; their parts move in place (see the layer rules below). */
 .pixel-landmark { position:absolute; display:block; transform:translate(-50%,-50%); padding:0; border:0; background:none; cursor:default; opacity:1; -webkit-tap-highlight-color:transparent; }

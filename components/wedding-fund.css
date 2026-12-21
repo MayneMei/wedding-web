@@ -26,6 +26,10 @@
 .fund-venmo-handle {font:400 14px/1.5 var(--sans);margin-top:8px}
 .fund-qr summary {font:500 14px/1.5 var(--sans);cursor:pointer;padding:9px 0 0;color:#485737}
 .fund-qr img {display:block;width:min(100%,246px);height:auto;margin:12px auto 0;background:white;border-radius:4px}
+/* Zelle, under Venmo in the same box. */
+.fund-or {display:flex;align-items:center;gap:10px;margin:14px 0 6px;font:500 13px/1 var(--sans);color:#6b7560}
+.fund-or::before,.fund-or::after {content:"";flex:1;height:1px;background:#c9d0bb}
+.fund-letter .fund-zelle {margin:0;font:400 14px/1.5 var(--sans)}
 /* /fund: the same letter on a sheet of its own. */
 .fund-page { padding: 76px 16px 48px; background: linear-gradient(180deg, #fefaf2 55%, #f3e0d2 100%); }
 .fund-page .journey-top-tools a { text-decoration: none; display: inline-flex; align-items: center; }

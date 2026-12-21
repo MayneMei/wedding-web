@@ -25,6 +25,12 @@ export function WeddingFund({ zh, note, onNote }: { zh: boolean; note?: string; 
         <summary>{t("Show Venmo QR code", "显示 Venmo 二维码")}</summary>
         <img src="/wedding-venmo-qr.png" width={590} height={590} alt={t("Venmo QR code for Enpei Mei (@Enpei-Mei)", "Enpei Mei（@Enpei-Mei）的 Venmo 收款二维码")} />
       </details>
+      <div className="fund-or"><span>{t("or Zelle", "或者用 Zelle")}</span></div>
+      <p className="fund-zelle">{t("Scan with your bank’s app to send to Enpei Mei.", "用银行 app 扫码，转给 Enpei Mei。")}</p>
+      <details className="fund-qr">
+        <summary>{t("Show Zelle QR code", "显示 Zelle 二维码")}</summary>
+        <img src="/wedding-zelle-qr.png" width={696} height={696} alt={t("Zelle QR code for Enpei Mei", "Enpei Mei 的 Zelle 收款二维码")} />
+      </details>
     </div>
     <h4>{t("Giving Back", "回馈社区")}</h4>
     <p>{t("The Bay Area is home now, and we’d like to give something back. In honor of our wedding, we’ll donate ", "湾区是我们的家，我们也想为这里做点什么。所以我们会把收到的礼金拿出 ")}<strong>10%</strong>{t(" of every monetary gift we receive to these local nonprofits.", "，捐给下面这几家本地公益组织。")}</p>

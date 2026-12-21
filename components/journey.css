@@ -662,3 +662,5 @@
 .welcome-note .welcome-kicker, .welcome-venue { color: var(--green); }
 .welcome-swash path { stroke: var(--olive); }
 .journey-characters .journey-cat-art,.journey-end-cats .journey-cat-art { image-rendering:pixelated; }
+.journey-dialog .journey-note { margin: -2px 0 10px !important; padding: 8px 12px; border-left: 3px solid #e7b9a2; border-radius: 4px 10px 10px 4px; background: #fbefe6; font-size: 14px; line-height: 1.45; }
+.journey-dialog .journey-registry { display: inline-flex; gap: 6px; margin-top: 14px; text-decoration: none; }

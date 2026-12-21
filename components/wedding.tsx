@@ -17,8 +17,8 @@ import { sendOff, warmSendOff } from "./send-off";
 const stops = [
   { key:"ann-arbor", title:"Ann Arbor", zh:"安娜堡", story:"Where we met and got together.", storyZh:"我们相遇、走到一起的地方。", x:11, y:67.5 },
   { key:"china", title:"Guangzhou & Xiamen", zh:"广州与厦门", story:"Our first trip together, from Guangzhou dim sum and lemon tea to Gulangyu.", storyZh:"第一次一起旅行，从广州的肠粉、点心和柠檬茶，到厦门的鼓浪屿。", x:27, y:43.5 },
-  { key:"japan", title:"Japan", zh:"日本", story:"Our first trip abroad together, with yakiniku and sushi.", storyZh:"我们第一次一起出国旅行，一起吃烤肉和寿司。", x:41, y:71 },
-  { key:"europe", title:"Europe", zh:"欧洲", story:"From Barcelona to the Swiss Alps and Paris, with croissants along the way.", storyZh:"从巴塞罗那到瑞士雪山，再到巴黎。走累了就停下来吃个可颂。", x:56, y:43 },
+  { key:"japan", title:"Japan", zh:"日本", story:"Our first trip abroad together, and Maggie’s graduation trip, with yakiniku and sushi.", storyZh:"我们第一次一起出国旅行，也是 Maggie 的毕业旅行。一起吃烤肉和寿司。", x:41, y:71 },
+  { key:"europe", title:"Europe", zh:"欧洲", story:"Where Maggie studied abroad, and where our long distance began: we had been together for just a month. On Mayne’s graduation trip, we visited the places Maggie had shown him over video calls, from Barcelona to Geneva and Paris, with croissants along the way.", storyZh:"Maggie 交换留学的地方，也是我们异地恋开始的地方：那时我们才在一起一个月。Mayne 毕业旅行的时候，我们把 Maggie 在视频里给他看过的地方又走了一遍，从巴塞罗那到日内瓦，再到巴黎。走累了就停下来吃个可颂。", x:56, y:43 },
   { key:"hollywood", title:"Los Angeles", zh:"洛杉矶", story:"Maggie moved to Los Angeles first to do her master’s at USC, while Mayne was interning in the Bay Area.", storyZh:"Maggie 先到洛杉矶，在 USC 读硕士。那时 Mayne 在湾区实习。", x:73.5, y:69.4 },
   { key:"bay-area", title:"Bay Area", zh:"湾区", story:"Across the Golden Gate, where we call home now.", storyZh:"沿着金门大桥，来到我们现在生活的湾区。", x:88.7, y:44.9 },
 ] as const;
@@ -196,12 +196,19 @@ export default function Wedding({ config, invitation, token, demo = false, inval
         </>}
         {step === 1 && <>
           {names.map((guest,i)=><label key={i}>{guestName(i)} · {t("Will you attend?", "是否出席？")}<select required value={guests[i].status === "pending" ? "" : guests[i].status} onChange={e=>setGuests(guests.map((g,j)=>j===i?{...g,status:e.target.value as "yes"|"no"}:g))}><option value="">{t("Please choose", "请选择")}</option><option value="yes">{t("Joyfully attending","会出席")}</option><option value="no">{t("Unable to attend","无法出席")}</option></select></label>)}
-          {attends && <><label>{t("Will you bring a plus-one?", "会带一位同行宾客（+1）吗？")}<select required value={companion.status==="pending"?"":companion.status} onChange={e=>setCompanion({...companion,status:e.target.value as "yes"|"no"})}><option value="">{t("Please choose","请选择")}</option><option value="yes">{t("Yes","会")}</option><option value="no">{t("No","不会")}</option></select></label>{companion.status==="yes"&&<label>{t("Plus-one name","同行宾客姓名")}<input required maxLength={100} value={companion.name} onChange={e=>setCompanion({...companion,name:e.target.value})}/></label>}</>}
+          {attends && <><label>{t("Will you bring a plus-one?", "会带一位同行宾客（+1）吗？")}<select required value={companion.status==="pending"?"":companion.status} onChange={e=>setCompanion({...companion,status:e.target.value as "yes"|"no"})}><option value="">{t("Please choose","请选择")}</option><option value="yes">{t("Yes","会")}</option><option value="no">{t("No","不会")}</option></select></label>
+            <p className="journey-note">{t("Not sure yet? Choose Yes for now. We order the meals by headcount, so we can’t add a seat later, but we can always take one away.", "还没确定的话，可以先选“会”。我们是按人数订餐的，之后不能再加人，但可以减人。")}</p>
+            {companion.status==="yes"&&<label>{t("Plus-one name","同行宾客姓名")}<input required maxLength={100} value={companion.name} onChange={e=>setCompanion({...companion,name:e.target.value})}/></label>}</>}
           {attends && <div className="journey-dietary">
             <p>{t("Any dietary restrictions or allergies? (optional)", "有饮食限制或过敏吗？（选填）")}</p>
             {guests.map((guest, i) => guest.status === "yes" && <label key={i}>{guestName(i)}<input maxLength={350} placeholder={t("e.g. vegetarian, nut allergy", "例如：素食、坚果过敏")} value={guest.dietary} onChange={e=>setGuests(guests.map((g,j)=>j===i?{...g,dietary:e.target.value}:g))}/></label>)}
             {companion.status === "yes" && <label>{companion.name || t("Your plus-one", "同行宾客")}<input maxLength={350} placeholder={t("e.g. vegetarian, nut allergy", "例如：素食、坚果过敏")} value={companion.dietary} onChange={e=>setCompanion({...companion,dietary:e.target.value})}/></label>}
           </div>}
+          {attends && <>
+            <p className="journey-tip">{t(`Coming from out of town? We recommend arriving at least a day early, by ${dayBefore}.`, `从外地过来吗？建议至少提前一天到，也就是 ${dayBefore} 之前。`)}</p>
+            <label>{t("Where are you traveling from?", "你从哪里过来？")}<input maxLength={120} autoComplete="address-level2" placeholder={t("e.g. Ann Arbor, MI or Shanghai", "例如：安娜堡、上海")} value={travel.from} onChange={e=>setTravel({...travel,from:e.target.value})}/></label>
+            <label>{t("When do you plan to arrive?", "你打算哪天到？")}<input type="date" value={travel.arrival} max={config.date || undefined} onChange={e=>setTravel({...travel,arrival:e.target.value})}/></label>
+          </>}
         </>}
         {step === 2 && <>
           <p className="headshot-intro">{t("A little surprise: we’re making a one-of-a-kind gift for every guest at the wedding. Upload a clear, front-facing photo of yourself so we can make yours.", "小惊喜：我们会在婚礼上为每位宾客准备一份专属礼物。上传一张你本人清晰的正脸照，我们就能为你定制。")}</p>
@@ -217,13 +224,10 @@ export default function Wedding({ config, invitation, token, demo = false, inval
           {attends && <label className="journey-song">{t("A song you want to hear at our afterparty (please dance!)", "afterparty 上你想听哪首歌？")}<input maxLength={200} placeholder={t("Song and artist", "歌名和歌手")} value={song} onChange={e=>setSong(e.target.value)}/></label>}
           <label>{t("A note for Maggie & Mayne (optional)","想对 Maggie 和 Mayne 说的话（选填）")}<textarea maxLength={800} value={note} onChange={e=>setNote(e.target.value)}/></label>
         </>}
-        {step === 4 && (!attends
-          ? <p>{t("Since you can’t make it, no travel details needed. Just continue.", "既然无法出席，就不用填行程啦，直接继续吧。")}</p>
-          : <>
-            <p className="journey-tip">{t(`Coming from out of town? We recommend arriving at least a day early, by ${dayBefore}.`, `从外地过来吗？建议至少提前一天到，也就是 ${dayBefore} 之前。`)}</p>
-            <label>{t("Where are you traveling from?", "你从哪里过来？")}<input maxLength={120} autoComplete="address-level2" placeholder={t("e.g. Ann Arbor, MI or Shanghai", "例如：安娜堡、上海")} value={travel.from} onChange={e=>setTravel({...travel,from:e.target.value})}/></label>
-            <label>{t("When do you plan to arrive?", "你打算哪天到？")}<input type="date" value={travel.arrival} max={config.date || undefined} onChange={e=>setTravel({...travel,arrival:e.target.value})}/></label>
-          </>)}
+        {step === 4 && <>
+          <p className="journey-tip">{t("Celebrating with you is the best gift. If you’d like to give something too, our registry is here.", "能和你一起庆祝，就是最好的礼物。如果还想送点什么，可以看看我们的礼物清单。")}</p>
+          <a className="journey-button game-secondary journey-registry" href="/registry" target="_blank" rel="noreferrer">{t("Open the gift registry", "打开礼物清单")} <span aria-hidden="true">↗</span></a>
+        </>}
         {step === 5 && <dl className="journey-review">
           <div><dt>{t("Name & contact", "姓名与联系方式")}</dt><dd>{[name, contact].filter(Boolean).join(" · ")}</dd></div>
           <div><dt>{t("Attendance", "出席")}</dt><dd>{names.map((guest,i)=> <span key={i}>{guestName(i)} — {guests[i].status==="yes"?t("Attending","出席"):t("Unable to attend","无法出席")}</span>)}{attends && companion.status === "yes" && <span>{companion.name}</span>}</dd></div>

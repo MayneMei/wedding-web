@@ -662,7 +662,7 @@
 .journey-choose, .journey-end { background: linear-gradient(180deg, #fefaf2 55%, #f3e0d2 100%); }
 .welcome-note .welcome-kicker, .welcome-venue { color: var(--green); }
 .welcome-swash path { stroke: var(--olive); }
-.journey-characters .journey-cat-art,.journey-end-cats .journey-cat-art { image-rendering:pixelated; }
+.journey-characters .journey-cat-art,.journey-end-cats .journey-cat-art { image-rendering:auto; }
 /* A form card in sections: a small heading over each, a hairline between them, hints in small type. */
 .journey-dialog .journey-group { clear: both; margin: 16px 0 0; padding: 14px 0 0; border: 0; border-top: 1px dashed #e3cdbd; min-width: 0; }
 .journey-dialog .journey-group:first-of-type { margin-top: 8px; padding-top: 0; border-top: 0; }

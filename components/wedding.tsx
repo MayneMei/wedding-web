@@ -11,7 +11,6 @@ import "./journey.css";
 import "./game.css";
 import { WeddingFund } from "./wedding-fund";
 import "./wedding-fund.css";
-import Link from "next/link";
 import { StageGame } from "./stage-game";
 import { closeCard, openCard } from "./stop-transition";
 import { sendOff, warmSendOff } from "./send-off";
@@ -261,8 +260,11 @@ export default function Wedding({ config, invitation, token, demo = false, inval
       <p>{t("Thank you for walking through our story with us.","谢谢你陪我们把这段故事走了一遍。")}<br/>{attends ? t("We can’t wait to celebrate with you.","婚礼上见，到时候一起好好热闹！") : t("We’ll miss you. Love, Maggie & Mayne.","会想你的！爱你的 Maggie 和 Mayne")}</p>
       <p role="status">{demo?t("This was a sample invitation, so nothing was sent.","这是试玩版，什么都没有发出去。"):closed?t("RSVPs are closed.","回复已经截止了。"):token?t("Got it! Your RSVP is saved.","收到啦，你的回复已经保存。"):t("To RSVP for real, use the personal link we sent you.","要正式回复的话，请用我们发给你的专属链接。")}</p>
       <div className="game-end-actions">
-        <Link className="journey-button" href="/#details">{t("Wedding details","婚礼信息")}</Link>
-        <Link className="journey-button game-secondary" href="/#album">{t("Photo album","相册")}</Link>
+        {/* Plain links: this page keeps its screen in the hash, and a client-side hop to "/#…" could stall on it. */}
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+        <a className="journey-button" href="/#details">{t("Wedding details","婚礼信息")}</a>
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+        <a className="journey-button game-secondary" href="/#album">{t("Photo album","相册")}</a>
       </div>
       {token && !closed && <button className="journey-link" onClick={() => { setStep(0); go(2); }}>{t("Edit your RSVP","修改回复")}</button>}
     </section>}

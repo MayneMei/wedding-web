@@ -165,11 +165,6 @@
 .pixel-cat:disabled { cursor:default; }
 .pixel-cat[data-away] { pointer-events:none; }
 .pixel-cat-pose { position:absolute; inset:0; display:block; transform-origin:50% 95%; will-change:transform,opacity; }
-/* The cat's shadow is its own element on the map, multiplied into whatever is under it,
-   so on a croissant it darkens the crust and on the path the sand. */
-.pixel-cat-ground { position:absolute; left:0; top:0; aspect-ratio:3.4; translate:-50% -50%; border-radius:50%; pointer-events:none;
-  background:radial-gradient(closest-side, #1d2540c4 0%, #1d254080 50%, #1d254000 100%); mix-blend-mode:multiply; transition:translate 1.05s cubic-bezier(.34,1.3,.5,1); will-change:transform,opacity; }
-.pixel-cat-ground[data-hidden] { visibility:hidden; }
 /* Inside a scene the cat turns into the stickers' drawing: smooth, ink-lined, pencil-grained. */
 /* Parts of a landmark that pass in front of the cat: shown only while the cat is behind them. */
 .lm-front { position:absolute; display:block; transform:translate(-50%,-50%); z-index:301; pointer-events:none; }
@@ -203,8 +198,6 @@
 .pixel-crumb { position:absolute; left:0; top:0; z-index:310; border-radius:1px; pointer-events:none; animation:crumb .75s cubic-bezier(.3,0,.7,1) both; }
 @keyframes crumb { 0% {opacity:1; translate:0 0} 35% {translate:calc(var(--dx) * .45) calc(var(--dy) * -.45)} 100% {opacity:0; translate:var(--dx) var(--dy)} }
 @keyframes cat-idle { 0%,100% {transform:scaleX(var(--face,1)) scaleY(1)} 50% {transform:scaleX(var(--face,1)) scaleY(.975)} }
-.pixel-cat[data-walking=true] .pixel-cat-body { animation:cat-bob .36s ease-in-out infinite alternate; }
-@keyframes cat-bob { from {transform:scaleX(var(--face,1)) translateY(0)} to {transform:scaleX(var(--face,1)) translateY(-1.5%)} }
 .pixel-cat[data-reaction=maple] .pixel-cat-body { animation:reaction-reach 1.7s ease-in-out both; }
 .pixel-cat[data-reaction=tea] .pixel-cat-body { animation:reaction-sip 1.7s ease-in-out both; }
 .pixel-cat[data-reaction=sushi] .pixel-cat-body,.pixel-cat[data-reaction=croissant] .pixel-cat-body { animation:reaction-sniff 1.7s ease-in-out both; }
@@ -249,7 +242,7 @@
 .journey-root .pixel-landmark:disabled,.journey-root .pixel-cat:disabled { opacity:1; filter:none; }
 
 /* The finale after sending the RSVP (components/send-off.ts): one fixed layer over the page. */
-.pixel-walk[data-sendoff] .pixel-cat-body img,.pixel-walk[data-sendoff] .pixel-cat-ground,.pixel-walk[data-sendoff] .pixel-hint { visibility:hidden !important; }
+.pixel-walk[data-sendoff] .pixel-cat-body img,.pixel-walk[data-sendoff] .pixel-hint { visibility:hidden !important; }
 .sendoff { position:fixed; inset:0; z-index:1000; overflow:hidden; pointer-events:auto; perspective:1300px; contain:strict; }
 .sendoff > * { position:absolute; left:0; top:0; }
 .so-sky { inset:0; opacity:0; background:

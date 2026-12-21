@@ -136,9 +136,10 @@
 @keyframes hall-glow { 50% { opacity:.78; } }
 .lm-layer[data-layer^=sip] { opacity:0; transition:opacity .32s ease; }
 .pixel-landmark[data-marks~=sip1] [data-layer=sip-0],.pixel-landmark[data-marks~=sip2] [data-layer=sip-1],.pixel-landmark[data-marks~=sip3] [data-layer=sip-2] { opacity:1; }
-/* The straw is a bendy one: it leans over to the cat's mouth, and gives a little tug with each sip. */
-.lm-layer[data-layer=straw] { transform-origin:31.5% 95.5%; transition:rotate .5s cubic-bezier(.3,1.45,.5,1); }
-.pixel-landmark[data-marks~=bend] [data-layer=straw] { rotate:-32deg; }
+/* The straw is a bendy one: the cat pulls it down to its mouth (slowly, along with the cat),
+   it gives a little tug with each sip, and springs back up when let go. */
+.lm-layer[data-layer=straw] { transform-origin:31.5% 95.5%; transition:rotate .55s cubic-bezier(.3,1.6,.5,1); }
+.pixel-landmark[data-marks~=bend] [data-layer=straw] { rotate:-50deg; transition:rotate .75s cubic-bezier(.45,0,.55,1); }
 .pixel-walk[data-cue=sip] .pixel-landmark[data-state=current] [data-layer=straw] { animation:straw-sip .6s ease-in-out infinite; }
 @keyframes straw-sip { 0%,100% {transform:none} 45% {transform:translateY(-2.5%) scaleY(1.02)} }
 .lm-layer[data-layer=bitten] { opacity:0; }

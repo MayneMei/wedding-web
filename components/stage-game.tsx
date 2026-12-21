@@ -124,13 +124,22 @@ const palmWalk = (up: boolean): Beat[] => {
   }));
 };
 const step = (p: Point, dx: number, dy: number): Point => [p[0] + dx, p[1] + dy];
-// China: up onto the plate, onto the rim of the glass, along it; the straw bends over to the cat's mouth.
-// (Pixels of the 470×430 sticker: the straw leaves the glass at its rim and bends there by STRAW_BEND.)
-const STRAW_PIVOT = [267, 63], STRAW_TIP = [280, 8], STRAW_BEND = -32;
+// China: up onto the plate, onto the glass's rim. The cat stands on the rim to the left of the straw,
+// grabs it with a raised paw, steps back to pull it down to its mouth and drinks.
+// (Pixels of the 470×430 sticker: the straw leaves the tea at STRAW_PIVOT and bends there by STRAW_BEND,
+// which the CSS matches. Paw and mouth are measured on the wave and sip sprites, in cat widths from the feet.)
+const STRAW_PIVOT = [267, 63], STRAW_TIP = [280, 8], STRAW_BEND = -50, TEA_SCALE = .5;
+const WAVE_PAW = [.35, -.4], SIP_MOUTH = [.28, -.47];
+const teaFeet = (x: number, y: number, at: readonly number[]): Point => {
+  const w = TEA_SCALE * CAT_WIDTH / LANDMARKS[1].w * 470; // a cat width in sticker pixels
+  return onSticker(1, (x - at[0] * w) / 470, (y - at[1] * w) / 430);
+};
+// Paw on the upright straw, a little below its tip (over its far edge, so the paw covers it).
+const STRAW_GRAB = teaFeet(STRAW_PIVOT[0] + (STRAW_TIP[0] - STRAW_PIVOT[0]) * .73 + 9, STRAW_PIVOT[1] + (STRAW_TIP[1] - STRAW_PIVOT[1]) * .73, WAVE_PAW);
+// Mouth on the bent straw's tip.
 const SIP = (() => {
   const r = STRAW_BEND * Math.PI / 180, dx = STRAW_TIP[0] - STRAW_PIVOT[0], dy = STRAW_TIP[1] - STRAW_PIVOT[1];
-  const tip = [STRAW_PIVOT[0] + dx * Math.cos(r) - dy * Math.sin(r), STRAW_PIVOT[1] + dx * Math.sin(r) + dy * Math.cos(r)];
-  return feetFor(1, (tip[0] + 2) / 470, (tip[1] + 2) / 430, .5, -1);
+  return teaFeet(STRAW_PIVOT[0] + dx * Math.cos(r) - dy * Math.sin(r), STRAW_PIVOT[1] + dx * Math.sin(r) + dy * Math.cos(r), SIP_MOUTH);
 })();
 // Japan: up onto the plate's right-hand ledge, rearing up on hind legs to the maki's top corner.
 const MAKI = feetFor(2, .83, .655, .5, -1, 30);
@@ -158,19 +167,20 @@ const SCENES: Scene[] = [
       { dur: .8, to: landing(0), frame: "walk", scale: 1, front: false },
     ],
   },
-  { // Guangzhou: hop up onto the glass of lemon tea, tiptoe along its rim and drink it down through the straw.
+  { // Guangzhou: hop up onto the glass of lemon tea, pull its straw down and drink it.
     arrive: [
       { dur: .7, to: onSticker(1, .07, .95), frame: "walk", scale: .62, front: true },
       { dur: .5, to: onSticker(1, .2, .76), hop: 1.8, scale: .56, frame: "1", face: 1 },
       { dur: .3 },
-      { dur: .6, to: onSticker(1, .34, .155), hop: 2.6, scale: .5, attach: true },
-      { dur: 1.1, to: [SIP[0] + 1.2, SIP[1]], frame: "walk" },
-      { dur: .3, to: SIP, frame: "1", face: -1 },
-      { dur: .5, mark: "bend" },
+      { dur: .6, to: onSticker(1, .34, .155), hop: 2.6, scale: TEA_SCALE, attach: true },
+      { dur: .9, to: STRAW_GRAB, frame: "walk" },
+      { dur: .3, frame: "1" },
+      { dur: .45, cue: "tug" },
+      { dur: .75, to: SIP, mark: "bend" },
       { dur: .6, cue: "sip", mark: "sip1" },
       { dur: .6, mark: "sip2" },
       { dur: .7, mark: "sip3" },
-      { dur: .5, cue: "" },
+      { dur: .2, cue: "" },
       { dur: .6, unmark: "bend" },
     ],
     leave: [
@@ -393,6 +403,7 @@ export function StageGame({ stage, paused, zh, catImg, stops, onArrive }: Props)
     const frame = s.frame.startsWith("r") ? poses[4 + Number(s.frame.slice(1))] : poses[Number(s.frame)];
     el.dataset.frame = beat?.hop && s.lift > .25 ? "jump"
       : cue === "sip" ? "sip"
+      : cue === "tug" ? "wave"
       : cue === "reach" || cue === "chomp" ? "sniff"
       : cue === "chew" ? "chew"
       : cue === "palm" ? "sit"

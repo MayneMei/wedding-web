@@ -89,30 +89,30 @@
 
 
 /* A seamless little countryside world; the waypoints themselves are the controls. */
-.journey-map:has(.pixel-walk) { background:#adc382; height:100svh; min-height:0; }
+.journey-map:has(.pixel-walk) { background:#a8b782; height:100svh; min-height:0; }
 .journey-map:has(.pixel-walk) .journey-map-heading { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 .journey-root:has(.pixel-walk) .journey-top-tools { inset: max(12px,env(safe-area-inset-top)) 14px auto; z-index:6; }
 .journey-root:has(.pixel-walk) .journey-top-tools .journey-back,
 .journey-root:has(.pixel-walk) .journey-language { background:#fefaf2e8; border:1px solid #e6dfcd; box-shadow:0 2px 8px #37442b20; }
 
-.pixel-walk { position:absolute; inset:0; overflow:hidden; background:#adc382; }
+.pixel-walk { position:absolute; inset:0; overflow:hidden; background:#a8b782; }
 .pixel-map-viewport { position:absolute; inset:0; overflow:hidden; perspective:1100px; perspective-origin:50% 30%; opacity:0; transition:opacity .9s ease; touch-action:manipulation; }
 .pixel-walk[data-loaded=true] .pixel-map-viewport { opacity:1; }
 .pixel-tilt { position:absolute; inset:0; transform-origin:50% 56%; transition:transform 1.05s cubic-bezier(.65,0,.25,1); will-change:transform; }
 .pixel-walk[data-close] .pixel-tilt { transform:scale(1.42); transition-duration:1.5s; transition-timing-function:cubic-bezier(.45,0,.2,1); }
 .pixel-map-scene { position:absolute; left:0; top:0; isolation:isolate; will-change:transform; backface-visibility:hidden; }
-.pixel-terrain { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; user-select:none; }
+.pixel-terrain { position:absolute; inset:0; width:100%; height:100%; image-rendering:pixelated; pointer-events:none; user-select:none; }
 .pixel-edge { position:absolute; left:0; width:100%; height:30%; overflow:hidden; pointer-events:none; }
-.pixel-edge img { position:absolute; left:0; width:100%; height:333.34%; transform:scaleY(-1); user-select:none; }
+.pixel-edge img { position:absolute; left:0; width:100%; height:333.34%; image-rendering:pixelated; transform:scaleY(-1); user-select:none; }
 .pixel-edge-top { bottom:100%; }
 .pixel-edge-top img { bottom:0; }
 .pixel-edge-bottom { top:100%; }
 .pixel-edge-bottom img { top:0; }
 .pixel-edge::after { content:""; position:absolute; inset:0; }
-.pixel-edge-top::after { background:linear-gradient(#adc382 0%, #adc382cc 35%, #adc38200 100%); }
-.pixel-edge-bottom::after { background:linear-gradient(#adc38200 0%, #adc382cc 65%, #adc382 100%); }
+.pixel-edge-top::after { background:linear-gradient(#a8b782 0%, #a8b782cc 35%, #a8b78200 100%); }
+.pixel-edge-bottom::after { background:linear-gradient(#a8b78200 0%, #a8b782cc 65%, #a8b782 100%); }
 /* Soft edges where the map meets the open field on wide screens. */
-.pixel-map-scene::after { content:""; position:absolute; inset:0; pointer-events:none; z-index:1; box-shadow:inset 26px 0 26px -14px #adc382, inset -26px 0 26px -14px #adc382; }
+.pixel-map-scene::after { content:""; position:absolute; inset:0; pointer-events:none; z-index:1; box-shadow:inset 26px 0 26px -14px #a8b782, inset -26px 0 26px -14px #a8b782; }
 
 /* Landmarks sit flat on the map; their parts move in place (see the layer rules below). */
 .pixel-landmark { position:absolute; display:block; transform:translate(-50%,-50%); padding:0; border:0; background:none; cursor:default; opacity:1; -webkit-tap-highlight-color:transparent; }
@@ -181,7 +181,7 @@
 .pixel-walk[data-cue=door-in] .lm-front[data-state=current] [data-layer=porch],
 .pixel-walk[data-aboard] .lm-front[data-state=current] [data-layer=hull] { visibility:visible; }
 .pixel-cat-body { position:absolute; inset:0; display:block; transform:scaleX(var(--face,1)); transform-origin:50% 95%; transition:transform .5s cubic-bezier(.34,1.3,.5,1); }
-.pixel-cat-body img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; object-position:center bottom; visibility:hidden; user-select:none; }
+.pixel-cat-body img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; object-position:center bottom; image-rendering:pixelated; visibility:hidden; user-select:none; }
 .pixel-cat[data-frame="0"] img[data-f="0"],.pixel-cat[data-frame="1"] img[data-f="1"],.pixel-cat[data-frame="2"] img[data-f="2"],
 .pixel-cat[data-frame="3"] img[data-f="3"],.pixel-cat[data-frame="r0"] img[data-f="r0"],.pixel-cat[data-frame="r1"] img[data-f="r1"],
 .pixel-cat[data-frame="r2"] img[data-f="r2"],.pixel-cat[data-frame="r3"] img[data-f="r3"],.pixel-cat[data-frame="r4"] img[data-f="r4"],

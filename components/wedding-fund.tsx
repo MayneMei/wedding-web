@@ -14,9 +14,9 @@ export function WeddingFund({ zh, note, onNote }: { zh: boolean; note?: string; 
   return <section className="fund-letter" aria-labelledby="fund-title">
     <header>
       <div className="fund-cats" aria-hidden="true">
-        <img src="/journey-toothless-walk.webp" alt="" />
+        <img src="/pixel-walk/toothless.png" alt="" />
         <svg width="21" height="18" viewBox="0 0 14 12" fill="currentColor"><path d="M2 0h4v2h2V0h4v2h2v4h-2v2h-2v2H8v2H6v-2H4V8H2V6H0V2h2Z"/></svg>
-        <img src="/journey-coltball-walk.webp" alt="" />
+        <img src="/pixel-walk/coalball.png" alt="" />
       </div>
       <h3 id="fund-title">{c("fund.title")}</h3>
     </header>

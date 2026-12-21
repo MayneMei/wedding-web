@@ -4,6 +4,14 @@ import { useState } from "react";
 import type { Status, WeddingSettings } from "@/db/schema";
 import { invitationsCsv, parseInvitationsCsv } from "@/lib/wedding-csv";
 import { dateLabel, defaultStories, storyStops, type AdminInvite, type Reply } from "@/lib/wedding-shared";
+import { copyEntries } from "@/lib/copy";
+
+// The website text, in the groups the admin edits it in, in page order.
+const copyGroups: [string, typeof copyEntries[number][]][] = [];
+for (const entry of copyEntries) {
+  const last = copyGroups.at(-1);
+  if (last?.[0] === entry.group) last[1].push(entry); else copyGroups.push([entry.group, [entry]]);
+}
 import { invitationEmail, inviteEmailFile } from "@/lib/wedding-email";
 import ReplyForm from "./reply-form";
 import { Album } from "./album";
@@ -324,9 +332,32 @@ export default function Dashboard({ initialInvitations, initialSettings, role }:
           </fieldset>;
         })}
       </div>
+      <div className="wide admin-stories admin-copy">
+        <h2>Website text</h2>
+        <p>Everything else guests read: the questions in each card, the wedding fund, the end page and the home page.
+          Edit and save; an emptied box goes back to the original. <code>{"{name}"}</code>, <code>{"{date}"}</code> and <code>{"{place}"}</code> are
+          filled in for each guest, and <code>**text**</code> shows in bold.</p>
+        {copyGroups.map(([group, entries]) => <details key={group}>
+          <summary>{group}</summary>
+          {entries.map((entry) => {
+            const saved = config.copy?.[entry.key] ?? { en: entry.en, zh: entry.zh };
+            const edit = (lang: "en" | "zh", value: string) =>
+              setConfig({ ...config, copy: { ...config.copy, [entry.key]: { ...saved, [lang]: value } } });
+            return <fieldset key={entry.key}>
+              <legend>{entry.label}</legend>
+              <label className="input-label">English
+                <textarea rows={2} maxLength={1200} value={saved.en} onChange={(event) => edit("en", event.target.value)} />
+              </label>
+              <label className="input-label">中文
+                <textarea rows={2} maxLength={1200} value={saved.zh} onChange={(event) => edit("zh", event.target.value)} />
+              </label>
+            </fieldset>;
+          })}
+        </details>)}
+      </div>
       <div className="wide">
         <h2>Wedding fund</h2>
-        <p>Guests see the wedding fund in the Los Angeles stop and on its own page. Its wording, Venmo and nonprofits live in <code>components/wedding-fund.tsx</code>.</p>
+        <p>Guests see the wedding fund in the Los Angeles stop and on its own page. Its wording is under Website text above; the Venmo and Zelle accounts and the list of nonprofits live in <code>components/wedding-fund.tsx</code>.</p>
         <p><a className="text-button" href="/fund" target="_blank" rel="noreferrer">Open the wedding fund page</a></p>
       </div>
       <div className="wide"><button className="button" disabled={busy}>Save wedding settings</button></div>

@@ -77,6 +77,8 @@ export type WeddingSettings = {
   registry: RegistryItem[];
   /** The landmark stories, by stop key; a missing or empty one falls back to the built-in text. */
   stories?: Partial<Record<string, StoryText>>;
+  /** Overrides of the site's other text, by key of lib/copy.ts; a missing or empty one falls back to the built-in text. */
+  copy?: Partial<Record<string, StoryText>>;
 };
 export type StoryText = { en: string; zh: string };
 

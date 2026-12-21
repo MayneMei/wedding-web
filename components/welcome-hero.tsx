@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { dateLabel, type GuestSettings } from "@/lib/wedding-shared";
+import { useCopy } from "./copy-context";
 
 /**
  * The full-screen illustration with the couple's names and date drawn into it.
@@ -9,6 +10,7 @@ import { dateLabel, type GuestSettings } from "@/lib/wedding-shared";
  */
 export function WelcomeHero({ zh, config, children }: { zh: boolean; config: GuestSettings; children?: ReactNode }) {
   const t = (en: string, cn: string) => zh ? cn : en;
+  const c = useCopy(zh);
   return <section className="journey-welcome">
     <picture>
       <source media="(min-aspect-ratio: 1/1)" srcSet="/home-art-wide.webp" width={2244} height={1402} />
@@ -18,7 +20,7 @@ export function WelcomeHero({ zh, config, children }: { zh: boolean; config: Gue
     {/* Text sits where the original poster had its hand lettering, on a box that tracks the artwork. */}
     <div className="welcome-stage">
       <header className="welcome-note">
-        <p className="welcome-kicker">{t("Welcome to the wedding of", "欢迎参加我们的婚礼")}</p>
+        <p className="welcome-kicker">{c("home.kicker")}</p>
         <h1 tabIndex={-1} className="welcome-names">Maggie <span>&amp;</span> Mayne</h1>
         <svg className="welcome-swash" viewBox="0 0 300 24" aria-hidden="true">
           <path d="M6 15 C 60 4, 120 22, 170 12 S 260 6, 294 13" />

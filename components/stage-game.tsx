@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
+import { useCopy } from "./copy-context";
 
 export type StopInfo = { key: string; title: string; x: number; y: number };
 type Props = {
@@ -294,6 +295,7 @@ function preload(urls: string[]) {
 
 export function StageGame({ stage, paused, zh, catImg, stops, onArrive }: Props) {
   const t = (en: string, cn: string) => zh ? cn : en;
+  const c = useCopy(zh);
   const cat = catImg.includes("toothless") ? "toothless" : "coalball";
   const stopKeys = stops.map((s) => s.key).join(",");
   const [size, setSize] = useState<Size | null>(null);
@@ -800,8 +802,8 @@ export function StageGame({ stage, paused, zh, catImg, stops, onArrive }: Props)
         </div>
       </div>
     </div>
-    {active && phase === "ready" && <p className="pixel-hint" aria-hidden="true">{st === 0 ? t("Tap the glowing landmark to set off", "点一下发光的地标，出发！") : t("Tap " + stops[st].title + " to keep going", "点「" + stops[st].title + "」继续走")}</p>}
-    {active && phase === "settled" && <p className="pixel-hint" aria-hidden="true">{t("Tap " + stops[st].title + " to open it again", "点「" + stops[st].title + "」再看一次")}</p>}
+    {active && phase === "ready" && <p className="pixel-hint" aria-hidden="true">{st === 0 ? c("map.start") : c("map.next", { place: stops[st].title })}</p>}
+    {active && phase === "settled" && <p className="pixel-hint" aria-hidden="true">{c("map.again", { place: stops[st].title })}</p>}
     <span role="status" className="pixel-sr-only">{phase === "walking" && st < stage ? t("Leaving " + stops[st].title, "离开" + stops[st].title) : phase === "walking" ? t("Walking to " + stops[st].title, "正在前往" + stops[st].title) : phase === "reacting" || phase === "settled" ? t("Arrived at " + stops[st].title, "到达" + stops[st].title) : t("Next: " + stops[st].title, "下一站：" + stops[st].title)}</span>
   </div>;
 }

@@ -105,8 +105,8 @@ export function makeToken(name: string) {
 }
 
 export function guestSettings(settings: WeddingSettings): GuestSettings {
-  const { date, venue, location, deadline, schedule, parking, attire, registry, stories } = settings;
-  return { date, venue, location, deadline, schedule, parking, attire, registry, stories };
+  const { date, venue, location, deadline, schedule, parking, attire, registry, stories, copy } = settings;
+  return { date, venue, location, deadline, schedule, parking, attire, registry, stories, copy };
 }
 
 export function deadlineClosed(deadline: string, now = new Date()) {

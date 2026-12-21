@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useCopy } from "./copy-context";
 
 // The wedding album: the couple's photos after the day, and any guest's own. Guests are known by the personal
 // invitation link they opened (remembered in this browser); the signed-in couple can add and remove anything.
@@ -45,6 +46,7 @@ async function encode(src: { img: CanvasImageSource; w: number; h: number }, sid
 
 export function Album({ zh, admin = false }: { zh: boolean; admin?: boolean }) {
   const t = (en: string, cn: string) => zh ? cn : en;
+  const c = useCopy(zh);
   const [photos, setPhotos] = useState<Photo[] | null>(null);
   const [canAdd, setCanAdd] = useState(false);
   // The guest's invitation token, read from this browser once mounted.
@@ -122,13 +124,13 @@ export function Album({ zh, admin = false }: { zh: boolean; admin?: boolean }) {
       ? <div className="album-add">
           <input ref={picker} id="album-picker" className="album-picker" type="file" accept="image/*" multiple onChange={(e) => void add(e.target.files)} disabled={Boolean(progress)} />
           <label htmlFor="album-picker" className="album-button" aria-disabled={Boolean(progress)}>
-            {progress ? t(`Uploading ${progress.at} of ${progress.of}…`, `上传中 ${progress.at}/${progress.of}…`) : t("Add your photos", "上传照片")}
+            {progress ? t(`Uploading ${progress.at} of ${progress.of}…`, `上传中 ${progress.at}/${progress.of}…`) : c("album.add")}
           </label>
         </div>
-      : !admin && <p className="album-how">{t("Want to add yours? Open the personal invitation link we sent you, just once, and you can upload right here.", "也想传照片？先点开一次我们发给你的专属邀请链接，之后在这里就能传了。")}</p>}
+      : !admin && <p className="album-how">{c("album.how")}</p>}
     {error && <p className="album-error" role="alert">{error}</p>}
     {photos === null ? null : photos.length === 0
-      ? <p className="album-empty">{t("Nothing here yet. Come back after the wedding!", "这里还空着，婚礼之后再来看看吧！")}</p>
+      ? <p className="album-empty">{c("album.empty")}</p>
       : <ul className="album-grid">
           {photos.map((p, i) => <li key={p.id} style={{ aspectRatio: `${p.width} / ${p.height}` }}>
             <button type="button" onClick={() => setOpen(i)} aria-label={t(`Photo from ${p.name}`, `${p.name} 上传的照片`)}>

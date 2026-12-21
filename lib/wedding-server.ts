@@ -4,6 +4,7 @@ import { z } from "zod";
 import { signedInEmail } from "./admin-auth";
 import { getDb } from "@/db";
 import { albumPhotos, gameScores, guestPhotos, invitations, weddingSettings } from "@/db/schema";
+import { copyKeys } from "./copy";
 import { defaultSettings, emptyCompanion, makeToken, storyStops, type StopKey } from "./wedding-shared";
 
 export const answerSchema = z.object({
@@ -53,6 +54,10 @@ export const settingsSchema = z.object({
     note: z.string().trim().max(250),
   })).max(20),
   stories: z.record(z.enum(storyStops.map((stop) => stop.key) as [StopKey, ...StopKey[]]), z.object({
+    en: z.string().trim().max(1200),
+    zh: z.string().trim().max(1200),
+  })).optional(),
+  copy: z.record(z.enum(copyKeys), z.object({
     en: z.string().trim().max(1200),
     zh: z.string().trim().max(1200),
   })).optional(),

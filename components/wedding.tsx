@@ -30,7 +30,7 @@ const stops = [
 
 function CatArt({ black, mine }: { black: boolean; face?: boolean; mine?: boolean }) {
   return <img className="journey-cat-art" alt="" draggable={false} data-mine={mine || undefined}
-    src={`/pixel-walk/${black ? "toothless" : "coalball"}.png`} />;
+    src={`/painted/${black ? "toothless" : "coalball"}.webp`} />;
 }
 const demoGuests = [{ name: "Alex", status: "pending", dietary: "" }] as const;
 const screens = ["welcome","character","roadmap","next-adventure"] as const;

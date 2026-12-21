@@ -98,7 +98,7 @@ function preload(srcs: string[]) {
 /** Fetches the finale's pictures ahead of time (while the guest reads the last card). */
 export function warmSendOff(cat: Cat) {
   void preload(["/pixel-walk/invite-card.webp", ...Object.keys(PIECES).map((k) => `/pixel-walk/invite-${k}.webp`),
-    `/pixel-walk/${cat}-art-walk-1.webp`, `/pixel-walk/${cat}-art-reaction-5.webp`]);
+    `/crayon/${cat}-walk-1.webp`, `/crayon/${cat}-sit.webp`]);
 }
 
 /** Plays the finale and resolves once the screen is a blank page of the invitation's paper.
@@ -106,9 +106,9 @@ export function warmSendOff(cat: Cat) {
 export async function sendOff({ cat, caption, zh }: { cat: Cat; caption: string; zh: boolean }): Promise<() => void> {
   const from = mapCat();
   if (reduced() || !from) return () => {};
-  const art = (f: string) => `/pixel-walk/${cat}-art-${f}.webp`;
+  const art = (f: string) => `/crayon/${cat}-${f}.webp`;
   await Promise.race([preload(["/pixel-walk/invite-card.webp", ...Object.keys(PIECES).map((k) => `/pixel-walk/invite-${k}.webp`),
-    art("walk-1"), art("reaction-5")]), wait(1500)]);
+    art("walk-1"), art("sit")]), wait(1500)]);
 
   const walk = document.querySelector<HTMLElement>(".pixel-walk");
   const root = el("div", "sendoff", document.body);
@@ -124,7 +124,7 @@ export async function sendOff({ cat, caption, zh }: { cat: Cat; caption: string;
 }
 
 async function play(root: HTMLElement, walk: HTMLElement | null, from: NonNullable<ReturnType<typeof mapCat>>, cat: Cat, caption: string, zh: boolean) {
-  const art = (f: string) => `/pixel-walk/${cat}-art-${f}.webp`;
+  const art = (f: string) => `/crayon/${cat}-${f}.webp`;
   const other: Cat = cat === "toothless" ? "coalball" : "toothless";
   const vw = window.innerWidth, vh = window.innerHeight;
   const sky = el("div", "so-sky", root);
@@ -248,7 +248,7 @@ async function play(root: HTMLElement, walk: HTMLElement | null, from: NonNullab
   // 6. The cat leaps off into the picture; the plane flies on. As the cat touches down it becomes the
   //    painted cat, which takes the landing; the marks drawn beside both cats pop up.
   root.appendChild(rider);
-  look.src = art("reaction-5");
+  look.src = art("sit");
   look.style.transform = `scaleX(${dir})`;
   const leap = (t: number): Pose => ({
     x: lerp(leapFrom.x, land.x, t), y: lerp(leapFrom.y, land.y, t) - C2 * .85 * 4 * t * (1 - t),

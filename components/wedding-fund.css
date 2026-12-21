@@ -2,7 +2,7 @@
 .fund-letter {clear:both; margin-top:6px; padding-top:18px; border-top:1px dashed #e3cdbd; font:16px/1.52 Georgia,serif; color:var(--ink)}
 .fund-letter header,.fund-letter footer {text-align:center}
 .fund-cats {display:flex; align-items:center; justify-content:center; gap:5px; color:var(--pink)}
-.fund-cats img {width:78px;height:62px;object-fit:contain;image-rendering:pixelated}
+.fund-cats img {width:78px;height:62px;object-fit:contain;image-rendering:auto}
 .fund-cats img:last-child {transform:scaleX(-1)}
 .fund-cats svg {align-self:flex-start;margin-top:7px}
 .fund-letter h3 {font:normal clamp(28px,7.8vw,38px)/1.16 Georgia,serif;letter-spacing:-.04em;color:var(--berry-dark);margin:12px 0 19px}

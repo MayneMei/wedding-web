@@ -14,8 +14,9 @@ type Point = readonly [number, number];
 type Phase = "ready" | "walking" | "reacting" | "settled";
 type Size = { W: number; H: number; vw: number; vh: number };
 
-// The terrain is 237×415 pixel art; everything below is placed on that picture.
-const MAP_RATIO = 415 / 237;
+// The terrain is 948×1659 crayon art; everything below is placed on that picture.
+const MAP_RATIO = 1659 / 948;
+const poses = ["walk-0", "walk-1", "walk-2", "walk-3", "wave", "sip", "sniff", "chew", "climb", "sit", "idle", "jump"] as const;
 const CAT_WIDTH = 11; // % of the map width; the cat sprite is square
 
 // Every landmark sits in its own clearing. The cat always stops on the path that
@@ -356,15 +357,13 @@ export function StageGame({ stage, paused, zh, catImg, stops, onArrive }: Props)
   useEffect(() => {
     let live = true;
     const keys = stopKeys.split(",");
-    const urls = ["/pixel-walk/terrain.png", ...keys.map((key) => "/waypoint-" + key + ".webp"),
+    const urls = ["/crayon/terrain.webp", ...keys.map((key) => "/waypoint-" + key + ".webp"),
       ...keys.flatMap((key) => [...(ART[key]?.base ? [layerSrc(key, "base")] : []), ...(ART[key]?.layers ?? []).map((l) => layerSrc(key, l.name))]),
-      ...[0, 1, 2, 3].map((i) => `/pixel-walk/${cat}-walk-${i}.png`), ...reactions.map((_, i) => `/pixel-walk/${cat}-reaction-${i}.png`)];
+      ...poses.map(pose => `/crayon/${cat}-${pose}.webp`)];
     const fallback = window.setTimeout(() => live && setLoaded(true), 3500);
     preload(urls).then(() => {
       if (!live) return;
       setLoaded(true);
-      // The sticker-style cat is first needed at the first stop's scene: fetch it once the map is up.
-      preload([...[0, 1, 2, 3].map((i) => `/pixel-walk/${cat}-art-walk-${i}.webp`), ...reactions.map((_, i) => `/pixel-walk/${cat}-art-reaction-${i}.webp`)]);
     });
     return () => { live = false; clearTimeout(fallback); };
   }, [cat, stopKeys]);
@@ -377,7 +376,17 @@ export function StageGame({ stage, paused, zh, catImg, stops, onArrive }: Props)
     el.style.transform = `translate3d(${px.toFixed(2)}px, ${py.toFixed(2)}px, 0)`;
     el.style.zIndex = pose.front ? "300" : String(10 + Math.round(y * 2));
     el.style.setProperty("--face", String(s.facing));
-    el.dataset.frame = s.frame;
+    const cue = rootEl.current?.dataset.cue;
+    const beat = s.scene?.beats[s.scene.i];
+    const frame = s.frame.startsWith("r") ? poses[4 + Number(s.frame.slice(1))] : poses[Number(s.frame)];
+    el.dataset.frame = beat?.hop && s.lift > .25 ? "jump"
+      : cue === "sip" ? "sip"
+      : cue === "reach" || cue === "chomp" ? "sniff"
+      : cue === "chew" ? "chew"
+      : cue === "palm" ? "sit"
+      : beat?.mark === "open" && s.pose.alpha > .5 ? "wave"
+      : s.scene?.stop === 4 && Math.abs(s.pose.rot) > 45 ? "climb"
+      : !s.moving && !s.scene ? "idle" : frame;
     el.dataset.walking = String(s.moving);
     const reacting = s.frame[0] === "r";
     if (reacting) el.dataset.reaction = reactions[Number(s.frame.slice(1))]; else delete el.dataset.reaction;
@@ -407,7 +416,7 @@ export function StageGame({ stage, paused, zh, catImg, stops, onArrive }: Props)
       if (pose.attach) { g.style.setProperty("--ax", el.style.getPropertyValue("--ax")); g.style.setProperty("--ay", el.style.getPropertyValue("--ay")); }
     }
     if (poseEl.current) {
-      poseEl.current.style.transform = `rotate(${pose.rot.toFixed(2)}deg) scale(${pose.scale.toFixed(4)})`;
+      poseEl.current.style.transform = `rotate(${(el.dataset.frame === "climb" ? 0 : pose.rot).toFixed(2)}deg) scale(${pose.scale.toFixed(4)})`;
       poseEl.current.style.opacity = pose.alpha.toFixed(3);
     }
   };
@@ -751,10 +760,10 @@ export function StageGame({ stage, paused, zh, catImg, stops, onArrive }: Props)
     <div className="pixel-map-viewport" ref={viewport}>
       <div className="pixel-tilt">
         <div className="pixel-map-scene" ref={world} style={styleVars} aria-label={t("Countryside wedding journey. Tap the glowing landmark to walk there.", "婚礼旅程地图，点击发光的地标前往下一站。")}>
-          <img className="pixel-terrain" src="/pixel-walk/terrain.png" alt="" draggable={false} />
+          <img className="pixel-terrain" src="/crayon/terrain.webp" alt="" draggable={false} />
           {/* The countryside carries on a little past the map's top and bottom edges (mirrored, fading out). */}
-          <span className="pixel-edge pixel-edge-top" aria-hidden="true"><img src="/pixel-walk/terrain.png" alt="" draggable={false} /></span>
-          <span className="pixel-edge pixel-edge-bottom" aria-hidden="true"><img src="/pixel-walk/terrain.png" alt="" draggable={false} /></span>
+          <span className="pixel-edge pixel-edge-top" aria-hidden="true"><img src="/crayon/terrain.webp" alt="" draggable={false} /></span>
+          <span className="pixel-edge pixel-edge-bottom" aria-hidden="true"><img src="/crayon/terrain.webp" alt="" draggable={false} /></span>
           {[[13, 17], [83, 33], [43, 54], [17, 75], [84, 91], [56, 12]].map(([x, y], i) => <i key={i} className="pixel-pollen" style={{ left: x + "%", top: y + "%", "--delay": -i * 1.7 + "s" } as CSSProperties} />)}
           {stops.map((stop, index) => {
             const lm = LANDMARKS[index];
@@ -787,15 +796,12 @@ export function StageGame({ stage, paused, zh, catImg, stops, onArrive }: Props)
             </span>;
           })}
           <i className="pixel-cat-ground" ref={groundEl} aria-hidden="true" style={{ width: CAT_WIDTH * .62 + "%" }} />
-          <button type="button" ref={catEl} className="pixel-cat" data-frame="1"
+          <button type="button" ref={catEl} className="pixel-cat" data-frame="idle"
             aria-label={t("Walk with " + (cat === "toothless" ? "Toothless" : "Coalball"), "和" + (cat === "toothless" ? "无牙" : "煤球") + "一起出发")} disabled={!active} onClick={tap}
             style={{ width: CAT_WIDTH + "%" }}>
             <span className="pixel-cat-pose" ref={poseEl} aria-hidden="true">
               <span className="pixel-cat-body">
-                {[0, 1, 2, 3].map((i) => <img key={i} className="px" data-f={i} src={`/pixel-walk/${cat}-walk-${i}.png`} alt="" draggable={false} />)}
-                {reactions.map((_, i) => <img key={"r" + i} className="px" data-f={"r" + i} src={`/pixel-walk/${cat}-reaction-${i}.png`} alt="" draggable={false} />)}
-                {[0, 1, 2, 3].map((i) => <img key={"a" + i} className="art" data-f={i} src={`/pixel-walk/${cat}-art-walk-${i}.webp`} alt="" draggable={false} />)}
-                {reactions.map((_, i) => <img key={"ar" + i} className="art" data-f={"r" + i} src={`/pixel-walk/${cat}-art-reaction-${i}.webp`} alt="" draggable={false} />)}
+                {poses.map(pose => <img key={pose} data-f={pose} src={`/crayon/${cat}-${pose}.webp`} alt="" draggable={false} />)}
               </span>
             </span>
           </button>

@@ -108,15 +108,21 @@ function feetFor(stop: number, fx: number, fy: number, scale: number, face: 1 | 
 }
 
 const DOOR = onSticker(0, .554, .945);
-// The right palm (pixels of its 611×640 sticker). Climbing, the cat hugs the trunk from its right side:
-// the climb sprite's front paws sit up and to the left of its feet (CLIMB_PAW, in cat widths, facing left),
-// so for each grip on the trunk the feet go below and right of it. On top it sits down in the crown.
-const CLIMB_SCALE = .44, CLIMB_PAW = [-.31, -.81] as const;
-const grip = (x: number, y: number): Point => {
-  const [mx, my] = onSticker(4, x / 611, y / 640), w = CAT_WIDTH * CLIMB_SCALE;
-  return [mx - CLIMB_PAW[0] * w, my - CLIMB_PAW[1] * w / MAP_RATIO];
+// Paw contact points trace the outside edge of the right palm (611×640 sticker).
+// The regular walking sprites are rotated about their feet, tangent to the curve.
+// Facing left walks uphill with the body outside the trunk; facing right walks back down.
+const PALM_SCALE = .46;
+const PALM = [[536, 510], [550, 475], [555, 435], [552, 393], [541, 355], [525, 326]]
+  .map(([x, y]) => onSticker(4, x / 611, y / 640));
+const PALM_SEAT = onSticker(4, 495 / 611, 258 / 640);
+const PALM_ANGLES = [112, 105, 93, 80, 72, 62];
+const palmWalk = (up: boolean): Beat[] => {
+  const order = up ? [1, 2, 3, 4, 5] : [4, 3, 2, 1, 0];
+  return order.map(i => ({
+    dur: .48, to: PALM[i], frame: "walk", face: up ? -1 : 1,
+    scale: PALM_SCALE, rot: PALM_ANGLES[i], cue: "tree-walk",
+  }));
 };
-const PALM = [grip(528, 455), grip(527, 405), grip(519, 365), grip(511, 338), onSticker(4, 495 / 611, 258 / 640)] as const;
 const step = (p: Point, dx: number, dy: number): Point => [p[0] + dx, p[1] + dy];
 // China: up onto the plate, onto the rim of the glass, along it; the straw bends over to the cat's mouth.
 // (Pixels of the 470×430 sticker: the straw leaves the glass at its rim and bends there by STRAW_BEND.)
@@ -211,19 +217,18 @@ const SCENES: Scene[] = [
   },
   { // Los Angeles: climb the palm tree; its crown dips under the cat, who sits on top in sunglasses.
     arrive: [
-      { dur: 1, to: step(PALM[0], 1.6, 0), frame: "walk", scale: .72, front: true },
-      { dur: .45, to: PALM[0], scale: CLIMB_SCALE, face: -1, cue: "climb" },
-      { dur: .9, to: PALM[1] },
-      { dur: .8, to: PALM[2] },
-      { dur: .6, to: PALM[3] },
-      { dur: .5, to: PALM[4], hop: 1.4, scale: .5, face: -1, attach: true, cue: "palm" },
-      { dur: 1.5 },
+      { dur: 1, to: step(PALM[0], 1.8, .45), frame: "walk", scale: .72, front: true },
+      { dur: .48, to: PALM[0], frame: "walk", scale: PALM_SCALE, face: -1, rot: PALM_ANGLES[0], cue: "tree-walk" },
+      ...palmWalk(true),
+      { dur: .55, to: PALM_SEAT, hop: .65, scale: .5, rot: 0, face: -1, frame: "1", cue: "" },
+      { dur: 1.5, attach: true, cue: "palm" },
     ],
     leave: [
-      { dur: .45, to: PALM[3], hop: .8, scale: CLIMB_SCALE, face: -1, attach: false, cue: "climb" },
-      { dur: 1.1, to: PALM[0] },
-      { dur: .4, to: step(PALM[0], 1.8, .3), hop: 1, scale: .72, face: 1, frame: "1", cue: "" },
-      { dur: .9, to: landing(4), frame: "walk", scale: 1, front: false },
+      { dur: .3, face: 1 },
+      { dur: .55, to: PALM[5], hop: .55, scale: PALM_SCALE, rot: PALM_ANGLES[5], face: 1, frame: "1", attach: false, cue: "tree-walk" },
+      ...palmWalk(false),
+      { dur: .48, to: step(PALM[0], 1.8, .45), rot: 0, scale: .72, face: 1, frame: "walk", cue: "tree-walk" },
+      { dur: .9, to: landing(4), frame: "walk", scale: 1, front: false, cue: "" },
     ],
   },
   { // Bay Area: the sailboat in the bay comes in to the beach, the cat hops aboard and sails under the Golden Gate.
@@ -418,7 +423,7 @@ export function StageGame({ stage, paused, zh, catImg, stops, onArrive }: Props)
       g.style.transform = `translate3d(${(s.ground[0] / 100 * sz.W).toFixed(2)}px, ${(s.ground[1] / 100 * sz.H).toFixed(2)}px, 0) scale(${(pose.scale * (.55 + .45 * k)).toFixed(4)})`;
       g.style.opacity = (k * pose.alpha).toFixed(3);
       g.style.zIndex = String(Number(el.style.zIndex) - 1);
-      toggle(g, "hidden", pose.boat || Math.abs(pose.rot) > 30 || el.dataset.frame === "climb");
+      toggle(g, "hidden", s.moving || cue === "tree-walk" || pose.boat || Math.abs(pose.rot) > 30 || el.dataset.frame === "climb");
       toggle(g, "attached", pose.attach);
       if (pose.attach) { g.style.setProperty("--ax", el.style.getPropertyValue("--ax")); g.style.setProperty("--ay", el.style.getPropertyValue("--ay")); }
     }
@@ -502,7 +507,10 @@ export function StageGame({ stage, paused, zh, catImg, stops, onArrive }: Props)
     if (beat.face) s.facing = beat.face;
     if (beat.frame === "1") s.frame = "1";
     if (beat.frame === "r") s.frame = "r" + sc.stop;
-    if (beat.cue !== undefined) setCue(beat.cue);
+    if (beat.cue !== undefined) {
+      if (beat.cue === "tree-walk" && rootEl.current?.dataset.cue !== "tree-walk") sc.stride = 0;
+      setCue(beat.cue);
+    }
     if (beat.front !== undefined) s.pose.front = beat.front;
     if (beat.attach !== undefined) s.pose.attach = beat.attach;
     if (beat.boat !== undefined) s.pose.boat = beat.boat;
@@ -544,7 +552,9 @@ export function StageGame({ stage, paused, zh, catImg, stops, onArrive }: Props)
     s.moving = walking;
     if (walking) {
       sc.stride += dist / Math.max(.35, s.pose.scale);
-      s.frame = String(Math.floor(sc.stride / STRIDE) % 4);
+      // Shorter paw steps on the steep trunk keep the small cat's gait matched to its travel.
+      const stride = beat.cue === "tree-walk" ? .8 : STRIDE;
+      s.frame = String(Math.floor(sc.stride / stride) % 4);
       if (!beat.face && Math.abs(dx) > .004 && Math.abs(s.pose.rot) < 1) s.facing = dx < 0 ? -1 : 1;
     }
     if (k >= 1) {

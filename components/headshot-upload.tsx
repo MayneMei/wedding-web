@@ -80,7 +80,7 @@ export function HeadshotUpload({ name, slot, token, demo, uploaded, zh, closed }
   const id = `headshot-${slot}`;
   return <div className="headshot" data-state={state}>
     <div className="headshot-frame" aria-hidden="true">
-      {preview ? <img src={preview} alt="" /> : <span>📷</span>}
+      {preview ? <img src={preview} alt="" /> : <svg className="headshot-camera" width="34" height="28" viewBox="0 0 34 28" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h6l2.5-3.5h9L24 7h6v18H4Z"/><circle cx="17" cy="15.5" r="5.5"/></svg>}
     </div>
     <div className="headshot-body">
       <strong>{name}</strong>

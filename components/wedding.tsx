@@ -15,6 +15,7 @@ import Link from "next/link";
 import { StageGame } from "./stage-game";
 import { closeCard, openCard } from "./stop-transition";
 import { sendOff, warmSendOff } from "./send-off";
+import { INVITE_KEY } from "./album";
 
 const stops = [
   { key:"ann-arbor", title:"Ann Arbor", zh:"安娜堡", story:"Where we met.", storyZh:"我们相遇的地方。", x:11, y:67.5 },
@@ -80,6 +81,11 @@ export default function Wedding({ config, invitation, token, demo = false, inval
   function arrived() {
     setPopup(true);
   }
+  // The album on the home page knows this guest from now on, so they can add photos there.
+  useEffect(() => {
+    if (!token || invalid) return;
+    try { localStorage.setItem(INVITE_KEY, token); } catch { /* the album then only browses */ }
+  }, [token, invalid]);
   useEffect(() => {
     const reset = () => { setPage(0); setPopup(false); };
     if (window.location.hash) window.history.replaceState(null, "", window.location.pathname);
@@ -256,6 +262,7 @@ export default function Wedding({ config, invitation, token, demo = false, inval
       <p role="status">{demo?t("This was a sample invitation. Nothing was sent.","这是示例邀请，没有发送任何内容。"):closed?t("RSVP is closed.","RSVP 已截止。"):token?t("Your RSVP has been saved.","你的 RSVP 已保存。"):t("Use your personal invitation link to send your RSVP.","请用专属邀请链接提交 RSVP。")}</p>
       <div className="game-end-actions">
         <Link className="journey-button" href="/#details">{t("Wedding details","婚礼信息")}</Link>
+        <Link className="journey-button game-secondary" href="/#album">{t("Photo album","相册")}</Link>
       </div>
       {token && !closed && <button className="journey-link" onClick={() => { setStep(0); go(2); }}>{t("Edit your RSVP","修改 RSVP")}</button>}
     </section>}

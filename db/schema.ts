@@ -1,4 +1,4 @@
-import { blob, integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { blob, index, integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 export const invitations = sqliteTable("invitations", {
   id: text("id").primaryKey(),
@@ -43,6 +43,22 @@ export const guestPhotos = sqliteTable("guest_photos", {
   data: blob("data", { mode: "buffer" }).notNull(),
   updatedAt: text("updated_at").notNull(),
 }, (table) => [primaryKey({ columns: [table.invitationId, table.slot] })]);
+
+// The wedding album: the couple's photos and the ones guests add. Each photo is stored in two sizes, so the grid
+// loads light and the full one is only fetched when opened.
+export const albumPhotos = sqliteTable("album_photos", {
+  id: text("id").primaryKey(),
+  /** The invitation of the guest who added it; empty for the couple's own. */
+  invitationId: text("invitation_id").notNull().default(""),
+  /** Shown under the photo: the guest's name, or "Maggie & Mayne". */
+  name: text("name").notNull(),
+  contentType: text("content_type").notNull(),
+  width: integer("width").notNull(),
+  height: integer("height").notNull(),
+  data: blob("data", { mode: "buffer" }).notNull(),
+  thumb: blob("thumb", { mode: "buffer" }).notNull(),
+  createdAt: text("created_at").notNull(),
+}, (table) => [index("album_photos_created").on(table.createdAt)]);
 
 export type Status = "pending" | "yes" | "no";
 export type GuestAnswer = { status: Status; dietary: string };

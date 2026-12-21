@@ -1,9 +1,9 @@
 import { env } from "cloudflare:workers";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, count, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { signedInEmail } from "./admin-auth";
 import { getDb } from "@/db";
-import { gameScores, guestPhotos, invitations, weddingSettings } from "@/db/schema";
+import { albumPhotos, gameScores, guestPhotos, invitations, weddingSettings } from "@/db/schema";
 import { defaultSettings, emptyCompanion, makeToken } from "./wedding-shared";
 
 export const answerSchema = z.object({
@@ -288,4 +288,77 @@ export function photoResponse(photo: typeof guestPhotos.$inferSelect, download?:
     headers["Content-Disposition"] = `attachment; filename="${download}.${ext}"; filename*=UTF-8''${encodeURIComponent(`${download}.${ext}`)}`;
   }
   return new Response(new Uint8Array(photo.data), { headers });
+}
+
+// ---------- The wedding album ----------
+// Photos are resized in the browser before they're sent: a full size (at most ALBUM_FULL_BYTES) and a thumbnail.
+export const ALBUM_FULL_BYTES = 1_300_000;
+export const ALBUM_THUMB_BYTES = 160_000;
+/** How many photos one invitation may add, so one guest can't fill the album. */
+export const ALBUM_PER_GUEST = 80;
+export const COUPLE = "Maggie & Mayne";
+
+/** Who may add to and remove from the album: a guest by their invitation token, or the couple when signed in. */
+export async function albumUploader(token: string | null) {
+  if (token) {
+    const invite = await invitationByToken(token);
+    if (invite) return { invitationId: invite.id, name: invite.journey?.name || invite.guests[0]?.name || invite.groupName, admin: false };
+  }
+  const identity = await adminIdentity();
+  return identity.role ? { invitationId: "", name: COUPLE, admin: true } : null;
+}
+
+/** Reads an album upload (multipart: full, thumb, width, height). Returns null if it isn't a valid one. */
+export async function readAlbumUpload(request: Request) {
+  const origin = request.headers.get("origin");
+  if (origin && origin !== new URL(request.url).origin) return null;
+  if (request.headers.get("sec-fetch-site") === "cross-site") return null;
+  const length = Number(request.headers.get("content-length") ?? NaN);
+  if (!(length > 0) || length > ALBUM_FULL_BYTES + ALBUM_THUMB_BYTES + 4_000) return null;
+  let form: FormData;
+  try { form = await request.formData(); } catch { return null; }
+  const full = form.get("full"), thumb = form.get("thumb");
+  const width = Number(form.get("width")), height = Number(form.get("height"));
+  if (!(full instanceof File) || !(thumb instanceof File)) return null;
+  if (full.size > ALBUM_FULL_BYTES || thumb.size > ALBUM_THUMB_BYTES) return null;
+  if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1 || width > 4000 || height > 4000) return null;
+  const data = new Uint8Array(await full.arrayBuffer()), small = new Uint8Array(await thumb.arrayBuffer());
+  const contentType = sniffImage(data);
+  if (!contentType || sniffImage(small) !== contentType) return null;
+  return { data, thumb: small, contentType, width, height };
+}
+
+export async function albumCount(invitationId: string) {
+  const [row] = await getDb().select({ n: count() }).from(albumPhotos).where(eq(albumPhotos.invitationId, invitationId));
+  return row?.n ?? 0;
+}
+
+export async function addAlbumPhoto(by: { invitationId: string; name: string }, photo: NonNullable<Awaited<ReturnType<typeof readAlbumUpload>>>) {
+  const id = crypto.randomUUID();
+  await getDb().insert(albumPhotos).values({
+    id, invitationId: by.invitationId, name: by.name, contentType: photo.contentType, width: photo.width, height: photo.height,
+    data: Buffer.from(photo.data), thumb: Buffer.from(photo.thumb), createdAt: new Date().toISOString(),
+  });
+  return id;
+}
+
+/** Every photo, newest first, without the pictures themselves. */
+export async function listAlbum() {
+  return getDb().select({ id: albumPhotos.id, invitationId: albumPhotos.invitationId, name: albumPhotos.name, width: albumPhotos.width, height: albumPhotos.height, createdAt: albumPhotos.createdAt })
+    .from(albumPhotos).orderBy(desc(albumPhotos.createdAt)).limit(1000);
+}
+
+export async function albumPicture(id: string, size: "full" | "thumb") {
+  const [row] = await getDb().select({ contentType: albumPhotos.contentType, picture: size === "thumb" ? albumPhotos.thumb : albumPhotos.data })
+    .from(albumPhotos).where(eq(albumPhotos.id, id));
+  return row;
+}
+
+export async function albumOwner(id: string) {
+  const [row] = await getDb().select({ invitationId: albumPhotos.invitationId }).from(albumPhotos).where(eq(albumPhotos.id, id));
+  return row?.invitationId;
+}
+
+export async function deleteAlbumPhoto(id: string) {
+  await getDb().delete(albumPhotos).where(eq(albumPhotos.id, id));
 }

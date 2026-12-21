@@ -1,0 +1,27 @@
+/* The wedding album: a masonry of thumbnails, an add button, and a viewer for one photo at a time. */
+.home-album { padding-top: 0; }
+.album { width: min(1040px, 100%); margin: 0 auto; text-align: center; }
+.album-add { margin: 4px 0 22px; }
+.album-picker { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.album-button { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 11px 22px; border-radius: 999px; background: var(--pink, #cd235a); color: #fff; font: 600 15px/1.2 var(--sans, sans-serif); cursor: pointer; box-shadow: 0 6px 16px #cd235a33; }
+.album-button[aria-disabled="true"] { opacity: .75; cursor: progress; }
+.album-picker:focus-visible + .album-button { outline: 2px solid var(--olive, #798764); outline-offset: 3px; }
+.album-how, .album-empty { max-width: 520px; margin: 0 auto 22px !important; color: var(--umber, #6d5d4f); font-size: 14.5px; line-height: 1.5; }
+.album-empty { padding: 34px 18px; border: 1px dashed #e3cdbd; border-radius: 18px; background: #fffdf7; }
+.album-error { margin: 0 auto 16px !important; color: #a21b43; font-size: 14px; }
+.album-grid { list-style: none; margin: 0; padding: 0; columns: 3 220px; column-gap: 12px; text-align: left; }
+.album-grid li { break-inside: avoid; margin: 0 0 12px; border-radius: 12px; overflow: hidden; background: #f3e0d2; box-shadow: 0 6px 18px #62504018; }
+.album-grid button { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.album-grid img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease; }
+.album-grid button:hover img { transform: scale(1.03); }
+.album-grid button:focus-visible { outline: 3px solid var(--pink, #cd235a); outline-offset: -3px; }
+.album-viewer { max-width: min(96vw, 1100px); max-height: 94vh; padding: 0; border: 0; border-radius: 14px; background: #1f2419; color: #fefaf2; overflow: hidden; }
+.album-viewer::backdrop { background: #141810d9; }
+.album-viewer figure { margin: 0; display: grid; }
+.album-viewer img { display: block; max-width: min(96vw, 1100px); max-height: calc(94vh - 56px); width: auto; height: auto; margin: auto; object-fit: contain; }
+.album-viewer figcaption { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; font: 500 14px/1.3 var(--sans, sans-serif); }
+.album-viewer-tools { display: flex; gap: 6px; }
+.album-viewer-tools button { min-width: 40px; min-height: 36px; padding: 6px 12px; border: 1px solid #fefaf255; border-radius: 999px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.album-viewer-tools button:hover { background: #fefaf21f; }
+.admin-album .album { text-align: left; }
+.admin-album .album-add { text-align: left; }

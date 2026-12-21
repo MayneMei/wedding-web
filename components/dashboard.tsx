@@ -6,6 +6,8 @@ import { invitationsCsv, parseInvitationsCsv } from "@/lib/wedding-csv";
 import { dateLabel, type AdminInvite, type Reply } from "@/lib/wedding-shared";
 import { invitationEmail, inviteEmailFile } from "@/lib/wedding-email";
 import ReplyForm from "./reply-form";
+import { Album } from "./album";
+import "./album.css";
 
 const states: { [key in Status]: string } = { pending: "Awaiting reply", yes: "Attending", no: "Declined" };
 
@@ -44,7 +46,7 @@ export default function Dashboard({ initialInvitations, initialSettings, role }:
   initialSettings: WeddingSettings;
   role: "owner" | "partner";
 }) {
-  const [tab, setTab] = useState<"guests" | "settings">("guests");
+  const [tab, setTab] = useState<"guests" | "settings" | "album">("guests");
   const [invitations, setInvitations] = useState(initialInvitations);
   const [config, setConfig] = useState(initialSettings);
   const [savedSettings, setSavedSettings] = useState(initialSettings);
@@ -144,7 +146,7 @@ export default function Dashboard({ initialInvitations, initialSettings, role }:
     setNotice({ text: `Downloaded the unsent invitation for ${group.groupName}.` });
   }
 
-  function changeTab(next: "guests" | "settings") {
+  function changeTab(next: "guests" | "settings" | "album") {
     setTab(next);
     setNotice(undefined);
   }
@@ -164,9 +166,15 @@ export default function Dashboard({ initialInvitations, initialSettings, role }:
     <nav className="admin-tabs" aria-label="Dashboard">
       <button type="button" aria-pressed={tab === "guests"} onClick={() => changeTab("guests")}>Guest list</button>
       <button type="button" aria-pressed={tab === "settings"} onClick={() => changeTab("settings")}>Wedding settings</button>
+      <button type="button" aria-pressed={tab === "album"} onClick={() => changeTab("album")}>Album</button>
     </nav>
     {notice && <p className={`admin-notice${notice.error ? " error" : ""}`} role={notice.error ? "alert" : "status"}>{notice.text}</p>}
 
+    {tab === "album" && <section className="admin-card admin-album">
+      <h2>Album</h2>
+      <p>Photos added here show on the home page for everyone, newest first. Guests add theirs from the home page once they’ve opened their invitation link. Open a photo to remove it.</p>
+      <Album zh={false} admin />
+    </section>}
     {tab === "guests" && <>
       <div className="admin-stats" aria-label="Guest totals">
         {(["yes", "no", "pending"] as const).map((status) => <div className="admin-stat" key={status}>
@@ -204,7 +212,7 @@ export default function Dashboard({ initialInvitations, initialSettings, role }:
           {[...group.guests, ...(group.companion.status === "yes" ? [group.companion] : [])].some((guest) => guest.status === "yes" && guest.dietary) &&
             <p>Dietary · {[...group.guests, ...(group.companion.status === "yes" ? [group.companion] : [])]
               .filter((guest) => guest.status === "yes" && guest.dietary).map((guest) => `${guest.name}: ${guest.dietary}`).join(" / ")}</p>}
-          {group.song && <p>🎶 Song request · {group.song}</p>}
+          {group.song && <p>Song request · {group.song}</p>}
           {group.travel && <p>Travel · {[group.travel.from && `from ${group.travel.from}`, group.travel.arrival && `arriving ${dateLabel(group.travel.arrival, false, true)}`].filter(Boolean).join(", ")}</p>}
           {Boolean(group.photos?.length) && <div className="admin-photos" aria-label="Headshots for gifts">
             {group.photos!.map((slot) => {

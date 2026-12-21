@@ -5,8 +5,8 @@ const partners = [
   ["Next Door Solutions", "https://www.nextdoorsolutions.org/", "Supporting survivors of domestic violence in rebuilding safe and independent lives.", "帮助家暴幸存者重建安全、独立的生活。"],
 ];
 
-// The wedding fund, shown right in the Los Angeles card: the guest gives from here, without leaving the map.
-export function WeddingFund({ zh, note, onNote }: { zh: boolean; note: string; onNote: (value: string) => void }) {
+// The wedding fund: in the journey it is the Los Angeles card itself (with the RSVP note), and /fund shows it on its own.
+export function WeddingFund({ zh, note, onNote }: { zh: boolean; note?: string; onNote?: (value: string) => void }) {
   const t = (en: string, cn: string) => zh ? cn : en;
   return <section className="fund-letter" aria-labelledby="fund-title">
     <header>
@@ -33,10 +33,10 @@ export function WeddingFund({ zh, note, onNote }: { zh: boolean; note: string; o
       <li key={url}><a href={url} target="_blank" rel="noopener noreferrer">{name} <span aria-hidden="true">↗</span></a>
         <div>{t(en, cn)}</div></li>)}</ul>
     <p>{t("If you have another nonprofit in mind, please leave us a message. We’ll be happy to donate on your behalf.", "如果你有其他想支持的公益组织，欢迎留言告诉我们。我们很乐意以你的名义捐赠。")}</p>
-    <label>{t("Your note to us (optional)", "给我们的留言（选填）")}
+    {onNote && <label>{t("Your note to us (optional)", "给我们的留言（选填）")}
       <small>{t("The same note as in Europe. Saved when you send your RSVP.", "和欧洲站是同一条留言，提交 RSVP 时一起保存。")}</small>
-      <textarea rows={3} maxLength={800} value={note} onChange={e => onNote(e.target.value)} />
-    </label>
+      <textarea rows={3} maxLength={800} value={note ?? ""} onChange={e => onNote(e.target.value)} />
+    </label>}
     <footer>{t("Thank you for being part of our story and sharing in this new chapter of our lives.", "谢谢你成为我们故事的一部分，和我们一起翻开人生的新篇章。")}
       <div>Maggie &amp; Mayne</div>
     </footer>

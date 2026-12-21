@@ -1,14 +1,6 @@
-import type { Metadata } from "next";
-import RegistryPage from "@/components/registry-page";
-import { settings } from "@/lib/wedding-server";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "Maggie & Mayne · Gift Registry",
-  description: "The wedding gift registry for Maggie and Mayne.",
-};
-
-export const dynamic = "force-dynamic";
-
-export default async function Page() {
-  return <RegistryPage items={(await settings()).registry} />;
+// The registry became the wedding fund; links in invitations already sent still land there.
+export default function Page() {
+  redirect("/fund");
 }

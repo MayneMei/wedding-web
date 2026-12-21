@@ -58,10 +58,10 @@ export default function HomePage({ config }: { config: GuestSettings }) {
             : t("Please reply using the personal link we sent you.", "请用我们发给你的专属链接回复。")}</p>
         </article>
         <article className="home-card">
-          <span className="home-icon" aria-hidden="true">🎁</span>
-          <h3>{t("Gift registry", "礼物清单")}</h3>
-          <p>{t("Celebrating with you is the best gift.", "能和你一起庆祝，就是最好的礼物。")}</p>
-          <p><a href="/registry">{t("See our registry", "查看礼物清单")} →</a></p>
+          <span className="home-icon" aria-hidden="true">💝</span>
+          <h3>{t("Wedding fund", "新婚基金")}</h3>
+          <p>{t("Celebrating with you is the best gift. In lieu of traditional gifts, we’ve created a wedding fund.", "能和你一起庆祝，就是最好的礼物。我们准备了一份新婚基金，代替传统的实物礼物。")}</p>
+          <p><a href="/fund">{t("See our wedding fund", "查看新婚基金")} →</a></p>
         </article>
       </div>
       <p className="home-sign">{t("With love,", "爱你们的")}<br /><span>Maggie &amp; Mayne</span></p>

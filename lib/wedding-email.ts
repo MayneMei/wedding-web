@@ -2,7 +2,7 @@ const subject = "Maggie & Mayne’s wedding invitation";
 
 export function invitationEmail(origin: string, token: string, names: string[], eventDate: string, venue: string) {
   const home = new URL(`/invite/${token}`, origin).href;
-  const registry = new URL("/registry", origin).href;
+  const fund = new URL("/fund", origin).href;
   const gif = new URL("/invitation-preview.gif", origin).href;
   const safe = (value: string) => value.replace(/[&<>"']/g, (symbol) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
@@ -14,7 +14,7 @@ export function invitationEmail(origin: string, token: string, names: string[], 
     [eventDate, venue].join(" · "),
     "Open the invitation to explore the map with our two cats and send your RSVP:",
     home,
-    `Gift registry: ${registry}`,
+    `Wedding fund: ${fund}`,
     "With love,\nMaggie & Mayne",
   ].join("\n\n");
   function html(image: string) {
@@ -24,7 +24,7 @@ export function invitationEmail(origin: string, token: string, names: string[], 
   <p><strong>${safe(eventDate)}</strong><br>${safe(venue)}</p>
   <a href="${safe(home)}"><img src="${safe(image)}" alt="Two illustrated cats exploring our wedding map. Click to open your invitation." width="560" style="display:block;width:100%;max-width:560px;height:auto;border:2px solid #3d5644"></a>
   <p><a href="${safe(home)}" style="color:#36523e;font-weight:bold">Open your invitation &amp; RSVP</a></p>
-  <p><a href="${safe(registry)}" style="color:#36523e">Gift registry</a></p>
+  <p><a href="${safe(fund)}" style="color:#36523e">Wedding fund</a></p>
   <p>With love,<br>Maggie &amp; Mayne</p>
 </div>`;
   }

@@ -22,7 +22,7 @@ async function adminRequest<T>(body: object): Promise<T> {
 
 function readableError(error: unknown) {
   const code = error instanceof Error ? error.message : "";
-  if (code === "settings") return "Check the wedding dates, partner email, and registry entries. Registry links should begin with https://.";
+  if (code === "settings") return "Check the wedding dates and partner email.";
   if (code === "invalid" || !code || code === "Failed to fetch") return "Couldn’t save. Check your entries and try again.";
   if (code === "unauthorized") return "Your session has expired. Please sign in again.";
   return code;
@@ -163,7 +163,7 @@ export default function Dashboard({ initialInvitations, initialSettings, role }:
     </header>
     <nav className="admin-tabs" aria-label="Dashboard">
       <button type="button" aria-pressed={tab === "guests"} onClick={() => changeTab("guests")}>Guest list</button>
-      <button type="button" aria-pressed={tab === "settings"} onClick={() => changeTab("settings")}>Wedding &amp; registry</button>
+      <button type="button" aria-pressed={tab === "settings"} onClick={() => changeTab("settings")}>Wedding settings</button>
     </nav>
     {notice && <p className={`admin-notice${notice.error ? " error" : ""}`} role={notice.error ? "alert" : "status"}>{notice.text}</p>}
 
@@ -269,7 +269,7 @@ export default function Dashboard({ initialInvitations, initialSettings, role }:
         const result = await adminRequest<{ settings: WeddingSettings }>({ action: "settings", settings: config });
         setConfig(result.settings);
         setSavedSettings(result.settings);
-        setNotice({ text: "Wedding details and registry saved." });
+        setNotice({ text: "Wedding details saved." });
       });
     }}>
       <h2 className="wide">Wedding details</h2>
@@ -298,26 +298,9 @@ export default function Dashboard({ initialInvitations, initialSettings, role }:
         <input type="email" value={config.partnerEmail} onChange={(event) => setConfig({ ...config, partnerEmail: event.target.value })} />
       </label>}
       <div className="wide">
-        <h2>Gift registry</h2>
-        <p><a className="text-button" href="/registry" target="_blank" rel="noreferrer">Open shareable registry page</a></p>
-        {config.registry.map((item, index) => {
-          function change(field: keyof typeof item, value: string) {
-            setConfig({ ...config, registry: config.registry.map((entry, i) => i === index ? { ...entry, [field]: value } : entry) });
-          }
-          return <div className="registry-editor" key={index}>
-            <label className="input-label">Registry or item name
-              <input required maxLength={100} value={item.name} onChange={(event) => change("name", event.target.value)} />
-            </label>
-            <label className="input-label">Link (optional)
-              <input type="url" maxLength={1500} placeholder="https://" value={item.url} onChange={(event) => change("url", event.target.value)} />
-            </label>
-            <label className="input-label">Note (optional)
-              <input maxLength={250} value={item.note} onChange={(event) => change("note", event.target.value)} />
-            </label>
-            <div><button className="text-button" type="button" onClick={() => setConfig({ ...config, registry: config.registry.filter((_, i) => i !== index) })}>Remove entry</button></div>
-          </div>;
-        })}
-        <button className="text-button" type="button" disabled={config.registry.length >= 20} onClick={() => setConfig({ ...config, registry: [...config.registry, { name: "", url: "", note: "" }] })}>Add registry entry</button>
+        <h2>Wedding fund</h2>
+        <p>Guests see the wedding fund in the Los Angeles stop and on its own page. Its wording, Venmo and nonprofits live in <code>components/wedding-fund.tsx</code>.</p>
+        <p><a className="text-button" href="/fund" target="_blank" rel="noreferrer">Open the wedding fund page</a></p>
       </div>
       <div className="wide"><button className="button" disabled={busy}>Save wedding settings</button></div>
     </form>}

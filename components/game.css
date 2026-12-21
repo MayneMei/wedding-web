@@ -168,7 +168,7 @@
 /* The cat's shadow is its own element on the map, multiplied into whatever is under it,
    so on a croissant it darkens the crust and on the path the sand. */
 .pixel-cat-ground { position:absolute; left:0; top:0; aspect-ratio:3.4; translate:-50% -50%; border-radius:50%; pointer-events:none;
-  background:radial-gradient(closest-side, #1d2540c4 0%, #1d254080 50%, #1d254000 100%); mix-blend-mode:multiply; transition:translate 1.05s cubic-bezier(.34,1.3,.5,1); will-change:transform,opacity; }
+  background:radial-gradient(closest-side, #5a5a3a70 0%, #5a5a3a40 55%, #5a5a3a00 100%); mix-blend-mode:multiply; transition:translate 1.05s cubic-bezier(.34,1.3,.5,1); will-change:transform,opacity; }
 .pixel-cat-ground[data-hidden] { visibility:hidden; }
 /* Inside a scene the cat turns into the stickers' drawing: smooth, ink-lined, pencil-grained. */
 /* Parts of a landmark that pass in front of the cat: shown only while the cat is behind them. */
@@ -192,6 +192,9 @@
 .pixel-cat[data-frame="jump"] img[data-f="jump"] { visibility:visible; }
 .pixel-walk[data-focus=false] .pixel-cat[data-idle] .pixel-cat-body { animation:cat-idle 2.7s ease-in-out infinite; }
 /* Scene beats: reaching for something on the landmark, then chewing it. */
+/* Shinning up the palm: a little hitch-and-pull, over and over. */
+.pixel-walk[data-cue=climb] .pixel-cat[data-frame=climb] .pixel-cat-body { animation:cat-shimmy .42s ease-in-out infinite; }
+@keyframes cat-shimmy { 0%,100% {translate:0 0; rotate:0deg} 30% {translate:0 2.5%; rotate:-2deg} 65% {translate:0 -2%; rotate:1.5deg} }
 .pixel-walk[data-cue=reach] .pixel-cat .pixel-cat-body { animation:cat-reach .9s ease-in-out both; }
 .pixel-walk[data-cue=chomp] .pixel-cat .pixel-cat-body { animation:cat-chomp .55s ease-in-out both; }
 @keyframes cat-reach { 0%,100% {transform:scaleX(var(--face,1))} 35%,60% {transform:scaleX(var(--face,1)) translate(5%,-3%) rotate(-5deg) scaleY(1.04)} }

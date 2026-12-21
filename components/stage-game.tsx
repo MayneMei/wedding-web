@@ -108,9 +108,15 @@ function feetFor(stop: number, fx: number, fy: number, scale: number, face: 1 | 
 }
 
 const DOOR = onSticker(0, .554, .945);
-// The right palm: paws on the trunk's right-hand side all the way up (its outline, measured on the sticker),
-// then a seat on top of the crown.
-const PALM = [onSticker(4, .93, .84), onSticker(4, .918, .665), onSticker(4, .9, .575), onSticker(4, .835, .335)] as const;
+// The right palm (pixels of its 611×640 sticker). Climbing, the cat hugs the trunk from its right side:
+// the climb sprite's front paws sit up and to the left of its feet (CLIMB_PAW, in cat widths, facing left),
+// so for each grip on the trunk the feet go below and right of it. On top it sits down in the crown.
+const CLIMB_SCALE = .44, CLIMB_PAW = [-.31, -.81] as const;
+const grip = (x: number, y: number): Point => {
+  const [mx, my] = onSticker(4, x / 611, y / 640), w = CAT_WIDTH * CLIMB_SCALE;
+  return [mx - CLIMB_PAW[0] * w, my - CLIMB_PAW[1] * w / MAP_RATIO];
+};
+const PALM = [grip(528, 455), grip(527, 405), grip(519, 365), grip(511, 338), onSticker(4, 495 / 611, 258 / 640)] as const;
 const step = (p: Point, dx: number, dy: number): Point => [p[0] + dx, p[1] + dy];
 // China: up onto the plate, onto the rim of the glass, along it; the straw bends over to the cat's mouth.
 // (Pixels of the 470×430 sticker: the straw leaves the glass at its rim and bends there by STRAW_BEND.)
@@ -205,17 +211,18 @@ const SCENES: Scene[] = [
   },
   { // Los Angeles: climb the palm tree; its crown dips under the cat, who sits on top in sunglasses.
     arrive: [
-      { dur: 1, to: step(PALM[0], 2.2, .5), frame: "walk", scale: .72, front: true },
-      { dur: .34, to: PALM[0], hop: 1.2, scale: .58, rot: 72, face: -1, frame: "1" },
-      { dur: 1.2, to: PALM[1], frame: "walk", face: -1, rot: 78 },
-      { dur: .9, to: PALM[2], frame: "walk", face: -1, rot: 68 },
-      { dur: .45, to: PALM[3], hop: 1.6, rot: 0, frame: "r", face: -1, attach: true, cue: "palm" },
+      { dur: 1, to: step(PALM[0], 1.6, 0), frame: "walk", scale: .72, front: true },
+      { dur: .45, to: PALM[0], scale: CLIMB_SCALE, face: -1, cue: "climb" },
+      { dur: .9, to: PALM[1] },
+      { dur: .8, to: PALM[2] },
+      { dur: .6, to: PALM[3] },
+      { dur: .5, to: PALM[4], hop: 1.4, scale: .5, face: -1, attach: true, cue: "palm" },
       { dur: 1.5 },
     ],
     leave: [
-      { dur: .4, to: PALM[2], hop: 1, rot: 68, frame: "1", face: -1, attach: false, cue: "" },
-      { dur: 1.3, to: PALM[0], frame: "walk", face: -1, rot: 76 },
-      { dur: .34, to: step(PALM[0], 2.2, .5), hop: 1, rot: 0, scale: .72, face: 1, frame: "1" },
+      { dur: .45, to: PALM[3], hop: .8, scale: CLIMB_SCALE, face: -1, attach: false, cue: "climb" },
+      { dur: 1.1, to: PALM[0] },
+      { dur: .4, to: step(PALM[0], 1.8, .3), hop: 1, scale: .72, face: 1, frame: "1", cue: "" },
       { dur: .9, to: landing(4), frame: "walk", scale: 1, front: false },
     ],
   },
@@ -385,7 +392,7 @@ export function StageGame({ stage, paused, zh, catImg, stops, onArrive }: Props)
       : cue === "chew" ? "chew"
       : cue === "palm" ? "sit"
       : beat?.mark === "open" && s.pose.alpha > .5 ? "wave"
-      : s.scene?.stop === 4 && Math.abs(s.pose.rot) > 45 ? "climb"
+      : cue === "climb" ? "climb"
       : !s.moving && !s.scene ? "idle" : frame;
     el.dataset.walking = String(s.moving);
     const reacting = s.frame[0] === "r";
@@ -411,12 +418,12 @@ export function StageGame({ stage, paused, zh, catImg, stops, onArrive }: Props)
       g.style.transform = `translate3d(${(s.ground[0] / 100 * sz.W).toFixed(2)}px, ${(s.ground[1] / 100 * sz.H).toFixed(2)}px, 0) scale(${(pose.scale * (.55 + .45 * k)).toFixed(4)})`;
       g.style.opacity = (k * pose.alpha).toFixed(3);
       g.style.zIndex = String(Number(el.style.zIndex) - 1);
-      toggle(g, "hidden", pose.boat || Math.abs(pose.rot) > 30);
+      toggle(g, "hidden", pose.boat || Math.abs(pose.rot) > 30 || el.dataset.frame === "climb");
       toggle(g, "attached", pose.attach);
       if (pose.attach) { g.style.setProperty("--ax", el.style.getPropertyValue("--ax")); g.style.setProperty("--ay", el.style.getPropertyValue("--ay")); }
     }
     if (poseEl.current) {
-      poseEl.current.style.transform = `rotate(${(el.dataset.frame === "climb" ? 0 : pose.rot).toFixed(2)}deg) scale(${pose.scale.toFixed(4)})`;
+      poseEl.current.style.transform = `rotate(${(pose.rot).toFixed(2)}deg) scale(${pose.scale.toFixed(4)})`;
       poseEl.current.style.opacity = pose.alpha.toFixed(3);
     }
   };

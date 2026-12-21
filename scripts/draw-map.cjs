@@ -160,14 +160,14 @@ function world() {
   patch(800, 730, 400, 170, "#c5d092"); patch(1420, 720, 420, 200, "#c5d092");
   patch(160, 420, 420, 165, "#dccf90"); patch(110, 330, 300, 120, "#e5d596"); patch(-560, 400, 430, 190, "#dccf90"); patch(740, 345, 330, 80, "#ccd195"); patch(1400, 330, 380, 80, "#ccd195");
   // Mown arcs, like the lines on the stickers' hills.
-  for (const [x, y, w, c] of [[610, 1420, 150, 1], [700, 1560, 190, 1], [60, 1180, 150, 1], [600, 830, 170, 1], [90, 700, 120, 1], [640, 340, 120, 1], [470, 320, 60, 1], [180, 1220, 90, 1]])
+  for (const [x, y, w, c] of [[700, 1575, 190, 1], [600, 850, 170, 1], [640, 340, 120, 1]])
     under.push(line(`M${x - w / 2} ${y}q${w / 2} ${-24 * c} ${w} 0`, 3.5, C.grassLo, 'opacity=".75"'));
 
   // The sea, with a sandy shore; the bay's landmark stands in it, just off the beach.
   const sea = (dy) => curve(COAST.map(([x, y]) => [x, y + dy])) + "L2300-900L-1400-900Z";
   under.push(el(sea(40), C.sand, 4, "#c3ad76"), el(sea(4), C.foam, 0), el(sea(-5), C.water, 4.5));
   { const id = "c" + clipId++; under.push(`<clipPath id="${id}"><path d="${sea(-9)}"/></clipPath><g clip-path="url(#${id})">${el(sea(-70), C.waterLo, 0)}</g>`); }
-  for (let i = 0; i < 170; i++) { const x = rr(-1400, 2300), y = rr(-560, 215); let e = 9999;
+  for (let i = 0; i < 90; i++) { const x = rr(-1400, 2300), y = rr(-560, 215); let e = 9999;
     for (let j = 1; j < COAST.length; j++) { const [a, b] = [COAST[j - 1], COAST[j]]; if (x >= a[0] && x <= b[0]) e = a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); }
     if (y < e - 34 && !(x > 540 && x < 830 && y > 70)) under.push(at(x, y, rr(.8, 1.2), wave(rr(22, 40)))); }
 
@@ -193,7 +193,7 @@ function world() {
   ].map((p) => curve(p, true));
   const lay = (dy, col, grow) => `<g transform="translate(0 ${dy})">${line(road, 58 + grow * 2, col)}${yards.map((d) => el(d, col, grow * 2 || 1, col)).join("")}</g>`;
   under.push(lay(5, C.pathEdge, 5), lay(0, C.pathLo, 1), lay(-3, C.path, -2));
-  for (let i = 3; i < LEGS.length - 1; i++) { const [a, b] = [LEGS[i], LEGS[i + 1]]; for (const t of [.15, .6]) { const n = rr(-18, 18), x = a[0] + (b[0] - a[0]) * t + n, y = a[1] + (b[1] - a[1]) * t + rr(-6, 6);
+  for (let i = 3; i < LEGS.length - 1; i++) { const [a, b] = [LEGS[i], LEGS[i + 1]]; for (const t of [.35]) { const n = rr(-18, 18), x = a[0] + (b[0] - a[0]) * t + n, y = a[1] + (b[1] - a[1]) * t + rr(-6, 6);
     under.push(rnd() < .5 ? `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(rr(3, 5.5))}" ry="${f(rr(2, 3.2))}" fill="${C.pebble}"/>` : line(`M${f(x)} ${f(y)}q6-3 12 0`, 3, C.pathLo)); } }
 
   // Bridge: planks across the stream, square to the road.
@@ -205,46 +205,46 @@ function world() {
   under.push(at(694, 1128, 1, cloth(262, 104, 24, ["#fbeed6", "#e0745c"], 13)), at(226, 912, 1, cloth(270, 100, 24, ["#f3ead6", "#7d8fb5"], 13)));
 
   // Ann Arbor in the fall.
-  for (const [k, x, y, z] of [["orange", 66, 1345, 1.1], ["ochre", 48, 1470, 1], ["rust", 96, 1600, 1.12], ["ochre", 560, 1475, 1.12], ["orange", 642, 1520, .95], ["rust", 800, 1478, 1.05], ["ochre", 893, 1535, 1.15], ["orange", 760, 1625, 1.1], ["green", 905, 1660, 1]]) put(tree(k), x, y, z);
-  put(lamp(), 452, 1535, 1); put(lamp(), 130, 1530, .95); put(bench(), 240, 1562, 1); put(sign(), 496, 1630, 1.05, 1);
-  put(bush("ochre"), 300, 1625, .85); put(bush("orange"), 575, 1610, .9); put(bush("green"), 480, 1345, .8); put(bush("olive"), 170, 1645, .8);
-  for (let i = 0; i < 34; i++) { const x = rr(10, 720), y = rr(1390, 1655); if (clear(x, y, 12)) under.push(at(x, y, rr(.75, 1.05), `<g transform="rotate(${f(rr(-70, 70))})">${mapleLeaf(["#e58a45", "#ecb24c", "#cf6a48"][i % 3])}</g>`)); }
+  for (const [k, x, y, z] of [["orange", 62, 1345, 1.1], ["rust", 84, 1600, 1.1], ["ochre", 572, 1478, 1.12], ["orange", 846, 1560, 1.15]]) put(tree(k), x, y, z);
+  put(lamp(), 452, 1535, 1); put(bench(), 240, 1562, 1); put(sign(), 496, 1630, 1.05, 1);
+  
+  for (let i = 0; i < 15; i++) { const x = rr(10, 720), y = rr(1390, 1655); if (clear(x, y, 12)) under.push(at(x, y, rr(.75, 1.05), `<g transform="rotate(${f(rr(-70, 70))})">${mapleLeaf(["#e58a45", "#ecb24c", "#cf6a48"][i % 3])}</g>`)); }
 
   // Guangzhou: bamboo and lotus.
-  put(bamboo(), 880, 1140, 1); put(bamboo(), 922, 1205, .95, -1); put(bamboo(), 912, 1050, .85); put(bush(), 838, 1212, .85); put(bush("deep"), 585, 1290, .9); put(tree("green"), 540, 1330, .8); put(rock(), 640, 1356, .9); put(rock(), 955, 1372, 1.1);
-  for (const [x, y, z] of [[735, 1296, 1], [830, 1306, 1.15], [885, 1272, .9], [905, 1335, 1.1], [765, 1345, .9], [678, 1322, .75], [830, 1262, .7]]) items.push([y, at(x, y, z, lotusLeaf())]);
-  put(lotus(), 800, 1290, 1); put(lotus(), 868, 1332, .85); put(lotus(), 722, 1340, .8);
+  put(bamboo(), 880, 1140, 1); put(bamboo(), 922, 1205, .95, -1); put(tree("green"), 540, 1330, .8); put(rock(), 640, 1356, .9);
+  for (const [x, y, z] of [[735, 1300, 1], [840, 1306, 1.15], [905, 1338, 1], [775, 1346, .85]]) items.push([y, at(x, y, z, lotusLeaf())]);
+  put(lotus(), 800, 1290, 1); put(lotus(), 868, 1332, .85);
 
   // Japan: cherry trees, a torii and a stone lantern.
-  put(tree("pink"), 52, 830, 1); put(tree("rose", 1), 58, 1110, 1.12); put(tree("pink", 2), 338, 1136, 1.02); put(tree("pink", 0), 28, 1196, .85); put(tree("pink", 1), 484, 918, 1); put(tree("rose", 0), 578, 900, .85);
-  put(torii(), 206, 1168, 1.12); put(lantern(), 118, 1192, .95); put(lantern(), 292, 1192, .95); put(bush("green"), 402, 1092, .7); put(bush("rose"), 300, 740, .75); put(bush("green"), 470, 1085, .75);
-  for (let i = 0; i < 60; i++) { const x = rr(5, 620), y = rr(790, 1190); if (clear(x, y, 6)) under.push(at(x, y, 1, `<ellipse rx="4" ry="2.4" transform="rotate(${f(rr(0, 180))})" fill="#f6c9c3"/>`)); }
+  put(tree("pink"), 52, 830, 1); put(tree("pink", 2), 338, 1136, 1.02); put(tree("pink", 1), 484, 918, 1);
+  put(torii(), 206, 1168, 1.12); put(lantern(), 118, 1192, .95);
+  for (let i = 0; i < 22; i++) { const x = rr(5, 620), y = rr(790, 1190); if (clear(x, y, 6)) under.push(at(x, y, 1, `<ellipse rx="4" ry="2.4" transform="rotate(${f(rr(0, 180))})" fill="#f6c9c3"/>`)); }
 
   // Europe: cypresses, and a few trees on the meadow below.
-  for (const [x, y, z] of [[850, 700, 1.05], [893, 725, 1.15], [935, 690, .95], [835, 585, .8], [900, 570, .85]]) put(cypress(), x, y, z);
-  put(tree("green", 1), 770, 880, 1); put(tree("olive", 2), 880, 862, .95); put(bush("green"), 826, 905, .75);
-  put(bush("green"), 640, 800, .8); put(tree("green"), 640, 530 + 0, .55);
+  for (const [x, y, z] of [[858, 690, 1.05], [902, 716, 1.15]]) put(cypress(), x, y, z);
+  put(tree("green", 1), 770, 880, 1);
+  put(tree("green"), 640, 530 + 0, .55);
 
   // The stream's banks.
-  put(tree("green"), 70, 738, 1); put(tree("olive"), 165, 752 - 8, .8); put(bush("deep"), 232, 700, .85); put(rock(), 345, 654, .9); put(rock(), 585, 452, .7); put(bush("green"), 420, 648, .75);
-  put(pine(), 930, 540, .8); put(rock(), 800, 462, .8);
+  put(tree("olive"), 165, 752 - 8, .8); put(rock(), 345, 654, .9);
+  
 
   // Los Angeles: dry hills, palms and agaves.
-  put(palm(), 46, 452, .95); put(palm(), 72, 594, .78, -1); put(palm(), 482, 436, .85); put(agave(), 215, 560, .9); put(agave(), 96, 345, .75); put(agave(), 320, 566, .75); put(agave(), 562, 420, .7); put(bush("olive"), 270, 575, .7);
+  put(palm(), 46, 452, .95); put(palm(), 482, 436, .85); put(agave(), 215, 560, .9);
   // The coast: redwoods behind the beach, a lighthouse on its rock, a sail on the bay.
-  for (const [x, y, z] of [[850, 372, .85], [908, 380, 1], [780, 385, .72], [945, 350, .8], [700, 392, .62]]) put(pine(), x, y, z);
-  put(lighthouse(), 104, 132, 1); put(boat(), 330, 6, .9); put(boat(), 880, 40, .7, -1); put(boat(), 560, -130, .8); put(palm(), 66, 262, .85); put(palm(), 262, 212, .9, -1); put(agave(), 160, 232, .75); put(rock(), 300, 122, .8); put(rock(), 470, 128, .7); put(rock(), 920, 300, .8); put(bush("olive"), 640, 352, .7);
+  for (const [x, y, z] of [[846, 374, .85], [905, 382, 1]]) put(pine(), x, y, z);
+  put(lighthouse(), 104, 132, 1); put(boat(), 330, 6, .9); put(boat(), 880, 40, .7, -1); put(boat(), 560, -130, .8); put(palm(), 262, 212, .9, -1); put(rock(), 470, 128, .7);
 
   // Small things, by region.
   const flora = (x, y) => y > 1390 ? null : y > 1190 ? flower(CREAM) : y > 780 && x < 620 ? flower("#f6c9c3") : y > 640 ? flower("#fbe3a0", "#df8a4a") : y > 440 ? flower(CREAM) : poppy();
-  let n = 0; for (let i = 0; i < 900 && n < 74; i++) { const x = rr(12, 936), y = rr(290, 1640); if (!clear(x, y, 22, items)) continue; const g = flora(x, y); n++;
+  let n = 0; for (let i = 0; i < 900 && n < 30; i++) { const x = rr(12, 936), y = rr(290, 1640); if (!clear(x, y, 22, items)) continue; const g = flora(x, y); n++;
     if (g && rnd() < .62) { put(g, x, y, rr(.8, 1)); if (rnd() < .6) put(g, x + 15, y + 7, .75); } else put(tuft(y < 500 ? "#b39f5c" : y > 1390 ? "#a89f55" : C.blade), x, y, rr(.8, 1.1)); }
 
   // Beyond the map (top, bottom and, on wide screens, both sides): the same country, planted loosely.
   const kinds = (y) => y > 1400 ? ["orange", "ochre", "rust", "green"] : y > 1190 ? ["green", "olive"] : y > 780 ? ["pink", "rose", "green"] : ["green", "deep"];
   const placed = [];
   for (let i = 0; i < 2600; i++) { const side = rnd() < .72, x = side ? (rnd() < .5 ? rr(-1400, -40) : rr(1000, 2300)) : rr(-40, 1000), y = side ? rr(340, 2300) : rr(1690, 2300);
-    if (Math.abs(x - 419) < 95 || placed.some(([a, b]) => Math.hypot(a - x, (b - y) * 1.3) < 88) || nearLine(STREAM, x, y - 30) < 95 || (x > 900 && x < 1130 && y < 1400 && y > 1180)) continue;
+    if (Math.abs(x - 419) < 95 || placed.some(([a, b]) => Math.hypot(a - x, (b - y) * 1.3) < 165) || nearLine(STREAM, x, y - 30) < 95 || (x > 900 && x < 1130 && y < 1400 && y > 1180)) continue;
     placed.push([x, y]); const k = rnd(), ks = kinds(y);
     put(k < .5 ? (y < 640 ? (x < 420 ? palm() : pine()) : y < 780 && x > 600 ? cypress() : tree(ks[Math.floor(rnd() * ks.length)])) : k < .66 ? bush(ks[Math.floor(rnd() * ks.length)]) : k < .82 ? tuft() : flower(CREAM), x, y, rr(.85, 1.12), rnd() < .5 ? -1 : 1); }
 

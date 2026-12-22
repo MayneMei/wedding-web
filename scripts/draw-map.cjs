@@ -240,6 +240,13 @@ function world() {
   let n = 0; for (let i = 0; i < 900 && n < 30; i++) { const x = rr(12, 936), y = rr(290, 1640); if (!clear(x, y, 22, items)) continue; const g = flora(x, y); n++;
     if (g && rnd() < .62) { put(g, x, y, rr(.8, 1)); if (rnd() < .6) put(g, x + 15, y + 7, .75); } else put(tuft(y < 500 ? "#b39f5c" : y > 1390 ? "#a89f55" : C.blade), x, y, rr(.8, 1.1)); }
 
+  // A drift of wildflowers on the meadow between Europe and Guangzhou.
+  { const c = [flower(CREAM), flower("#f7d272", "#df8a4a"), flower("#f3b1ab"), flower("#ee8f6a", "#fbe3a0")];
+    for (const [x, y, k, z] of [[612, 838, 0, 1.15], [632, 850, 1, 1.25], [654, 838, 2, 1.1], [640, 872, 0, 1.2], [664, 866, 3, 1.15],
+      [706, 912, 2, 1.2], [728, 900, 0, 1.15], [728, 926, 1, 1.25], [752, 914, 3, 1.15], [776, 924, 0, 1.1],
+      [600, 936, 1, 1.1], [620, 948, 2, 1.15], [582, 952, 0, 1.1], [822, 946, 1, 1.15], [844, 936, 2, 1.1]]) put(c[k], x, y, z);
+    for (const [x, y] of [[596, 862], [684, 882], [690, 934], [800, 938], [644, 952]]) put(tuft(), x, y, 1); }
+
   // Beyond the map (top, bottom and, on wide screens, both sides): the same country, planted loosely.
   const kinds = (y) => y > 1400 ? ["orange", "ochre", "rust", "green"] : y > 1190 ? ["green", "olive"] : y > 780 ? ["pink", "rose", "green"] : ["green", "deep"];
   const placed = [];

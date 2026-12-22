@@ -282,7 +282,7 @@ const VIEWS = { "world": [0, 1, 1600 / W, 86], "world-wide": [-1.3, 3.6, 900 / W
     for (let y = 0, i = 0; y < info.height; y++) { let last = 0; for (let x = 0; x < info.width; x++, i += 3) { q = (q * 48271) % 2147483647; const v = q / 2147483647 - .5; last = last * .35 + v * .75; const g = (last + row[x] * .4) * 15; row[x] = last;
       for (let c = 0; c < 3; c++) data[i + c] = Math.max(0, Math.min(255, data[i + c] + g)); } }
     const file = path.join(out, name + ".webp");
-    await sharp(data, { raw: info }).webp({ quality: quality - 8, effort: 4 }).toFile(file);
+    await sharp(data, { raw: info }).modulate({ saturation: 1.2, brightness: 1.02 }).webp({ quality: quality - 8, effort: 4 }).toFile(file);
     console.log(name, vw, vh, Math.round(fs.statSync(file).size / 1024) + "KB");
   }));
   await browser.close();

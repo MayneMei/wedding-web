@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Pigeons } from "./pigeons";
 import type { CSSProperties } from "react";
 import { useCopy } from "./copy-context";
 
@@ -794,6 +795,7 @@ export function StageGame({ stage, paused, zh, catImg, stops, onArrive }: Props)
             <source media={WIDE} srcSet={MAP_WIDE} />
             <img className="pixel-terrain" src={MAP_ART} alt="" draggable={false} />
           </picture>
+          <Pigeons />
           {[[13, 17], [83, 33], [43, 54], [17, 75], [84, 91], [56, 12]].map(([x, y], i) => <i key={i} className="pixel-pollen" style={{ left: x + "%", top: y + "%", "--delay": -i * 1.7 + "s" } as CSSProperties} />)}
           {stops.map((stop, index) => {
             const lm = LANDMARKS[index];

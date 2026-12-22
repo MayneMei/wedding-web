@@ -105,6 +105,23 @@
 .pixel-terrain { position:absolute; left:0; top:-24%; width:100%; height:148%; max-width:none; pointer-events:none; user-select:none; }
 @media (min-width:641px) { .pixel-terrain { left:-130%; width:360%; } }
 
+/* Pigeons (components/pigeons.tsx). One timeline: walk, peck, walk on, turn, walk home, peck, turn. */
+.map-pigeon { position:absolute; width:5.6%; pointer-events:none; animation:pigeon-stroll var(--time) var(--late) linear infinite; }
+.map-pigeon svg { display:block; width:100%; height:auto; overflow:visible; translate:-50% -94%; animation:pigeon-turn var(--time) var(--late) linear infinite; }
+@keyframes pigeon-stroll { 0% {transform:none} 24%,38% {transform:translateX(calc(var(--go) * .55))} 52%,58% {transform:translateX(var(--go))} 88%,100% {transform:none} }
+@keyframes pigeon-turn { 0%,55% {transform:scaleX(var(--face))} 57%,97% {transform:scaleX(calc(var(--face) * -1))} 99%,100% {transform:scaleX(var(--face))} }
+.pigeon-step { animation:pigeon-walking var(--time) var(--late) step-end infinite; }
+.pigeon-stand { animation:pigeon-standing var(--time) var(--late) step-end infinite; }
+@keyframes pigeon-walking { 0% {opacity:1} 24% {opacity:0} 38% {opacity:1} 52% {opacity:0} 58% {opacity:1} 88%,100% {opacity:0} }
+@keyframes pigeon-standing { 0% {opacity:0} 24% {opacity:1} 38% {opacity:0} 52% {opacity:1} 58% {opacity:0} 88%,100% {opacity:1} }
+.pigeon-leg { transform-origin:49px 64px; animation:pigeon-leg .5s ease-in-out infinite alternate; }
+.pigeon-leg + .pigeon-leg { animation-direction:alternate-reverse; }
+@keyframes pigeon-leg { from {transform:rotate(24deg)} to {transform:rotate(-24deg)} }
+.pigeon-head { transform-origin:64px 48px; animation:pigeon-bob .5s ease-in-out infinite alternate; }
+@keyframes pigeon-bob { from {transform:translateX(-2px)} to {transform:translateX(3.5px)} }
+.pigeon-body { transform-origin:50px 66px; animation:pigeon-peck var(--time) var(--late) ease-in-out infinite; }
+@keyframes pigeon-peck { 0%,25% {transform:none} 27% {transform:rotate(38deg)} 29% {transform:rotate(26deg)} 31% {transform:rotate(38deg)} 34%,89% {transform:none} 91% {transform:rotate(38deg)} 92.5% {transform:rotate(26deg)} 94% {transform:rotate(38deg)} 96%,100% {transform:none} }
+
 /* Landmarks sit flat on the map; their parts move in place (see the layer rules below). */
 .pixel-landmark { position:absolute; display:block; transform:translate(-50%,-50%); padding:0; border:0; background:none; cursor:default; opacity:1; -webkit-tap-highlight-color:transparent; }
 .lm-art { position:absolute; inset:0; transform-origin:50% 92%; transition:transform 1.05s cubic-bezier(.34,1.3,.5,1) calc(var(--rise,0)*45ms); }
@@ -216,7 +233,7 @@
 @keyframes hint-in { from {opacity:0; translate:-50% -8px} }
 .pixel-sr-only { position:absolute; width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap; }
 @media(prefers-reduced-motion:reduce) {
-  .pixel-cat-body,.pixel-cat-pose,.lm-layer,.pixel-crumb,.pixel-ground-glow,.pixel-destination-glint,.pixel-pollen,.pixel-dust,.pixel-hint {animation:none!important;}
+  .map-pigeon,.map-pigeon *,.pixel-cat-body,.pixel-cat-pose,.lm-layer,.pixel-crumb,.pixel-ground-glow,.pixel-destination-glint,.pixel-pollen,.pixel-dust,.pixel-hint {animation:none!important;}
   .pixel-tilt,.lm-art,.lm-layer,.pixel-cat-body,.pixel-map-viewport { transition:none!important; }
 }
 

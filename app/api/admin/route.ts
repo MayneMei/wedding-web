@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { signedInEmail } from "@/lib/admin-auth";
+import { sendTestEmail } from "@/lib/confirmation-email";
 import {
   adminIdentity, adminInvite, allInvitations, createInvitations, deleteInvitation, groupSchema,
   invitationById, readJson, replySchema, response, saveSettings, settings,
@@ -12,6 +14,7 @@ const actionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("reply"), id: z.string().uuid(), reply: replySchema }),
   z.object({ action: z.literal("settings"), settings: z.unknown() }),
   z.object({ action: z.literal("delete"), id: z.string().uuid() }),
+  z.object({ action: z.literal("test-email") }),
 ]);
 
 export async function POST(request: Request) {
@@ -32,6 +35,11 @@ export async function POST(request: Request) {
     const value = { ...config.data, partnerEmail };
     await saveSettings(value);
     return response({ settings: value });
+  }
+  if (action.action === "test-email") {
+    const to = (await signedInEmail())?.trim();
+    if (!to) return response({ error: "unauthorized" }, 401);
+    return response({ to, problem: await sendTestEmail(new URL(request.url).origin, to, await settings()) });
   }
 
   const invite = await invitationById(action.id);

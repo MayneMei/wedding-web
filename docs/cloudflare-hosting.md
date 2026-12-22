@@ -141,4 +141,6 @@ npm run cf:deploy
 3. **API Keys → Create API Key**，权限选 **Sending access**，复制密钥。
 4. Cloudflare 后台 → **Workers & Pages** → 你的网站 → **Settings → Variables and Secrets → Add**：类型选 **Secret**，名称填 `RESEND_API_KEY`，值粘贴刚才的密钥，保存并部署。（注意是网站自己的变量，不是 Build variables。）
 
+配好后，在后台右上角点 **Send test email**，会给你自己的登录邮箱发一封样例；发不出去时会直接说明原因。
+
 发件人是 `rsvp@你的域名`，客人点“回复”会写给两位管理员的邮箱。邮件文字可以在后台 **Wedding settings → Website text → Confirmation email** 里改。

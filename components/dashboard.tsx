@@ -168,6 +168,10 @@ export default function Dashboard({ initialInvitations, initialSettings, role }:
       <div className="admin-toolbar">
         <a className="text-button" href="/demo" target="_blank" rel="noreferrer">Sample invite</a>
         <a className="text-button" href="/invitation-preview.gif" target="_blank" rel="noreferrer">Email animation</a>
+        <button type="button" className="text-button" disabled={busy} onClick={() => run(async () => {
+          const { to, problem } = await adminRequest<{ to: string; problem: string | null }>({ action: "test-email" });
+          setNotice(problem ? { text: `Test email not sent. ${problem}`, error: true } : { text: `Test RSVP confirmation sent to ${to}. Check your inbox, and the spam folder.` });
+        })}>Send test email</button>
         <a className="text-button" href="/" target="_blank" rel="noreferrer">View wedding site</a>
       </div>
     </header>

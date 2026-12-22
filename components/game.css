@@ -158,7 +158,9 @@
 /* The cat rides the crown's dip, so it stays sitting on the fronds. */
 .pixel-walk[data-cue=palm] .pixel-cat .pixel-cat-pose { animation:cat-dip 1.5s .3s cubic-bezier(.3,.6,.4,1) both; }
 @keyframes cat-dip { 0%,100% {translate:0 0} 16% {translate:0 7%} 38% {translate:0 -2.5%} 62% {translate:0 1.5%} }
-.lm-layer[data-layer=boat] { transform-origin:50% 84.9%; will-change:transform; }
+/* In front of the cat goes only the hull itself, so it hides the paws and nothing more. */
+.lm-layer[data-layer=hull] { clip-path:inset(73% 0 0 0); }
+.lm-layer[data-layer=boat],.lm-layer[data-layer=hull] { transform-origin:50% 84.9%; will-change:transform; }
 .pixel-landmark:focus-visible,.pixel-cat:focus-visible { outline:2px dashed #fff5c9; outline-offset:3px; border-radius:50%; }
 .pixel-ground-glow { position:absolute; z-index:-1; left:8%; width:84%; height:24%; bottom:-2%; border-radius:50%; box-shadow:0 0 12px 5px #fff3bf; background:#fff3bf85; animation:waypoint-glow 2.6s ease-in-out infinite; }
 .pixel-destination-glint { position:absolute; top:6%; right:7%; width:8px; height:8px; background:#fff8d8; clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%); filter:drop-shadow(0 0 4px #fff5bf); animation:waypoint-glint 2.3s ease-in-out infinite; }
@@ -175,13 +177,13 @@
 .pixel-cat-ground { position:absolute; left:0; top:0; aspect-ratio:3.4; translate:-50% -50%; border-radius:50%; pointer-events:none;
   background:radial-gradient(closest-side, #5a5a3a70 0%, #5a5a3a40 55%, #5a5a3a00 100%); mix-blend-mode:multiply; transition:translate 1.05s cubic-bezier(.34,1.3,.5,1); will-change:transform,opacity; }
 .pixel-cat-ground[data-hidden] { visibility:hidden; }
-/* Inside a scene the cat turns into the stickers' drawing: smooth, ink-lined, pencil-grained. */
+/* In a landmark's scene the cat gets the thin paper edge of a sticker, so it stands out from dark art behind it. */
+.pixel-cat[data-inart] .pixel-cat-pose { filter:drop-shadow(0 0 .7px #fff6e2) drop-shadow(0 0 .7px #fff6e2) drop-shadow(0 0 .7px #fff6e2); }
 /* Parts of a landmark that pass in front of the cat: shown only while the cat is behind them. */
 .lm-front { position:absolute; display:block; transform:translate(-50%,-50%); z-index:301; pointer-events:none; }
 .lm-front .lm-layer { visibility:hidden; }
-.pixel-walk[data-cue=door-in] .lm-front[data-state=current] [data-layer=porch],
 .pixel-walk[data-aboard] .lm-front[data-state=current] [data-layer=hull] { visibility:visible; }
-.pixel-cat-body { position:absolute; inset:0; display:block; transform:scaleX(var(--face,1)); transform-origin:50% 95%; transition:transform .5s cubic-bezier(.34,1.3,.5,1); }
+.pixel-cat-body { position:absolute; inset:0; display:block; transform:scaleX(var(--face,1)); transform-origin:50% 95%; }
 .pixel-cat-body img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; object-position:center bottom; image-rendering:auto; visibility:hidden; user-select:none; }
 .pixel-cat[data-frame="walk-0"] img[data-f="walk-0"],
 .pixel-cat[data-frame="walk-1"] img[data-f="walk-1"],
@@ -322,9 +324,6 @@
   transform:scaleX(calc(-1 * var(--meat-scale,1))) scaleY(var(--meat-scale,1));
 }
 
-.pixel-walk[data-cue=steak-sniff] .pixel-cat-body,
-.pixel-walk[data-cue=steak-bite] .pixel-cat-body,
-.pixel-walk[data-cue=carry] .pixel-cat-body { transition: transform .16s ease-in-out; }
 .pixel-walk[data-cue=steak-bite] .pixel-cat-body { animation:steak-bite .32s ease-in-out both; }
 @keyframes steak-bite { 0%,100% {transform:scaleX(var(--face,1))} 48% {transform:scaleX(var(--face,1)) scaleY(.965)} }
 @media(prefers-reduced-motion:reduce) {

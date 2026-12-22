@@ -2,7 +2,7 @@ import { env } from "cloudflare:workers";
 import { z } from "zod";
 import type { WeddingSettings } from "@/db/schema";
 import { copyFor } from "./copy";
-import { dateLabel } from "./wedding-shared";
+import { dateLabel, emptyCompanion } from "./wedding-shared";
 import type { Record as Invitation } from "./wedding-server";
 
 const escape = (value: string) => value.replace(/[&<>"']/g, (symbol) => `&#${symbol.charCodeAt(0)};`);
@@ -58,28 +58,48 @@ ${rows.map(([label, lines]) => `<div style="border-top:1px solid #e6d5b7;padding
   return { subject, text, html };
 }
 
-/**
- * Sends the confirmation through Resend. Returns the address it went to, or null when it wasn't sent: no
- * RESEND_API_KEY set (docs/cloudflare-hosting.md), no usable address, or a failure. The RSVP is already saved by
- * then, so nothing here may throw.
- */
-export async function sendConfirmation(origin: string, invite: Invitation, config: WeddingSettings, zh: boolean) {
+/** Hands one email to Resend. Returns why it couldn't be sent, or null when Resend took it. Never throws. */
+async function send(to: string, email: { subject: string; text: string; html: string }, config: WeddingSettings, once?: string) {
   const key = env.RESEND_API_KEY?.trim(), from = env.EMAIL_FROM?.trim();
-  const to = z.string().trim().email().safeParse(invite.journey?.contact || invite.email);
-  if (!key || !from || !to.success) return null;
+  if (!key) return "This site has no RESEND_API_KEY. In Cloudflare, open the site’s Settings → Variables and Secrets (not Build variables), add it as a Secret, and deploy.";
+  if (!from) return "This site has no EMAIL_FROM address. It is set when the site is deployed to Cloudflare with its custom domain.";
   try {
     // Replies go to the couple; the sending address has no inbox.
-    const replyTo = [env.WEDDING_OWNER_EMAIL, config.partnerEmail].map((email) => email?.trim()).filter(Boolean);
+    const replyTo = [env.WEDDING_OWNER_EMAIL, config.partnerEmail].map((address) => address?.trim()).filter(Boolean);
     const sent = await fetch("https://api.resend.com/emails", {
       method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "Idempotency-Key": `rsvp-${invite.id}-${invite.revision}` },
-      body: JSON.stringify({ from, to: [to.data], ...(replyTo.length ? { reply_to: replyTo } : {}), ...confirmationEmail(origin, invite, config, zh) }),
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", ...(once ? { "Idempotency-Key": once } : {}) },
+      body: JSON.stringify({ from, to: [to], ...(replyTo.length ? { reply_to: replyTo } : {}), ...email }),
       signal: AbortSignal.timeout(6000),
     });
-    if (sent.ok) return to.data;
-    console.error("RSVP confirmation email was refused:", sent.status, (await sent.text()).slice(0, 300));
+    if (sent.ok) return null;
+    const detail = await sent.text();
+    let message = detail;
+    try { message = (JSON.parse(detail) as { message?: string }).message ?? detail; } catch { /* not JSON */ }
+    return `Resend refused it (${sent.status}): ${message.slice(0, 300)}`;
   } catch (error) {
-    console.error("RSVP confirmation email failed:", error);
+    return `Resend couldn’t be reached: ${error instanceof Error ? error.message : "unknown error"}`;
   }
-  return null;
+}
+
+/**
+ * Sends a guest's confirmation. Returns the address it went to, or null when it wasn't sent (not set up, see
+ * docs/cloudflare-hosting.md; no usable address; or refused). The RSVP is already saved by then either way.
+ */
+export async function sendConfirmation(origin: string, invite: Invitation, config: WeddingSettings, zh: boolean) {
+  const to = z.string().trim().email().safeParse(invite.journey?.contact || invite.email);
+  if (!to.success) return null;
+  const problem = await send(to.data, confirmationEmail(origin, invite, config, zh), config, `rsvp-${invite.id}-${invite.revision}`);
+  if (problem) console.error("RSVP confirmation email not sent:", problem);
+  return problem ? null : to.data;
+}
+
+/** Sends the signed-in admin a sample confirmation, and says what's wrong when it can't be sent. */
+export async function sendTestEmail(origin: string, to: string, config: WeddingSettings) {
+  const sample: Invitation = {
+    id: "test", token: "test", groupName: "Test", groupKey: "test", email: to, plusOne: false, note: "", song: "Dancing Queen", revision: 1, updatedAt: null, travel: null,
+    guests: [{ name: "Test Guest", status: "yes", dietary: "" }], companion: emptyCompanion, journey: { side: "bride", name: "Test Guest", contact: to },
+  };
+  const email = confirmationEmail(origin, sample, config, false);
+  return send(to, { ...email, subject: `[Test] ${email.subject}` }, config);
 }

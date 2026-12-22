@@ -55,13 +55,14 @@ const onSticker = (i: number, fx: number, fy: number): Point => {
  * A beat moves the cat from where it is to `to` (optionally hopping), and can change its size,
  * tilt, fade, sprite and facing; `cue` switches on effects in CSS. The landmark itself takes part:
  * `mark` changes how it looks from then on (a door opens, a bite goes missing, the tea goes down),
+ * `door` hides whatever of the cat is past the hall's open door,
  * and `prop` moves one of its parts (the Bay Area's own sailboat), which the cat can `ride`.
  */
 type Beat = {
   dur: number; to?: Point; hop?: number; frame?: "walk" | "1" | "r";
   scale?: number; rot?: number; alpha?: number; face?: 1 | -1;
   cue?: string; front?: boolean; attach?: boolean; boat?: boolean;
-  mark?: string; unmark?: string; crumbs?: Point; prop?: { to: Point; scale: number }; ride?: boolean; meat?: number; straw?: number; teaContact?: "grip" | "mouth";
+  mark?: string; unmark?: string; crumbs?: Point; prop?: { to: Point; scale: number }; ride?: boolean; meat?: number; door?: boolean; straw?: number; teaContact?: "grip" | "mouth";
 };
 type Box = readonly [number, number, number, number]; // left, top, right, bottom fractions
 type Scene = { arrive: Beat[]; leave?: Beat[]; crumbs?: string[] };
@@ -80,7 +81,6 @@ const ART: Record<string, { base?: boolean; layers: Layer[] }> = {
     { name: "flag", box: px(465, 474, 255, 2, 398, 94), out: true },
     { name: "leaf-l", box: px(465, 474, 40, 95, 182, 232), out: true },
     { name: "leaf-r", box: px(465, 474, 335, 120, 452, 232), out: true },
-    { name: "porch", box: px(465, 474, 205, 360, 310, 474), front: true },
   ] },
   china: { base: true, layers: [
     ...[0, 1, 2].map((i) => ({ name: "sip-" + i, box: px(470, 430, 150, 80, 320, 170) })),
@@ -109,13 +109,16 @@ function feetFor(stop: number, fx: number, fy: number, scale: number, face: 1 | 
   return [mx - (dx * Math.cos(r) - dy * Math.sin(r)), my - (dx * Math.sin(r) + dy * Math.cos(r)) / MAP_RATIO];
 }
 
-const DOOR = onSticker(0, .554, .945);
+const step = (p: Point, dx: number, dy: number): Point => [p[0] + dx, p[1] + dy];
+// Ann Arbor's doorway: its sill, and the open leaf at its left edge, behind which the cat walks out of sight.
+const DOOR = onSticker(0, .554, .945), DOOR_LEAF = onSticker(0, 243 / 465, .9)[0];
+const PORCH = step(DOOR, 3.7, 1.1), HALL = step(DOOR, -3.7, -.1);
 // Paw contact points trace the outside edge of the right palm (611×640 sticker).
 // The regular walking sprites are rotated about their feet, tangent to the curve.
 // Facing left walks uphill with the body outside the trunk; facing right walks back down.
 const PALM_SCALE = .46;
 const PALM = [[536, 510], [550, 475], [555, 435], [552, 393], [541, 355], [525, 326]]
-  .map(([x, y]) => onSticker(4, x / 611, y / 640));
+  .map(([x, y]) => onSticker(4, (x - 5) / 611, y / 640)); // claws in the bark, not beside it
 const PALM_SEAT = onSticker(4, 495 / 611, 258 / 640);
 const PALM_ANGLES = [112, 105, 93, 80, 72, 62];
 const palmWalk = (up: boolean): Beat[] => {
@@ -125,12 +128,11 @@ const palmWalk = (up: boolean): Beat[] => {
     scale: PALM_SCALE, rot: PALM_ANGLES[i], cue: "tree-walk",
   }));
 };
-const step = (p: Point, dx: number, dy: number): Point => [p[0] + dx, p[1] + dy];
 // Guangzhou: the straw pivots at the glass rim. Its tip, paw and mouth share the scene clock,
 // so the cat cannot lose contact while pulling or sipping. Coordinates are measured on the existing
 // 470×430 sticker and the square crayon sprites (relative to the cat's foot anchor).
 const STRAW_PIVOT: Point = [267, 63], STRAW_TIP: Point = [280, 8];
-const TEA_SCALE = .5, STRAW_BEND = -50;
+const TEA_SCALE = .58, STRAW_BEND = -50;
 const TEA_CONTACT = {
   toothless: { grip: [.35, -.345], mouth: [.25, -.44] },
   coalball: { grip: [.35, -.32], mouth: [.30, -.42] },
@@ -142,64 +144,66 @@ const teaFeet = (x: number, y: number, at: readonly number[]): Point => {
 function teaPoint(cat: keyof typeof TEA_CONTACT, contact: "grip" | "mouth", angle: number): Point {
   const r = angle * Math.PI / 180;
   // The paw wraps just below the tip; the mouth meets the lip of the straw itself.
-  const reach = contact === "grip" ? .82 : 1;
+  const reach = contact === "grip" ? .68 : 1;
   const dx = (STRAW_TIP[0] - STRAW_PIVOT[0]) * reach, dy = (STRAW_TIP[1] - STRAW_PIVOT[1]) * reach;
   return teaFeet(STRAW_PIVOT[0] + dx * Math.cos(r) - dy * Math.sin(r) + (contact === "grip" ? 2 : 0),
     STRAW_PIVOT[1] + dx * Math.sin(r) + dy * Math.cos(r), TEA_CONTACT[cat][contact]);
 }
+// Where the cat stands: the picnic cloth behind the plate, then the glass's back rim (all four paws on it).
+const CLOTH_EDGE = onSticker(1, .045, .93), CLOTH = onSticker(1, .155, .68), GLASS_RIM = onSticker(1, .428, .178);
 const STRAW_GRAB = teaPoint("toothless", "grip", 0);
-// Japan: pick up the front-right steak with the lowered head, carry it down, and eat it.
+// Japan: from the top of the sushi roll the cat stretches up, pulls the front steak off the grill,
+// carries it down and eats it.
 const STEAK_ANCHOR: Point = [.678, .395];
-const GRILL_SCALE = .54;
+const ROLL_SCALE = .56, ROLL_FEET: Point = [985 / 1342, 778 / 1061];
+const ROLL = onSticker(2, ...ROLL_FEET);
 // Mouth offsets relative to the square sprites' foot anchor (current main artwork).
 const STEAK_MOUTH = {
-  toothless: { sniff: [.29, -.12], "walk-0": [.40, -.37], "walk-1": [.39, -.37], "walk-2": [.40, -.37], "walk-3": [.39, -.37], jump: [.38, -.50] },
-  coalball: { sniff: [.30, -.10], "walk-0": [.40, -.36], "walk-1": [.39, -.36], "walk-2": [.40, -.36], "walk-3": [.39, -.36], jump: [.38, -.49] },
+  toothless: { sniff: [.25, -.12], "walk-0": [.36, -.37], "walk-1": [.35, -.37], "walk-2": [.36, -.37], "walk-3": [.35, -.37], jump: [.33, -.50] },
+  coalball: { sniff: [.26, -.10], "walk-0": [.36, -.36], "walk-1": [.35, -.36], "walk-2": [.36, -.36], "walk-3": [.35, -.36], jump: [.33, -.49] },
 } as const;
-const grillFeet = (cat: keyof typeof STEAK_MOUTH): Point => {
-  const [x, y] = onSticker(2, ...STEAK_ANCHOR);
-  const [mx, my] = STEAK_MOUTH[cat].sniff, w = CAT_WIDTH * GRILL_SCALE;
-  return [x + mx * w, y - my * w / MAP_RATIO];
-};
-const GRILL = grillFeet("toothless");
-const GRILL_RIM = onSticker(2, .81, .54);
+// The steak still on the grill, as the cat on the roll sees it (offset from its feet, facing left).
+const STEAK_AT: Point = (() => {
+  const w = CAT_WIDTH * ROLL_SCALE / LANDMARKS[2].w * 1342;
+  return [(ROLL_FEET[0] - STEAK_ANCHOR[0]) * 1342 / w, (STEAK_ANCHOR[1] - ROLL_FEET[1]) * 1061 / w];
+})();
 const GRILL_GROUND = onSticker(2, 1.03, 1.06);
 const GRILL_EAT = step(GRILL_GROUND, 2.4, .5);
 // Europe: up onto the croissant, leaning down over its shoulder.
+const CRUST = onSticker(3, 212 / 500, 316 / 432);
 const CROISSANT = feetFor(3, .655, .675, .48, 1, 28);
 // Bay Area: the beach, where the boat comes in, and out under the bridge.
-const BEACH = onSticker(5, .44, .925), DOCK: Point = [.585, .925], SAIL: Point = [.8, .865];
+const BEACH = onSticker(5, .44, .925), DOCK: Point = [.7, .925], SAIL: Point = [.84, .865];
+// The boat comes in big enough to carry the cat, who sits in the stern, clear of the sails.
+const BOAT_NEAR = 1.8, BOAT_OUT = 1.65, STERN = -27 / 640;
 
 const SCENES: Scene[] = [
-  { // Ann Arbor: the front door swings open, the cat goes in, the door shuts and the hall lights up.
+  { // Ann Arbor: the cat asks to be let in, walks through the front door, puts the lights on and comes back out.
     arrive: [
       { dur: .95, to: [34, 90.8], frame: "walk", scale: .86, front: true },
-      { dur: .9, to: step(DOOR, 1.6, .9), frame: "walk", scale: .62 },
-      { dur: .35, frame: "1", face: -1, cue: "inspect" },
-      { dur: .65, frame: "1", cue: "door-wait", mark: "open" },
-      { dur: .45, to: step(DOOR, 0, .5), frame: "walk", scale: .56, cue: "" },
-      { dur: 1, to: step(DOOR, 0, -.7), frame: "walk", scale: .4, alpha: 0, cue: "door-in" },
-      { dur: .45, unmark: "open" },
-      { dur: 1.2, mark: "lit", cue: "" },
+      { dur: .85, to: PORCH, frame: "walk", scale: .6 },
+      { dur: .3, frame: "1", face: -1, cue: "inspect" },
+      { dur: .6, frame: "1", cue: "door-wait", mark: "open" },
+      { dur: 1.15, to: HALL, frame: "walk", face: -1, scale: .44, cue: "", door: true },
+      { dur: .75, mark: "lit", door: true },
+      { dur: 1.15, to: PORCH, frame: "walk", face: 1, scale: .6, door: true },
+      { dur: .3, frame: "1", unmark: "open" },
+      { dur: 1.1, cue: "sit" },
     ],
     leave: [
-      { dur: .45, mark: "open", cue: "door-in" },
-      { dur: .8, to: step(DOOR, 0, .5), frame: "walk", scale: .56, alpha: 1, face: 1 },
-      { dur: .45, to: step(DOOR, 1.6, .9), frame: "walk", scale: .62, cue: "" },
-      { dur: .9, to: [34, 90.8], frame: "walk", scale: .86, unmark: "open" },
+      { dur: .2, frame: "1", face: 1, cue: "" },
+      { dur: .85, to: [34, 90.8], frame: "walk", scale: .86 },
       { dur: .8, to: landing(0), frame: "walk", scale: 1, front: false },
     ],
   },
   { // Guangzhou: hop up onto the glass of lemon tea, pull its straw down and drink it.
     arrive: [
-      { dur: .7, to: onSticker(1, .07, .95), frame: "walk", scale: .62, front: true },
-      { dur: .2, frame: "1", cue: "brace" },
-      { dur: .5, cue: "", to: onSticker(1, .2, .76), hop: 1.8, scale: .56, frame: "1", face: 1 },
-      { dur: .24, cue: "land" },
-      { dur: .18, cue: "brace" },
-      { dur: .6, cue: "", to: onSticker(1, .34, .155), hop: 2.6, scale: TEA_SCALE, attach: true },
+      { dur: .7, to: CLOTH_EDGE, frame: "walk", scale: .7, front: true },
+      { dur: .6, to: CLOTH, frame: "walk", scale: .62 },
+      { dur: .24, frame: "1", face: 1, cue: "brace" },
+      { dur: .6, cue: "", to: GLASS_RIM, hop: 2.2, scale: TEA_SCALE, attach: true },
       { dur: .18, cue: "land" },
-      { dur: .9, cue: "", to: STRAW_GRAB, frame: "walk", face: 1 },
+      { dur: .5, cue: "", to: STRAW_GRAB, frame: "walk", face: 1 },
       { dur: .28, frame: "1" },
       { dur: .3, cue: "tug", teaContact: "grip", straw: 0 },
       { dur: .72, cue: "tug", teaContact: "grip", straw: STRAW_BEND },
@@ -223,9 +227,10 @@ const SCENES: Scene[] = [
     ],
     leave: [
       { dur: .3, face: 1, frame: "1" },
-      { dur: .9, to: onSticker(1, .34, .155), frame: "walk", face: -1 },
-      { dur: .55, to: onSticker(1, .2, .76), hop: 1.2, scale: .56, frame: "1", attach: false },
-      { dur: .45, to: onSticker(1, .07, .95), hop: 1, scale: .62 },
+      { dur: .5, to: GLASS_RIM, frame: "walk", face: -1 },
+      { dur: .55, to: CLOTH, hop: 1.2, scale: .62, frame: "1", attach: false },
+      { dur: .2, cue: "land" },
+      { dur: .6, to: CLOTH_EDGE, frame: "walk", scale: .7, cue: "" },
       { dur: .8, to: landing(1), frame: "walk", scale: 1, front: false },
     ],
   },
@@ -234,15 +239,13 @@ const SCENES: Scene[] = [
     arrive: [
       { dur: .8, to: GRILL_GROUND, frame: "walk", scale: .7, front: true },
       { dur: .22, frame: "1", face: -1, cue: "steak-sniff" },
-      { dur: .68, to: GRILL_RIM, hop: 2.2, scale: GRILL_SCALE, frame: "1", cue: "" },
-      { dur: .20, cue: "" },
-      { dur: .48, to: GRILL, frame: "walk", face: -1 },
-      { dur: .58, frame: "1", cue: "steak-sniff" },
-      { dur: .17, cue: "steak-sniff", mark: "steak-taken", meat: 1 },
-      { dur: .24, cue: "steak-sniff", meat: .61 },
-      { dur: .22, frame: "1", face: 1, cue: "carry" },
-      { dur: .42, to: GRILL_RIM, frame: "walk", face: 1 },
-      { dur: .7, to: GRILL_GROUND, hop: 1.7, scale: .7, frame: "1" },
+      { dur: .62, to: ROLL, hop: 1.6, scale: ROLL_SCALE, frame: "1", cue: "" },
+      { dur: .22, cue: "land" },
+      { dur: .55, cue: "stretch" },
+      { dur: .3, cue: "stretch", mark: "steak-taken", meat: 1 },
+      { dur: .4, cue: "carry", meat: .61 },
+      { dur: .3, frame: "1", face: 1, cue: "carry" },
+      { dur: .6, to: GRILL_GROUND, hop: 1.4, scale: .7, frame: "1" },
       { dur: .50, to: GRILL_EAT, frame: "walk", face: 1 },
       { dur: .32, frame: "1", cue: "steak-sniff" },
       { dur: .32, cue: "steak-bite", meat: .39, crumbs: step(GRILL_EAT, 2.1, -.4) },
@@ -262,8 +265,8 @@ const SCENES: Scene[] = [
     arrive: [
       { dur: .8, to: onSticker(3, .16, 1.01), frame: "walk", scale: .62, front: true },
       { dur: .18, frame: "1", cue: "brace" },
-      { dur: .5, cue: "", to: onSticker(3, .34, .8), hop: 1.5, scale: .5, frame: "1", face: 1, attach: true },
-      { dur: .7, to: CROISSANT, frame: "walk", scale: .48 },
+      { dur: .5, cue: "", to: CRUST, hop: 1.6, scale: .5, rot: -16, frame: "1", face: 1, attach: true },
+      { dur: .5, to: CROISSANT, frame: "walk", scale: .48, rot: 0 },
       { dur: .4, frame: "1", rot: 28, cue: "reach" },
       { dur: .22, cue: "chomp" },
       { dur: .28, mark: "bitten", crumbs: onSticker(3, .66, .68) },
@@ -273,8 +276,8 @@ const SCENES: Scene[] = [
       { dur: .4, cue: "" },
     ],
     leave: [
-      { dur: .5, to: onSticker(3, .34, .8), frame: "walk", face: -1 },
-      { dur: .45, to: onSticker(3, .16, 1.01), hop: 1.2, scale: .62, frame: "1", attach: false },
+      { dur: .5, to: CRUST, frame: "walk", face: -1, rot: -16 },
+      { dur: .45, to: onSticker(3, .16, 1.01), hop: 1.2, scale: .62, rot: 0, frame: "1", attach: false },
       { dur: .7, to: landing(3), frame: "walk", scale: 1, front: false },
     ],
   },
@@ -297,18 +300,20 @@ const SCENES: Scene[] = [
   },
   { // Bay Area: the sailboat in the bay comes in to the beach, the cat hops aboard and sails under the Golden Gate.
     arrive: [
-      { dur: 1.1, to: onSticker(5, .2, .99), frame: "walk", scale: .7, front: true, prop: { to: [.66, .89], scale: 1.12 } },
-      { dur: 1, to: BEACH, frame: "walk", scale: .55, prop: { to: DOCK, scale: 1.3 } },
+      { dur: .6, to: [59, 14.6], frame: "walk", scale: .84, front: true, prop: { to: [.68, .87], scale: 1.2 } },
+      { dur: .6, to: onSticker(5, .2, .99), frame: "walk", scale: .7, prop: { to: [.71, .9], scale: 1.5 } },
+      { dur: 1, to: BEACH, frame: "walk", scale: .56, prop: { to: DOCK, scale: BOAT_NEAR } },
       { dur: .35, frame: "1", face: 1, cue: "brace" },
-      { dur: .55, cue: "", hop: 2, scale: .37, frame: "1", boat: true, attach: true, ride: true },
+      { dur: .55, cue: "", hop: 1.7, scale: .46, frame: "1", boat: true, attach: true, ride: true },
       { dur: .22, cue: "land", ride: true },
-      { dur: 2.4, cue: "", frame: "r", prop: { to: SAIL, scale: 1.12 }, ride: true },
+      { dur: 2.4, cue: "", frame: "r", prop: { to: SAIL, scale: BOAT_OUT }, ride: true },
       { dur: 1.2, frame: "r", ride: true },
     ],
     leave: [
-      { dur: 1.6, frame: "1", face: -1, prop: { to: DOCK, scale: 1.3 }, ride: true },
-      { dur: .55, to: BEACH, hop: 2, scale: .55, boat: false, attach: false, ride: false },
-      { dur: 1.4, to: landing(5), frame: "walk", scale: 1, front: false, prop: { to: BOAT_HOME, scale: 1 } },
+      { dur: 1.6, frame: "1", face: -1, prop: { to: DOCK, scale: BOAT_NEAR }, ride: true },
+      { dur: .55, to: BEACH, hop: 1.7, scale: .56, boat: false, attach: false, ride: false },
+      { dur: .8, to: onSticker(5, .2, .99), frame: "walk", scale: .7 },
+      { dur: .9, to: landing(5), frame: "walk", scale: 1, front: false, prop: { to: BOAT_HOME, scale: 1 } },
     ],
   },
 ];
@@ -385,6 +390,7 @@ export function StageGame({ stage, paused, zh, catImg, stops, onArrive }: Props)
   const world = useRef<HTMLDivElement>(null);
   const catEl = useRef<HTMLButtonElement>(null);
   const poseEl = useRef<HTMLSpanElement>(null);
+  const bodyEl = useRef<HTMLSpanElement>(null);
   const meatEl = useRef<HTMLSpanElement>(null);
   const rootEl = useRef<HTMLDivElement>(null);
   const groundEl = useRef<HTMLElement>(null);
@@ -404,6 +410,7 @@ export function StageGame({ stage, paused, zh, catImg, stops, onArrive }: Props)
     scene: null as null | { beats: Beat[]; stop: number; i: number; t: number; started: boolean; stride: number; from: { pos: Point; scale: number; rot: number; alpha: number; meat: number; straw: number }; done: () => void },
     pose: { scale: 1, rot: 0, alpha: 1, front: false, attach: false, boat: false, ride: false },
     meatSize: 0,
+    meatAt: STEAK_AT, // eases from the grill to the mouth
     teaAngle: 0,
     // The Bay Area's sailboat: where its waterline is in its picture, how big it is, and its bob on the water.
     prop: { pos: BOAT_HOME as Point, scale: 1, from: { pos: BOAT_HOME as Point, scale: 1 }, bob: 0 },
@@ -455,7 +462,13 @@ export function StageGame({ stage, paused, zh, catImg, stops, onArrive }: Props)
     const [x, y] = s.pos, px = x / 100 * sz.W, py = y / 100 * sz.H, pose = s.pose;
     el.style.transform = `translate3d(${px.toFixed(2)}px, ${py.toFixed(2)}px, 0)`;
     el.style.zIndex = pose.front ? "300" : String(10 + Math.round(y * 2));
-    el.style.setProperty("--face", String(s.facing));
+    if (el.style.getPropertyValue("--face") !== String(s.facing)) {
+      el.style.setProperty("--face", String(s.facing));
+      // A turn is a quick half-squeeze: the cat never thins away to nothing on the way round.
+      if (!reducedMotion()) bodyEl.current?.animate([{ scale: ".6 1" }, { scale: "1 1" }], { duration: 150, easing: "ease-out" });
+    }
+    const leaf = s.scene?.beats[s.scene.i]?.door ? DOOR_LEAF / 100 * sz.W - px + CAT_WIDTH / 200 * sz.W : null;
+    el.style.clipPath = leaf === null ? "" : `inset(-50% -50% -50% ${leaf.toFixed(1)}px)`;
     const [mouthX, mouthY] = TEA_CONTACT[cat].mouth;
     el.style.setProperty("--tea-mouth-x", (50 + mouthX * 100) + "%");
     el.style.setProperty("--tea-mouth-y", (96 + mouthY * 100) + "%");
@@ -469,9 +482,9 @@ export function StageGame({ stage, paused, zh, catImg, stops, onArrive }: Props)
       : cue === "door-wait" ? "wave"
       : cue === "brace" || cue === "inspect" || cue === "reach" || cue === "chomp" || cue === "steak-sniff" || cue === "steak-bite" ? "sniff"
       : cue === "chew" ? "chew"
-      : cue === "palm" ? "sit"
+      : cue === "palm" || cue === "sit" ? "sit"
       : beat?.mark === "open" && s.pose.alpha > .5 ? "wave"
-      : cue === "climb" ? "climb"
+      : cue === "stretch" ? "climb"
       : !s.moving && !s.scene ? "idle" : frame;
     el.dataset.walking = String(s.moving);
     // Steak is inside the flipped cat body, so it follows the mouth in both directions.
@@ -481,7 +494,10 @@ export function StageGame({ stage, paused, zh, catImg, stops, onArrive }: Props)
       meat.style.visibility = visible ? "visible" : "hidden";
       if (visible) {
         const offsets = STEAK_MOUTH[cat];
-        const [mx, my] = offsets[el.dataset.frame as keyof typeof offsets] ?? offsets["walk-1"];
+        const goal = cue === "stretch" ? STEAK_AT : offsets[el.dataset.frame as keyof typeof offsets] ?? offsets["walk-1"];
+        const pull = reducedMotion() ? 1 : .22;
+        s.meatAt = [s.meatAt[0] + (goal[0] - s.meatAt[0]) * pull, s.meatAt[1] + (goal[1] - s.meatAt[1]) * pull];
+        const [mx, my] = s.meatAt;
         meat.style.left = (50 + mx * 100) + "%";
         meat.style.top = (96 + my * 100) + "%";
         meat.style.width = (LANDMARKS[2].w / (CAT_WIDTH * pose.scale) * 100) + "%";
@@ -589,7 +605,7 @@ export function StageGame({ stage, paused, zh, catImg, stops, onArrive }: Props)
   // Where the cat sits in the boat: feet just below the gunwale, so the hull hides them.
   const ridePoint = (): Point => {
     const p = sim.current.prop;
-    return onSticker(5, p.pos[0], p.pos[1] + (.012 + p.bob * .006) * p.scale);
+    return onSticker(5, p.pos[0] + STERN * p.scale, p.pos[1] + (-.014 + p.bob * .006) * p.scale);
   };
 
   const runScene = (beats: Beat[] | undefined, stop: number, done: () => void) => {
@@ -611,7 +627,7 @@ export function StageGame({ stage, paused, zh, catImg, stops, onArrive }: Props)
     if (beat.attach !== undefined) s.pose.attach = beat.attach;
     if (beat.boat !== undefined) s.pose.boat = beat.boat;
     if (beat.ride !== undefined) s.pose.ride = beat.ride;
-    if (beat.mark === "steak-taken") { s.meatSize = 1; sc.from.meat = 1; }
+    if (beat.mark === "steak-taken") { s.meatSize = 1; sc.from.meat = 1; s.meatAt = STEAK_AT; }
     if (beat.mark || beat.unmark) mark(sc.stop, beat.mark, beat.unmark);
     if (beat.crumbs) crumbs(sc.stop, beat.crumbs);
     s.prop.from = { pos: s.prop.pos, scale: s.prop.scale };
@@ -626,7 +642,7 @@ export function StageGame({ stage, paused, zh, catImg, stops, onArrive }: Props)
     const walking = beat.frame === "walk";
     const e = beat.cue === "tree-walk" || beat.hop ? k : walking ? walkEase(k) : easeInOut(k);
     const f = sc.from;
-    let to = beat.to === GRILL ? grillFeet(cat) : beat.to ?? f.pos;
+    let to = beat.to ?? f.pos;
     if (sc.stop === 1 && beat.to === STRAW_GRAB) to = teaPoint(cat, "grip", 0);
     if (beat.straw !== undefined) {
       s.teaAngle = f.straw + (beat.straw - f.straw) * e;
@@ -924,7 +940,7 @@ export function StageGame({ stage, paused, zh, catImg, stops, onArrive }: Props)
             aria-label={t("Walk with " + (cat === "toothless" ? "Toothless" : "Coalball"), "和" + (cat === "toothless" ? "无牙" : "煤球") + "一起出发")} disabled={!active} onClick={tap}
             style={{ width: CAT_WIDTH + "%" }}>
             <span className="pixel-cat-pose" ref={poseEl} aria-hidden="true">
-              <span className="pixel-cat-body">
+              <span className="pixel-cat-body" ref={bodyEl}>
                 {poses.map(pose => <img key={pose} data-f={pose} src={`/crayon/${cat}-${pose}.webp`} alt="" draggable={false} />)}
                 <span className="pixel-steak" ref={meatEl} aria-hidden="true" />
               </span>

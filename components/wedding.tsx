@@ -62,6 +62,8 @@ export default function Wedding({ config, invitation, token, demo = false, inval
   const [revision, setRevision] = useState(invitation?.revision ?? 0);
   // Set when the guest got to the last page by sending their RSVP: the cat lands there from the invitation.
   const [landed, setLanded] = useState(false);
+  // Where the confirmation email went, if one was sent.
+  const [emailed, setEmailed] = useState("");
   const lift = useRef<(() => void) | null>(null);
   const names = invitation?.guests ?? demoGuests;
   // The first guest is whoever is filling this in: show the name they gave (from their link, or typed).
@@ -156,11 +158,12 @@ export default function Wedding({ config, invitation, token, demo = false, inval
     setPending(true); setError("");
     try {
       if (!demo) {
-        const payload: Reply = { guests, companion: attends ? companion : emptyCompanion, note, revision, journey: { side, name, contact }, travel: attends ? travel : null, song: attends ? song : "" };
+        const payload: Reply = { guests, companion: attends ? companion : emptyCompanion, note, revision, journey: { side, name, contact }, travel: attends ? travel : null, song: attends ? song : "", lang: zh ? "zh" : "en" };
         const response = await fetch("/api/rsvp/" + encodeURIComponent(token ?? ""), {method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload)});
-        const data = await response.json() as {error?:string; invite?:Invite};
+        const data = await response.json() as {error?:string; invite?:Invite; emailed?:string|null};
         if (!response.ok) throw new Error(data.error);
         if (data.invite) setRevision(data.invite.revision);
+        setEmailed(data.emailed ?? "");
       }
       await foldCard();
       lift.current = await sendOff({ cat: side === "bride" ? "toothless" : "coalball", zh, caption: c("end.flying") });
@@ -261,7 +264,7 @@ export default function Wedding({ config, invitation, token, demo = false, inval
     {page === 3 && <section className="journey-end" data-arrive={landed || undefined} onAnimationEnd={(e) => { if (e.target === e.currentTarget.lastElementChild) setLanded(false); }}>
       <div className="journey-end-cats"><CatArt black mine={side === "bride"}/><CatArt black={false} mine={side === "groom"}/></div><h1 tabIndex={-1} className={zh ? "is-zh" : undefined}>{attends ? c("end.titleYes") : c("end.titleNo")}</h1>
       <p>{c("end.thanks")}<br/>{attends ? c("end.yes") : c("end.no")}</p>
-      <p role="status">{demo?t("This was a sample invitation, so nothing was sent.","这是试玩版，不会提交任何内容。"):closed?c("end.closed"):token?c("end.saved"):t("To RSVP for real, use the personal link we sent you.","如需正式回复，请使用我们发给你的专属链接。")}</p>
+      <p role="status">{demo?t("This was a sample invitation, so nothing was sent.","这是试玩版，不会提交任何内容。"):closed?c("end.closed"):token?c("end.saved"):t("To RSVP for real, use the personal link we sent you.","如需正式回复，请使用我们发给你的专属链接。")}{emailed && !closed && <><br/>{c("end.emailed", { email: emailed })}</>}</p>
       <div className="game-end-actions">
         {/* Plain links: this page keeps its screen in the hash, and a client-side hop to "/#…" could stall on it. */}
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}

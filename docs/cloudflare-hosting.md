@@ -129,3 +129,16 @@ npm run cf:deploy
 | `NODE_VERSION` | `22` |
 
 4. 点 **Deploy**。第一次构建大约几分钟；在项目的 **Deployments / Builds** 里能看到进度和日志。
+
+---
+
+## RSVP 确认邮件
+
+客人提交或修改回复后，网站会通过 [Resend](https://resend.com) 自动发一封确认邮件。没有配置时不会发邮件，回复照常保存。
+
+1. 在 resend.com 注册免费账号。
+2. **Domains → Add Domain**，填你的域名，按提示把它给出的几条 DNS 记录加到 Cloudflare（页面上如果有自动配置 Cloudflare 的按钮，直接点即可），等状态变成 **Verified**。
+3. **API Keys → Create API Key**，权限选 **Sending access**，复制密钥。
+4. Cloudflare 后台 → **Workers & Pages** → 你的网站 → **Settings → Variables and Secrets → Add**：类型选 **Secret**，名称填 `RESEND_API_KEY`，值粘贴刚才的密钥，保存并部署。（注意是网站自己的变量，不是 Build variables。）
+
+发件人是 `rsvp@你的域名`，客人点“回复”会写给两位管理员的邮箱。邮件文字可以在后台 **Wedding settings → Website text → Confirmation email** 里改。

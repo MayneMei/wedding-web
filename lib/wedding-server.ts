@@ -22,6 +22,8 @@ export const replySchema = z.object({
     arrival: z.union([z.literal(""), z.string().regex(/^\d{4}-\d{2}-\d{2}$/)]),
   }).optional().nullable(),
   song: z.string().trim().max(200).optional(),
+  /** The language the guest replied in, for their confirmation email. */
+  lang: z.enum(["en", "zh"]).optional(),
   revision: z.number().int().nonnegative(),
 });
 

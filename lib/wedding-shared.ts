@@ -7,6 +7,7 @@ export type Reply = {
   journey?: import("@/db/schema").Journey | null;
   travel?: import("@/db/schema").Travel | null;
   song?: string;
+  lang?: "en" | "zh";
   revision: number;
 };
 

@@ -65,6 +65,8 @@ wrangler.vars = {
 };
 if (config.customDomain?.trim() && !config.customDomain.includes("REPLACE")) {
   wrangler.routes = [{ pattern: config.customDomain.trim(), custom_domain: true }];
+  // Sender of the RSVP confirmation emails; they only go out once the RESEND_API_KEY secret is set on the Worker.
+  wrangler.vars.EMAIL_FROM = `Maggie & Mayne <rsvp@${config.customDomain.trim()}>`;
   // Serve the site only on your domain, so there is one address and /admin is always behind Access.
   wrangler.workers_dev = false;
   wrangler.preview_urls = false;

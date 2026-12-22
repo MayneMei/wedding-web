@@ -1,3 +1,4 @@
+import { sendConfirmation } from "@/lib/confirmation-email";
 import { invitationByToken, publicInvite, readJson, replySchema, response, settings, writeReply } from "@/lib/wedding-server";
 import { deadlineClosed, readToken } from "@/lib/wedding-shared";
 
@@ -13,5 +14,6 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
   if (deadlineClosed(config.deadline)) return response({ error: "closed" }, 403);
   const result = await writeReply(invite, parsed.data, true);
   if (result.error) return response({ error: result.error }, result.error === "conflict" ? 409 : 400);
-  return response({ invite: publicInvite(result.updated) });
+  const emailed = await sendConfirmation(new URL(request.url).origin, result.updated, config, parsed.data.lang === "zh");
+  return response({ invite: publicInvite(result.updated), emailed });
 }

@@ -144,12 +144,8 @@
 @keyframes hall-glow { 50% { opacity:.78; } }
 .lm-layer[data-layer^=sip] { opacity:0; transition:opacity .32s ease; }
 .pixel-landmark[data-marks~=sip1] [data-layer=sip-0],.pixel-landmark[data-marks~=sip2] [data-layer=sip-1],.pixel-landmark[data-marks~=sip3] [data-layer=sip-2] { opacity:1; }
-/* The straw is a bendy one: the cat pulls it down to its mouth (slowly, along with the cat),
-   it gives a little tug with each sip, and springs back up when let go. */
-.lm-layer[data-layer=straw] { transform-origin:31.5% 95.5%; transition:rotate .55s cubic-bezier(.3,1.6,.5,1); }
-.pixel-landmark[data-marks~=bend] [data-layer=straw] { rotate:-50deg; transition:rotate .75s cubic-bezier(.45,0,.55,1); }
-.pixel-walk[data-cue=sip] .pixel-landmark[data-state=current] [data-layer=straw] { animation:straw-sip .6s ease-in-out infinite; }
-@keyframes straw-sip { 0%,100% {transform:none} 45% {transform:translateY(-2.5%) scaleY(1.02)} }
+/* The scene clock rotates the straw about its actual pivot; no independent CSS loop. */
+.lm-layer[data-layer=straw] { transform-origin:31.5% 95.5%; will-change:rotate; }
 .lm-layer[data-layer=bitten] { opacity:0; }
 .pixel-landmark[data-marks~=bitten] [data-layer=bitten] { opacity:1; }
 .pixel-landmark[data-marks~=bitten] .lm-base { opacity:0; }
@@ -210,14 +206,28 @@
 @keyframes cat-chomp { 0%,100% {transform:scaleX(var(--face,1))} 30% {transform:scaleX(var(--face,1)) translate(4%,1%) scaleY(.92)} 60% {transform:scaleX(var(--face,1)) scaleY(1.03)} }
 .pixel-walk[data-cue=chew] .pixel-cat .pixel-cat-body { animation:cat-chew .34s ease-in-out 3 both; }
 @keyframes cat-chew { 0%,100% {transform:scaleX(var(--face,1))} 50% {transform:scaleX(var(--face,1)) scaleY(.965) scaleX(1.015)} }
-.pixel-walk[data-cue=sip] .pixel-cat .pixel-cat-body { animation:cat-sip .55s ease-in-out infinite; }
-@keyframes cat-sip { 0%,100% {transform:scaleX(var(--face,1))} 50% {transform:scaleX(var(--face,1)) translate(2%,1.5%) scaleY(.97)} }
+/* A tiny breathing motion around the mouth keeps the straw sealed without bobbing the whole cat. */
+.pixel-walk[data-cue=sip] .pixel-cat .pixel-cat-body {
+  transform-origin:var(--tea-mouth-x,76%) var(--tea-mouth-y,43%);
+  animation:cat-sip .48s ease-in-out infinite;
+}
+@keyframes cat-sip {
+  0%,100% {transform:scaleX(var(--face,1)) scaleY(1)}
+  36% {transform:scaleX(var(--face,1)) scaleY(.982)}
+  70% {transform:scaleX(var(--face,1)) scaleY(.994)}
+}
+.pixel-walk[data-cue=swallow] .pixel-cat .pixel-cat-body { animation:tea-swallow .38s ease-in-out both; }
+@keyframes tea-swallow {
+  0%,100% {transform:scaleX(var(--face,1))}
+  38% {transform:scaleX(var(--face,1)) rotate(-3deg) scaleY(1.018)}
+  76% {transform:scaleX(var(--face,1)) rotate(1deg)}
+}
 .pixel-crumb { position:absolute; left:0; top:0; z-index:310; border-radius:1px; pointer-events:none; animation:crumb .75s cubic-bezier(.3,0,.7,1) both; }
 @keyframes crumb { 0% {opacity:1; translate:0 0} 35% {translate:calc(var(--dx) * .45) calc(var(--dy) * -.45)} 100% {opacity:0; translate:var(--dx) var(--dy)} }
 @keyframes cat-idle { 0%,100% {transform:scaleX(var(--face,1)) scaleY(1)} 50% {transform:scaleX(var(--face,1)) scaleY(.975)} }
 .pixel-cat[data-reaction=maple] .pixel-cat-body { animation:reaction-reach 1.7s ease-in-out both; }
 .pixel-cat[data-reaction=tea] .pixel-cat-body { animation:reaction-sip 1.7s ease-in-out both; }
-.pixel-cat[data-reaction=sushi] .pixel-cat-body,.pixel-cat[data-reaction=croissant] .pixel-cat-body { animation:reaction-sniff 1.7s ease-in-out both; }
+.pixel-cat[data-reaction=steak] .pixel-cat-body,.pixel-cat[data-reaction=croissant] .pixel-cat-body { animation:reaction-sniff 1.7s ease-in-out both; }
 .pixel-cat[data-reaction=sunshine] .pixel-cat-body { animation:reaction-sway 1.7s ease-in-out both; }
 .pixel-cat[data-reaction=reunion] .pixel-cat-body { animation:reaction-jump 1.7s ease-in-out both; }
 @keyframes reaction-reach {0%,100%{transform:scaleX(var(--face)) rotate(0)}35%{transform:scaleX(var(--face)) translateY(-2px) rotate(-2deg)}65%{transform:scaleX(var(--face)) rotate(3deg)}}
@@ -300,3 +310,29 @@
 @media (prefers-reduced-motion: reduce) {
   .journey-end[data-arrive] .journey-end-cats img, .journey-end[data-arrive] > * { animation:none !important; }
 }
+
+/* Japan: remove only the front steak from the stove, carry the clipped original piece. */
+.lm-layer[data-layer=grill] { opacity:0; }
+.pixel-landmark[data-marks~=steak-taken] [data-layer=grill] { opacity:1; }
+.pixel-landmark[data-marks~=steak-taken] .lm-base { opacity:0; }
+.pixel-steak { position:absolute; visibility:hidden; pointer-events:none; aspect-ratio:1342/1061;
+  background:url('/waypoint-japan.webp') center/100% 100% no-repeat;
+  clip-path:polygon(42% 44%,43% 40%,45% 36.5%,48% 33.8%,51% 31.3%,54% 31%,57% 32%,60% 32.4%,63% 32.7%,66% 33%,68% 34.4%,69.4% 36.8%,69.5% 39.4%,68% 41.6%,66% 43.9%,65.2% 45.8%,64.7% 48.2%,63.3% 50.2%,61.5% 51.3%,58.7% 51.4%,56% 50.4%,53.5% 49.6%,50.7% 49.3%,48.2% 49.2%,46% 48.8%,44% 47.9%,42.4% 46.2%);
+  transform-origin:67.8% 39.5%; translate:-67.8% -39.5%;
+  transform:scaleX(calc(-1 * var(--meat-scale,1))) scaleY(var(--meat-scale,1));
+}
+
+.pixel-walk[data-cue=steak-sniff] .pixel-cat-body,
+.pixel-walk[data-cue=steak-bite] .pixel-cat-body,
+.pixel-walk[data-cue=carry] .pixel-cat-body { transition: transform .16s ease-in-out; }
+.pixel-walk[data-cue=steak-bite] .pixel-cat-body { animation:steak-bite .32s ease-in-out both; }
+@keyframes steak-bite { 0%,100% {transform:scaleX(var(--face,1))} 48% {transform:scaleX(var(--face,1)) scaleY(.965)} }
+@media(prefers-reduced-motion:reduce) {
+  .pixel-walk[data-cue=steak-bite] .pixel-cat-body {animation:none!important;}
+}
+.pixel-walk[data-sendoff] .pixel-steak { visibility:hidden!important; }
+
+.pixel-walk[data-cue=brace] .pixel-cat-body {animation:cat-brace .2s ease-out both;}
+.pixel-walk[data-cue=land] .pixel-cat-body {animation:cat-land .22s ease-out both;}
+@keyframes cat-brace {from {transform:scaleX(var(--face,1))} to {transform:scaleX(var(--face,1)) scaleY(.95)}}
+@keyframes cat-land {0% {transform:scaleX(var(--face,1)) scaleY(.91)} 65% {transform:scaleX(var(--face,1)) scaleY(1.02)} 100% {transform:scaleX(var(--face,1))}}

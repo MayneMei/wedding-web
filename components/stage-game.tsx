@@ -913,7 +913,8 @@ export function StageGame({ stage, paused, zh, catImg, stops, onArrive }: Props)
               aria-label={phase === "settled" && current ? t("Open " + stop.title, "查看" + stop.title) : t("Walk to " + stop.title, "前往" + stop.title)} aria-current={current ? "step" : undefined}
               disabled={!current || !active} onClick={tap}
               style={{ left: lm.x + "%", top: lm.y + "%", width: lm.w + "%", aspectRatio: String(lm.ratio), zIndex: 10 + Math.round((lm.y + lm.w / lm.ratio / MAP_RATIO / 2) * 2), "--rise": Math.abs(index - st) } as CSSProperties}>
-              {current && active && <span className="pixel-ground-glow" aria-hidden="true" />}
+              {/* Light around the sticker's own outline: this is the one to tap. */}
+              {current && active && <img className="pixel-halo" src={"/waypoint-" + stop.key + ".webp"} alt="" draggable={false} />}
               {/* The sticker, with the parts of it that move laid exactly over where they were drawn. */}
               <span className="lm-art">
                 <img className="lm-base" src={art.base ? layerSrc(stop.key, "base") : "/waypoint-" + stop.key + ".webp"} data-card={"/waypoint-" + stop.key + ".webp"} alt="" draggable={false} />

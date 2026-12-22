@@ -162,9 +162,12 @@
 .lm-layer[data-layer=hull] { clip-path:inset(73% 0 0 0); }
 .lm-layer[data-layer=boat],.lm-layer[data-layer=hull] { transform-origin:50% 84.9%; will-change:transform; }
 .pixel-landmark:focus-visible,.pixel-cat:focus-visible { outline:2px dashed #fff5c9; outline-offset:3px; border-radius:50%; }
-.pixel-ground-glow { position:absolute; z-index:-1; left:8%; width:84%; height:24%; bottom:-2%; border-radius:50%; box-shadow:0 0 12px 5px #fff3bf; background:#fff3bf85; animation:waypoint-glow 2.6s ease-in-out infinite; }
+/* A lit rim, then warm light spilling onto the map. Only the opacity moves, so the blur is painted once. */
+.pixel-halo { position:absolute; z-index:-1; inset:0; width:100%; height:100%; object-fit:contain; pointer-events:none; user-select:none; will-change:opacity;
+  filter:drop-shadow(0 0 1.5px #fffdf0) drop-shadow(0 0 2px #fff6c4) drop-shadow(0 0 6px #ffe27a) drop-shadow(0 0 14px #ffd23f); animation:halo-in .7s ease-out backwards, waypoint-glow 2.2s .7s ease-in-out infinite; }
+@keyframes halo-in { from { opacity:0; } }
 .pixel-destination-glint { position:absolute; top:6%; right:7%; width:8px; height:8px; background:#fff8d8; clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%); filter:drop-shadow(0 0 4px #fff5bf); animation:waypoint-glint 2.3s ease-in-out infinite; }
-@keyframes waypoint-glow { 0%,100%{ opacity:.48; scale:.92; } 50%{ opacity:.92; scale:1.05; } }
+@keyframes waypoint-glow { 50% { opacity:.3; } }
 @keyframes waypoint-glint { 0%,100%{ opacity:.3; scale:.75; } 50%{ opacity:1; scale:1.65; } }
 
 /* The cat is positioned by the walk loop (transform); its feet are the anchor. */
@@ -245,7 +248,7 @@
 @keyframes hint-in { from {opacity:0; translate:-50% -8px} }
 .pixel-sr-only { position:absolute; width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap; }
 @media(prefers-reduced-motion:reduce) {
-  .map-pigeon,.map-pigeon *,.pixel-cat-body,.pixel-cat-pose,.lm-layer,.pixel-crumb,.pixel-ground-glow,.pixel-destination-glint,.pixel-pollen,.pixel-dust,.pixel-hint {animation:none!important;}
+  .map-pigeon,.map-pigeon *,.pixel-cat-body,.pixel-cat-pose,.lm-layer,.pixel-crumb,.pixel-halo,.pixel-destination-glint,.pixel-pollen,.pixel-dust,.pixel-hint {animation:none!important;}
   .pixel-tilt,.lm-art,.lm-layer,.pixel-cat-body,.pixel-map-viewport { transition:none!important; }
 }
 

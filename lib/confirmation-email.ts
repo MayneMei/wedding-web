@@ -47,7 +47,7 @@ export function confirmationEmail(origin: string, invite: Invitation, config: We
 <body style="margin:0;background:#dfe8c4">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#dfe8c4"><tr><td align="center" style="padding:28px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#fffaf0;border:2px solid #33415c;border-radius:18px"><tr><td style="padding:28px 26px;${font};color:#33415c;font-size:16px;line-height:1.6">
-<img src="${escape(new URL("/email-cats.png", origin).href)}" width="220" alt="" style="display:block;width:220px;height:auto;margin:0 auto 18px">
+<img src="${escape(new URL("/email-cats.gif", origin).href)}" width="240" alt="" style="display:block;width:240px;height:auto;margin:0 auto 18px">
 <p style="margin:0 0 12px">${escape(hello)}</p>
 <p style="margin:0 0 20px">${escape(message)}</p>
 ${rows.map(([label, lines]) => `<div style="border-top:1px solid #e6d5b7;padding:12px 0"><div style="font-size:13px;color:#6b7280">${escape(label)}</div>${lines.map((line) => `<div style="word-break:break-word">${escape(line)}</div>`).join("")}</div>`).join("\n")}
